@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" width="920" height="310" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="310" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">流式接口（SSE）合并分块导致的 TPOT 计算陷阱</text>
+  <text x="460" y="50" text-anchor="middle" font-size="12" fill="#64748b">例：服务端共生成 5 个输出 token（首 token 在 50 ms、末 token 在 130 ms），传输中打包为 3 个 SSE 数据块</text>
+
+  <!-- Top row: True Tokens -->
+  <rect x="20" y="68" width="880" height="86" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="38" y="92" font-size="12.5" font-weight="700" fill="#115e59">真实输出 token 口径（正确）</text>
+  <text x="38" y="138" font-size="11.5" font-weight="700" fill="#0f766e">TPOT = (130 − 50) / (5 − 1) = 20 ms</text>
+
+  <!-- Timeline axis for true tokens -->
+  <g transform="translate(300,82)">
+    <line x1="20" y1="30" x2="540" y2="30" stroke="#0d9488" stroke-width="2.5"/>
+    <!-- 5 tokens evenly spaced: 20, 150, 280, 410, 540 -->
+    <circle cx="20" cy="30" r="8" fill="#0d9488"/><text x="20" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">T1 (50ms)</text>
+    <circle cx="150" cy="30" r="7" fill="#2dd4bf" stroke="#0f766e"/><text x="150" y="14" text-anchor="middle" font-size="10.5" fill="#134e4a">T2</text>
+    <circle cx="280" cy="30" r="7" fill="#2dd4bf" stroke="#0f766e"/><text x="280" y="14" text-anchor="middle" font-size="10.5" fill="#134e4a">T3</text>
+    <circle cx="410" cy="30" r="7" fill="#2dd4bf" stroke="#0f766e"/><text x="410" y="14" text-anchor="middle" font-size="10.5" fill="#134e4a">T4</text>
+    <circle cx="540" cy="30" r="8" fill="#0d9488"/><text x="540" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">T5 (130ms)</text>
+    <!-- 4 intervals -->
+    <text x="85" y="54" text-anchor="middle" font-size="10.5" fill="#0f766e">间隔 1</text>
+    <text x="215" y="54" text-anchor="middle" font-size="10.5" fill="#0f766e">间隔 2</text>
+    <text x="345" y="54" text-anchor="middle" font-size="10.5" fill="#0f766e">间隔 3</text>
+    <text x="475" y="54" text-anchor="middle" font-size="10.5" fill="#0f766e">间隔 4</text>
+  </g>
+
+  <!-- Bottom row: Merged SSE Chunks -->
+  <rect x="20" y="168" width="880" height="86" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.4"/>
+  <text x="38" y="192" font-size="12.5" font-weight="700" fill="#991b1b">按 SSE 数据块数计算（错误）</text>
+  <text x="38" y="238" font-size="11.5" font-weight="700" fill="#dc2626">误算 = (130 − 50) / (3 − 1) = 40 ms（高估 2×）</text>
+
+  <!-- Timeline axis for 3 SSE chunks -->
+  <g transform="translate(300,182)">
+    <line x1="20" y1="30" x2="540" y2="30" stroke="#dc2626" stroke-width="2.5"/>
+    <!-- 3 chunks at 20 (50ms), 280 (90ms), 540 (130ms) -->
+    <rect x="-8" y="18" width="56" height="24" rx="5" fill="#dc2626"/><text x="20" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">块1 [T1]</text>
+    <text x="20" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">50 ms</text>
+
+    <rect x="234" y="18" width="92" height="24" rx="5" fill="#dc2626"/><text x="280" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">块2 [T2, T3]</text>
+    <text x="280" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">90 ms（合并）</text>
+
+    <rect x="494" y="18" width="92" height="24" rx="5" fill="#dc2626"/><text x="540" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">块3 [T4, T5]</text>
+    <text x="540" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">130 ms（合并）</text>
+
+    <text x="150" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">误作间隔 1（40 ms）</text>
+    <text x="410" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">误作间隔 2（40 ms）</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="460" y="286" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">修正口径：始终按服务端返回的真实输出 token 总数重算 TPOT = (E2EL − TTFT) / (n_out − 1)</text>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arr-g8-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-g8-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="380" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">逐核派发（Eager）与图捕获 + 算子融合的 GPU 时间线对比</text>
+
+  <!-- ==================== Top Panel: Eager / Unfused ==================== -->
+  <rect x="20" y="48" width="880" height="148" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <rect x="36" y="60" width="218" height="22" rx="11" fill="#d97706"/>
+  <text x="145" y="75" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">逐核派发（小算子多、无图捕获）</text>
+  <text x="270" y="75" font-size="12" fill="#92400e">CPU 逐个提交细碎 kernel，GPU 频繁在相邻内核之间“等活干”，忙碌比例被拉低</text>
+
+  <!-- CPU lane -->
+  <text x="36" y="109" font-size="11.5" font-weight="700" fill="#475569">CPU 派发</text>
+  <g transform="translate(106,93)">
+    <rect x="0" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="23" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 1</text>
+    <rect x="78" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="101" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 2</text>
+    <rect x="188" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="211" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 3</text>
+    <rect x="276" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="299" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 4</text>
+    <rect x="382" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="405" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 5</text>
+    <rect x="498" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="521" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 6</text>
+    <rect x="612" y="0" width="46" height="22" rx="4" fill="#fde68a" stroke="#d97706"/><text x="635" y="15" text-anchor="middle" font-size="10" fill="#78350f">派 7</text>
+
+    <!-- Arrows down -->
+    <line x1="23" y1="22" x2="36" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+    <line x1="101" y1="22" x2="114" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+    <line x1="211" y1="22" x2="224" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+    <line x1="299" y1="22" x2="312" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+    <line x1="405" y1="22" x2="418" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+    <line x1="521" y1="22" x2="534" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+    <line x1="635" y1="22" x2="648" y2="39" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-g8-b)"/>
+  </g>
+
+  <!-- GPU lane (gappy) -->
+  <text x="36" y="154" font-size="11.5" font-weight="700" fill="#1e293b">GPU 执行</text>
+  <g transform="translate(106,136)">
+    <rect x="0" y="0" width="760" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <!-- Busy kernels -->
+    <rect x="36" y="3" width="38" height="22" rx="3" fill="#d97706"/><text x="55" y="18" text-anchor="middle" font-size="9.5" fill="#fff">Norm</text>
+    <rect x="114" y="3" width="78" height="22" rx="3" fill="#2563eb"/><text x="153" y="18" text-anchor="middle" font-size="10" fill="#fff">QKV GEMM</text>
+    <rect x="224" y="3" width="42" height="22" rx="3" fill="#d97706"/><text x="245" y="18" text-anchor="middle" font-size="9.5" fill="#fff">RoPE</text>
+    <rect x="312" y="3" width="44" height="22" rx="3" fill="#d97706"/><text x="334" y="18" text-anchor="middle" font-size="9.5" fill="#fff">KV写</text>
+    <rect x="418" y="3" width="66" height="22" rx="3" fill="#0d9488"/><text x="451" y="18" text-anchor="middle" font-size="10" fill="#fff">Attn</text>
+    <rect x="534" y="3" width="72" height="22" rx="3" fill="#2563eb"/><text x="570" y="18" text-anchor="middle" font-size="10" fill="#fff">O GEMM</text>
+    <rect x="648" y="3" width="46" height="22" rx="3" fill="#d97706"/><text x="671" y="18" text-anchor="middle" font-size="9.5" fill="#fff">残差</text>
+    <!-- Gap highlight -->
+    <text x="94" y="18" text-anchor="middle" font-size="9" fill="#94a3b8">空档</text>
+    <text x="290" y="18" text-anchor="middle" font-size="9" fill="#94a3b8">空档</text>
+    <text x="387" y="18" text-anchor="middle" font-size="9" fill="#94a3b8">空档</text>
+    <text x="509" y="18" text-anchor="middle" font-size="9" fill="#94a3b8">空档</text>
+    <text x="727" y="18" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">总跨度长</text>
+  </g>
+  <text x="460" y="184" text-anchor="middle" font-size="11" fill="#92400e">每生成 1 个 token 发射次数多，相邻内核之间的空白拉低 GPU 忙碌比例</text>
+
+  <!-- ==================== Bottom Panel: Graph Capture + Fusion ==================== -->
+  <rect x="20" y="210" width="880" height="152" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <rect x="36" y="222" width="224" height="22" rx="11" fill="#0d9488"/>
+  <text x="148" y="237" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">图捕获（Graph）+ 算子融合</text>
+  <text x="276" y="237" font-size="12" fill="#115e59">CPU 仅提交一次图重放指令，融合后的内核在 GPU 侧紧密连续执行，几乎消除层间空档</text>
+
+  <!-- CPU lane -->
+  <text x="36" y="271" font-size="11.5" font-weight="700" fill="#475569">CPU 派发</text>
+  <g transform="translate(106,255)">
+    <rect x="0" y="0" width="144" height="22" rx="4" fill="#0d9488"/>
+    <text x="72" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">1 次重放整张执行图</text>
+    <line x1="72" y1="22" x2="72" y2="39" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-g8-t)"/>
+  </g>
+
+  <!-- GPU lane (packed) -->
+  <text x="36" y="316" font-size="11.5" font-weight="700" fill="#1e293b">GPU 执行</text>
+  <g transform="translate(106,298)">
+    <rect x="0" y="0" width="760" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="44" y="3" width="96" height="22" rx="3" fill="#2563eb"/><text x="92" y="18" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">融合 Norm+QKV</text>
+    <rect x="144" y="3" width="112" height="22" rx="3" fill="#0d9488"/><text x="200" y="18" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">融合 RoPE+KV+Attn</text>
+    <rect x="260" y="3" width="96" height="22" rx="3" fill="#2563eb"/><text x="308" y="18" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">融合 O+残差</text>
+    <rect x="360" y="3" width="110" height="22" rx="3" fill="#0f766e"/><text x="415" y="18" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">下一层连续执行…</text>
+    <rect x="480" y="3" width="272" height="22" rx="3" fill="#ccfbf1" stroke="#0d9488" stroke-dasharray="4 2"/>
+    <text x="616" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#115e59">显著缩短单步总耗时，GPU 忙碌比例大幅提升</text>
+  </g>
+  <text x="460" y="348" text-anchor="middle" font-size="11" fill="#115e59">工程取舍：图捕获需预先为多档批大小保留静态执行图与固定工作区，本质是“用额外显存换取发射效率”</text>
+</svg>
