@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">连续批处理与分块 Prefill 的时间轴示意</text>
+
+  <!-- ==================== Top Half: Static vs Continuous Batching ==================== -->
+  <rect x="20" y="48" width="428" height="168" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="36" y="72" font-size="13.5" font-weight="700" fill="#334155">固定批次（静态批处理）</text>
+  <text x="202" y="72" font-size="11" fill="#64748b">甲答完后槽位空置，丙需等整批结束</text>
+
+  <g transform="translate(36,88)">
+    <text x="0" y="20" font-size="11.5" font-weight="600" fill="#475569">槽位 1</text>
+    <rect x="52" y="4" width="66" height="26" rx="4" fill="#2563eb"/><text x="85" y="21" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">甲（完成）</text>
+    <rect x="122" y="4" width="166" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="205" y="21" text-anchor="middle" font-size="11" fill="#64748b">空位闲置（等待乙结束）</text>
+    <rect x="292" y="4" width="96" height="26" rx="4" fill="#0d9488"/><text x="340" y="21" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">丙才开始</text>
+
+    <text x="0" y="58" font-size="11.5" font-weight="600" fill="#475569">槽位 2</text>
+    <rect x="52" y="42" width="236" height="26" rx="4" fill="#60a5fa"/><text x="170" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">乙（生成 50 个 token）</text>
+    <rect x="292" y="42" width="96" height="26" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/><text x="340" y="59" text-anchor="middle" font-size="10.5" fill="#64748b">下一批...</text>
+
+    <text x="200" y="98" text-anchor="middle" font-size="11" fill="#64748b">批次成员固定，长回答拖慢新请求入批与 GPU 利用率</text>
+  </g>
+
+  <rect x="472" y="48" width="428" height="168" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="488" y="72" font-size="13.5" font-weight="700" fill="#115e59">连续批处理（逐轮更新批次成员）</text>
+  <text x="706" y="72" font-size="11" fill="#0f766e">甲一结束，丙下一轮立即补位</text>
+
+  <g transform="translate(488,88)">
+    <text x="0" y="20" font-size="11.5" font-weight="600" fill="#475569">槽位 1</text>
+    <rect x="52" y="4" width="66" height="26" rx="4" fill="#2563eb"/><text x="85" y="21" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">甲（完成）</text>
+    <rect x="122" y="4" width="266" height="26" rx="4" fill="#0d9488"/><text x="255" y="21" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">丙立刻补入（Prefill + Decode）</text>
+
+    <text x="0" y="58" font-size="11.5" font-weight="600" fill="#475569">槽位 2</text>
+    <rect x="52" y="42" width="236" height="26" rx="4" fill="#60a5fa"/><text x="170" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">乙（持续生成，不受打断）</text>
+    <rect x="292" y="42" width="96" height="26" rx="4" fill="#ccfbf1" stroke="#0d9488"/><text x="340" y="59" text-anchor="middle" font-size="10.5" font-weight="600" fill="#115e59">丁可立刻补入</text>
+
+    <text x="200" y="98" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">每轮重排槽位：大幅缩短排队等待，保持批大小饱满</text>
+  </g>
+
+  <!-- ==================== Bottom Half: Chunked Prefill Timeline ==================== -->
+  <rect x="20" y="232" width="880" height="170" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="38" y="256" font-size="13.5" font-weight="700" fill="#92400e">分块 Prefill 对 TTFT 与输出间隔（ITL）的权衡（丙 Prefill 共 20 ms，乙每步 Decode 10 ms）</text>
+
+  <!-- Left: Full Prefill -->
+  <g transform="translate(38,272)">
+    <text x="0" y="14" font-size="12" font-weight="700" fill="#1e293b">一轮做完丙的完整 Prefill</text>
+    <!-- Scale: 1 ms = 8 px -> 40 ms = 320 px -->
+    <!-- Round 1: 0..30 ms (240px) -->
+    <rect x="0" y="24" width="160" height="32" rx="4" fill="#f59e0b"/>
+    <text x="80" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">丙完整 Prefill（20 ms）</text>
+    <rect x="162" y="24" width="78" height="32" rx="4" fill="#2563eb"/>
+    <text x="201" y="44" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">乙 D1（10）</text>
+    <!-- Round 2: 30..40 ms (80px) -->
+    <rect x="246" y="24" width="80" height="32" rx="4" fill="#60a5fa"/>
+    <text x="286" y="44" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">乙 D2（10）</text>
+
+    <!-- Time ticks -->
+    <line x1="0" y1="64" x2="326" y2="64" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="0" y="78" font-size="10" fill="#64748b">0 ms</text>
+    <text x="242" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">30 ms（丙首词 + 乙第 1 词）</text>
+    <text x="326" y="78" text-anchor="end" font-size="10" fill="#64748b">40 ms</text>
+
+    <text x="0" y="102" font-size="11.5" fill="#334155">丙 TTFT = <tspan font-weight="700" fill="#0f766e">30 ms</tspan>；乙的 ITL = <tspan font-weight="700" fill="#dc2626">30 ms</tspan>、10 ms（出现一次长停顿）</text>
+  </g>
+
+  <!-- Vertical divider -->
+  <line x1="460" y1="270" x2="460" y2="386" stroke="#fde68a" stroke-width="1.5"/>
+
+  <!-- Right: Chunked Prefill -->
+  <g transform="translate(486,272)">
+    <text x="0" y="14" font-size="12" font-weight="700" fill="#1e293b">两轮分别处理丙的两个 Prefill 分块</text>
+    <!-- Round 1: 0..20 ms (160px) -->
+    <rect x="0" y="24" width="78" height="32" rx="4" fill="#f59e0b"/>
+    <text x="39" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">丙块 1（10）</text>
+    <rect x="80" y="24" width="78" height="32" rx="4" fill="#2563eb"/>
+    <text x="119" y="44" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">乙 D1（10）</text>
+    <!-- Round 2: 20..40 ms (160px) -->
+    <rect x="166" y="24" width="78" height="32" rx="4" fill="#f59e0b"/>
+    <text x="205" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">丙块 2（10）</text>
+    <rect x="246" y="24" width="78" height="32" rx="4" fill="#60a5fa"/>
+    <text x="285" y="44" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">乙 D2（10）</text>
+
+    <!-- Time ticks -->
+    <line x1="0" y1="64" x2="324" y2="64" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="0" y="78" font-size="10" fill="#64748b">0 ms</text>
+    <text x="160" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">20 ms（乙第 1 词）</text>
+    <text x="324" y="78" text-anchor="end" font-size="10.5" font-weight="700" fill="#b45309">40 ms（丙首词 + 乙第 2 词）</text>
+
+    <text x="0" y="102" font-size="11.5" fill="#334155">丙 TTFT = <tspan font-weight="700" fill="#b45309">40 ms</tspan>；乙的 ITL = <tspan font-weight="700" fill="#0f766e">20 ms、20 ms</tspan>（输出节奏平稳）</text>
+  </g>
+</svg>

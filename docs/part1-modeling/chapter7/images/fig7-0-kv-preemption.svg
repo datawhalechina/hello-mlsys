@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" width="920" height="320" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arr-kv-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-kv-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="320" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">KV Cache 分块分配与缓存耗尽时的抢占重算（每块容纳 16 个 token）</text>
+
+  <!-- ==================== Left Panel: Block Allocation ==================== -->
+  <rect x="20" y="48" width="420" height="252" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4"/>
+  <rect x="36" y="60" width="166" height="22" rx="11" fill="#2563eb"/>
+  <text x="119" y="75" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">情况一：跨块边界申请新块</text>
+
+  <!-- Seq A: 31 -> 32 -->
+  <text x="36" y="108" font-size="12" font-weight="700" fill="#1e3a8a">序列 A：已有 31 个 token（追加 1 个 → 32）</text>
+  <rect x="36" y="118" width="106" height="28" rx="4" fill="#2563eb"/><text x="89" y="136" text-anchor="middle" font-size="11" fill="#fff">块 1（16/16 满）</text>
+  <rect x="148" y="118" width="106" height="28" rx="4" fill="#60a5fa"/><text x="201" y="136" text-anchor="middle" font-size="11" fill="#fff">块 2（15+1 满）</text>
+  <text x="266" y="136" font-size="11.5" font-weight="700" fill="#0f766e">无需新增块</text>
+
+  <!-- Seq B: 32 -> 33 -->
+  <text x="36" y="176" font-size="12" font-weight="700" fill="#1e3a8a">序列 B：已有 32 个 token（追加 1 个 → 33）</text>
+  <rect x="36" y="186" width="106" height="28" rx="4" fill="#2563eb"/><text x="89" y="204" text-anchor="middle" font-size="11" fill="#fff">块 1（16/16 满）</text>
+  <rect x="148" y="186" width="106" height="28" rx="4" fill="#2563eb"/><text x="201" y="204" text-anchor="middle" font-size="11" fill="#fff">块 2（16/16 满）</text>
+  <rect x="260" y="186" width="106" height="28" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/><text x="313" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">新分块 3（1/16）</text>
+
+  <!-- Note box -->
+  <rect x="36" y="232" width="388" height="52" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="230" y="253" text-anchor="middle" font-size="11.5" fill="#1e3a8a">若剩余仅 1 个空闲块，会优先留给正在生成的序列 B；</text>
+  <text x="230" y="272" text-anchor="middle" font-size="11.5" fill="#475569">队首新请求丙即使有运行名额，也须留在队列等待空块（推高 TTFT）。</text>
+
+  <!-- ==================== Right Panel: Preemption ==================== -->
+  <rect x="460" y="48" width="440" height="252" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.4"/>
+  <rect x="476" y="60" width="194" height="22" rx="11" fill="#dc2626"/>
+  <text x="573" y="75" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">情况二：缓存耗尽时的抢占与重算</text>
+
+  <!-- Step 1 -->
+  <rect x="476" y="98" width="122" height="114" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.4"/>
+  <text x="537" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">1. 显存池满</text>
+  <text x="537" y="142" text-anchor="middle" font-size="11" fill="#334155">运行中序列跨越</text>
+  <text x="537" y="160" text-anchor="middle" font-size="11" fill="#334155">块边界需新块，</text>
+  <text x="537" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">但空闲块 = 0</text>
+
+  <line x1="600" y1="155" x2="622" y2="155" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-kv-r)"/>
+
+  <!-- Step 2 -->
+  <rect x="626" y="98" width="122" height="114" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+  <text x="687" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">2. 暂停并回收</text>
+  <text x="687" y="142" text-anchor="middle" font-size="11" fill="#334155">暂停一条在途序列</text>
+  <text x="687" y="160" text-anchor="middle" font-size="11" fill="#334155">收回其 KV 块，</text>
+  <text x="687" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">仅留已输出文本</text>
+
+  <line x1="750" y1="155" x2="772" y2="155" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-kv-r)"/>
+
+  <!-- Step 3 -->
+  <rect x="776" y="98" width="108" height="114" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="830" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">3. 恢复重算</text>
+  <text x="830" y="142" text-anchor="middle" font-size="11" fill="#334155">有空块后重新入批</text>
+  <text x="830" y="160" text-anchor="middle" font-size="11" fill="#334155">用历史重算 KV，</text>
+  <text x="830" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">继续生成后续词</text>
+
+  <!-- Note box -->
+  <rect x="476" y="232" width="408" height="52" rx="7" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="680" y="253" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">用户侧表现：暂停、等待与重算会直接拉长下一次输出间隔（ITL）</text>
+  <text x="680" y="272" text-anchor="middle" font-size="11.5" fill="#475569">长输出请求跨块次数多、占块时间长，显著放大缓存压力与抢占频次。</text>
+</svg>
