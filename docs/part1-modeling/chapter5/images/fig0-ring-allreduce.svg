@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arr-ring-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-ring-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-ring-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Ring-AllReduce 两趟传输示意图（P = 4，总张量 D = 4 MB，每块 1 MB）</text>
+  <text x="460" y="50" text-anchor="middle" font-size="12" fill="#64748b">高亮追踪“块 0”沿环（GPU 0 → GPU 1 → GPU 2 → GPU 3 → GPU 0）的流动；另外 3 个块在同一时刻并行传递</text>
+
+  <!-- Left column: Ring Topology -->
+  <rect x="20" y="66" width="186" height="340" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="113" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">逻辑单向环</text>
+
+  <!-- 4 nodes in a circle -->
+  <rect x="83" y="108" width="60" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="113" y="129" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 0</text>
+
+  <rect x="134" y="182" width="60" height="32" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+  <text x="164" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">GPU 1</text>
+
+  <rect x="83" y="256" width="60" height="32" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+  <text x="113" y="277" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">GPU 2</text>
+
+  <rect x="32" y="182" width="60" height="32" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="62" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 3</text>
+
+  <!-- Curved ring arrows -->
+  <path d="M 146 132 Q 170 150 166 178" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-ring-g)"/>
+  <path d="M 166 218 Q 168 250 146 268" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-ring-g)"/>
+  <path d="M 80 268 Q 58 250 60 218" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-ring-g)"/>
+  <path d="M 60 178 Q 58 148 80 132" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-ring-g)"/>
+
+  <text x="113" y="324" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">每步每卡只做两件事：</text>
+  <text x="113" y="344" text-anchor="middle" font-size="11" fill="#475569">• 向右邻居发 1 块（1 MB）</text>
+  <text x="113" y="362" text-anchor="middle" font-size="11" fill="#475569">• 从左邻居收 1 块（1 MB）</text>
+  <text x="113" y="388" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">4 条链路全程同时满载</text>
+
+  <!-- ==================== Phase 1: Reduce-Scatter ==================== -->
+  <rect x="222" y="66" width="678" height="162" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4"/>
+  <rect x="236" y="78" width="166" height="22" rx="11" fill="#2563eb"/>
+  <text x="319" y="93" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">第一趟：Reduce-Scatter（3 步）</text>
+  <text x="416" y="93" font-size="11.5" fill="#1e40af">边传边累加；3 步后每张卡凑齐 1 个完整总和块</text>
+
+  <!-- 4 GPU Boxes for Phase 1 -->
+  <g transform="translate(242,114)">
+    <!-- GPU 0 -->
+    <rect x="0" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="62" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 0</text>
+    <rect x="14" y="28" width="96" height="28" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="62" y="46" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e3a8a">块 0：x₀⁽⁰⁾</text>
+
+    <!-- Step 1 arrow -->
+    <line x1="126" y1="40" x2="168" y2="40" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-ring-b)"/>
+    <text x="147" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">第 1 步</text>
+    <text x="147" y="56" text-anchor="middle" font-size="10" fill="#475569">发 1 MB</text>
+
+    <!-- GPU 1 -->
+    <rect x="172" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="234" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 1（累加）</text>
+    <rect x="184" y="28" width="100" height="28" rx="5" fill="#bfdbfe" stroke="#2563eb"/>
+    <text x="234" y="46" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">x₀⁽⁰⁾ + x₀⁽¹⁾</text>
+
+    <!-- Step 2 arrow -->
+    <line x1="298" y1="40" x2="340" y2="40" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-ring-b)"/>
+    <text x="319" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">第 2 步</text>
+    <text x="319" y="56" text-anchor="middle" font-size="10" fill="#475569">发 1 MB</text>
+
+    <!-- GPU 2 -->
+    <rect x="344" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="406" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 2（累加）</text>
+    <rect x="354" y="28" width="104" height="28" rx="5" fill="#93c5fd" stroke="#1d4ed8"/>
+    <text x="406" y="46" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">3 卡之和</text>
+
+    <!-- Step 3 arrow -->
+    <line x1="470" y1="40" x2="512" y2="40" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-ring-b)"/>
+    <text x="491" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">第 3 步</text>
+    <text x="491" y="56" text-anchor="middle" font-size="10" fill="#475569">发 1 MB</text>
+
+    <!-- GPU 3 -->
+    <rect x="516" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="578" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 3（凑齐！）</text>
+    <rect x="526" y="28" width="104" height="28" rx="5" fill="#2563eb"/>
+    <text x="578" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">完整总和 Σx₀</text>
+  </g>
+  <text x="561" y="212" text-anchor="middle" font-size="11.5" fill="#1e3a8a">第一趟小结：走 P − 1 = 3 步，每卡累计发出 3 MB = (P−1)/P · D（此时 GPU 0/1/2/3 分别握有 Σx₁, Σx₂, Σx₃, Σx₀）</text>
+
+  <!-- ==================== Phase 2: All-Gather ==================== -->
+  <rect x="222" y="244" width="678" height="162" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <rect x="236" y="256" width="150" height="22" rx="11" fill="#0d9488"/>
+  <text x="311" y="271" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">第二趟：All-Gather（3 步）</text>
+  <text x="400" y="271" font-size="11.5" fill="#115e59">不再求和，只把完整块沿环接力复制；3 步后每卡凑齐全部 4 块</text>
+
+  <g transform="translate(242,292)">
+    <!-- GPU 3 starts -->
+    <rect x="0" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+    <text x="62" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 3（起点）</text>
+    <rect x="12" y="28" width="100" height="28" rx="5" fill="#0d9488"/>
+    <text x="62" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">发出 Σx₀</text>
+
+    <!-- Step 4 -->
+    <line x1="126" y1="40" x2="168" y2="40" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-ring-t)"/>
+    <text x="147" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">第 4 步</text>
+    <text x="147" y="56" text-anchor="middle" font-size="10" fill="#475569">发 1 MB</text>
+
+    <!-- GPU 0 -->
+    <rect x="172" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="234" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 0（覆盖）</text>
+    <rect x="184" y="28" width="100" height="28" rx="5" fill="#99f6e4" stroke="#0f766e"/>
+    <text x="234" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#134e4a">收到 Σx₀</text>
+
+    <!-- Step 5 -->
+    <line x1="298" y1="40" x2="340" y2="40" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-ring-t)"/>
+    <text x="319" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">第 5 步</text>
+    <text x="319" y="56" text-anchor="middle" font-size="10" fill="#475569">发 1 MB</text>
+
+    <!-- GPU 1 -->
+    <rect x="344" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="406" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 1（覆盖）</text>
+    <rect x="356" y="28" width="100" height="28" rx="5" fill="#99f6e4" stroke="#0f766e"/>
+    <text x="406" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#134e4a">收到 Σx₀</text>
+
+    <!-- Step 6 -->
+    <line x1="470" y1="40" x2="512" y2="40" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-ring-t)"/>
+    <text x="491" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">第 6 步</text>
+    <text x="491" y="56" text-anchor="middle" font-size="10" fill="#475569">发 1 MB</text>
+
+    <!-- GPU 2 -->
+    <rect x="516" y="0" width="124" height="68" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="578" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 2（覆盖）</text>
+    <rect x="528" y="28" width="100" height="28" rx="5" fill="#99f6e4" stroke="#0f766e"/>
+    <text x="578" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#134e4a">收到 Σx₀</text>
+  </g>
+  <text x="561" y="390" text-anchor="middle" font-size="11.5" font-weight="700" fill="#115e59">两趟合计：共 2(P − 1) = 6 步，每卡累计发送 6 MB = 2(P − 1)/P · D（无论 P 多大，始终小于 2D）</text>
+</svg>

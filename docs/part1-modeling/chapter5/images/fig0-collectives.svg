@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arr-col" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="470" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">四种核心集合通信原语的数据分布变化（P = 4 张卡）</text>
+
+  <!-- ==================== 1. All-Gather (Top-Left) ==================== -->
+  <rect x="20" y="46" width="430" height="196" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="70" font-size="14" font-weight="700" fill="#0f172a">All-Gather（全收集）</text>
+  <text x="200" y="70" font-size="11.5" fill="#64748b">每卡交出 1/4 分片 → 每卡拼齐完整张量</text>
+
+  <!-- Before -->
+  <text x="96" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作前</text>
+  <text x="42" y="114" font-size="11" fill="#475569">GPU 0</text>
+  <rect x="82" y="100" width="32" height="20" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="98" y="114" text-anchor="middle" font-size="11" fill="#1e3a8a">a₀</text>
+  <text x="42" y="142" font-size="11" fill="#475569">GPU 1</text>
+  <rect x="82" y="128" width="32" height="20" rx="4" fill="#ccfbf1" stroke="#0d9488"/><text x="98" y="142" text-anchor="middle" font-size="11" fill="#134e4a">a₁</text>
+  <text x="42" y="170" font-size="11" fill="#475569">GPU 2</text>
+  <rect x="82" y="156" width="32" height="20" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="98" y="170" text-anchor="middle" font-size="11" fill="#78350f">a₂</text>
+  <text x="42" y="198" font-size="11" fill="#475569">GPU 3</text>
+  <rect x="82" y="184" width="32" height="20" rx="4" fill="#fce7f3" stroke="#db2777"/><text x="98" y="198" text-anchor="middle" font-size="11" fill="#831843">a₃</text>
+
+  <!-- Arrow -->
+  <line x1="138" y1="152" x2="188" y2="152" stroke="#475569" stroke-width="2" marker-end="url(#arr-col)"/>
+
+  <!-- After -->
+  <text x="315" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作后（每卡相同）</text>
+  <!-- 4 rows of 4 boxes -->
+  <g transform="translate(210,100)">
+    <text x="0" y="14" font-size="11" fill="#475569">GPU 0</text>
+    <rect x="40" y="0" width="38" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="59" y="14" text-anchor="middle" font-size="11" fill="#1e3a8a">a₀</text>
+    <rect x="82" y="0" width="38" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="101" y="14" text-anchor="middle" font-size="11" fill="#134e4a">a₁</text>
+    <rect x="124" y="0" width="38" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="143" y="14" text-anchor="middle" font-size="11" fill="#78350f">a₂</text>
+    <rect x="166" y="0" width="38" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="185" y="14" text-anchor="middle" font-size="11" fill="#831843">a₃</text>
+
+    <text x="0" y="42" font-size="11" fill="#475569">GPU 1</text>
+    <rect x="40" y="28" width="38" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="59" y="42" text-anchor="middle" font-size="11" fill="#1e3a8a">a₀</text>
+    <rect x="82" y="28" width="38" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="101" y="42" text-anchor="middle" font-size="11" fill="#134e4a">a₁</text>
+    <rect x="124" y="28" width="38" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="143" y="42" text-anchor="middle" font-size="11" fill="#78350f">a₂</text>
+    <rect x="166" y="28" width="38" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="185" y="42" text-anchor="middle" font-size="11" fill="#831843">a₃</text>
+
+    <text x="0" y="70" font-size="11" fill="#475569">GPU 2</text>
+    <rect x="40" y="56" width="38" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="59" y="70" text-anchor="middle" font-size="11" fill="#1e3a8a">a₀</text>
+    <rect x="82" y="56" width="38" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="101" y="70" text-anchor="middle" font-size="11" fill="#134e4a">a₁</text>
+    <rect x="124" y="56" width="38" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="143" y="70" text-anchor="middle" font-size="11" fill="#78350f">a₂</text>
+    <rect x="166" y="56" width="38" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="185" y="70" text-anchor="middle" font-size="11" fill="#831843">a₃</text>
+
+    <text x="0" y="98" font-size="11" fill="#475569">GPU 3</text>
+    <rect x="40" y="84" width="38" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="59" y="98" text-anchor="middle" font-size="11" fill="#1e3a8a">a₀</text>
+    <rect x="82" y="84" width="38" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="101" y="98" text-anchor="middle" font-size="11" fill="#134e4a">a₁</text>
+    <rect x="124" y="84" width="38" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="143" y="98" text-anchor="middle" font-size="11" fill="#78350f">a₂</text>
+    <rect x="166" y="84" width="38" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="185" y="98" text-anchor="middle" font-size="11" fill="#831843">a₃</text>
+  </g>
+  <text x="235" y="230" text-anchor="middle" font-size="11" fill="#475569">每卡最终数据量：完整张量 D</text>
+
+  <!-- ==================== 2. Reduce-Scatter (Top-Right) ==================== -->
+  <rect x="470" y="46" width="430" height="196" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="486" y="70" font-size="14" font-weight="700" fill="#0f172a">Reduce-Scatter（归约散射）</text>
+  <text x="676" y="70" font-size="11.5" fill="#64748b">按块求和 → 每卡保留 1/4 总和</text>
+
+  <!-- Before -->
+  <text x="605" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作前（每卡各持一份局部向量）</text>
+  <g transform="translate(486,100)">
+    <text x="0" y="14" font-size="11" fill="#475569">GPU 0</text>
+    <rect x="40" y="0" width="36" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="58" y="14" text-anchor="middle" font-size="10.5" fill="#1e3a8a">x₀⁽⁰⁾</text>
+    <rect x="80" y="0" width="36" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="98" y="14" text-anchor="middle" font-size="10.5" fill="#134e4a">x₁⁽⁰⁾</text>
+    <rect x="120" y="0" width="36" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="138" y="14" text-anchor="middle" font-size="10.5" fill="#78350f">x₂⁽⁰⁾</text>
+    <rect x="160" y="0" width="36" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="178" y="14" text-anchor="middle" font-size="10.5" fill="#831843">x₃⁽⁰⁾</text>
+
+    <text x="0" y="42" font-size="11" fill="#475569">GPU 1</text>
+    <rect x="40" y="28" width="36" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="58" y="42" text-anchor="middle" font-size="10.5" fill="#1e3a8a">x₀⁽¹⁾</text>
+    <rect x="80" y="28" width="36" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="98" y="42" text-anchor="middle" font-size="10.5" fill="#134e4a">x₁⁽¹⁾</text>
+    <rect x="120" y="28" width="36" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="138" y="42" text-anchor="middle" font-size="10.5" fill="#78350f">x₂⁽¹⁾</text>
+    <rect x="160" y="28" width="36" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="178" y="42" text-anchor="middle" font-size="10.5" fill="#831843">x₃⁽¹⁾</text>
+
+    <text x="0" y="70" font-size="11" fill="#475569">GPU 2</text>
+    <rect x="40" y="56" width="36" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="58" y="70" text-anchor="middle" font-size="10.5" fill="#1e3a8a">x₀⁽²⁾</text>
+    <rect x="80" y="56" width="36" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="98" y="70" text-anchor="middle" font-size="10.5" fill="#134e4a">x₁⁽²⁾</text>
+    <rect x="120" y="56" width="36" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="138" y="70" text-anchor="middle" font-size="10.5" fill="#78350f">x₂⁽²⁾</text>
+    <rect x="160" y="56" width="36" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="178" y="70" text-anchor="middle" font-size="10.5" fill="#831843">x₃⁽²⁾</text>
+
+    <text x="0" y="98" font-size="11" fill="#475569">GPU 3</text>
+    <rect x="40" y="84" width="36" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="58" y="98" text-anchor="middle" font-size="10.5" fill="#1e3a8a">x₀⁽³⁾</text>
+    <rect x="80" y="84" width="36" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="98" y="98" text-anchor="middle" font-size="10.5" fill="#134e4a">x₁⁽³⁾</text>
+    <rect x="120" y="84" width="36" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="138" y="98" text-anchor="middle" font-size="10.5" fill="#78350f">x₂⁽³⁾</text>
+    <rect x="160" y="84" width="36" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="178" y="98" text-anchor="middle" font-size="10.5" fill="#831843">x₃⁽³⁾</text>
+  </g>
+
+  <line x1="696" y1="152" x2="740" y2="152" stroke="#475569" stroke-width="2" marker-end="url(#arr-col)"/>
+
+  <!-- After -->
+  <text x="822" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作后</text>
+  <g transform="translate(754,100)">
+    <text x="0" y="14" font-size="11" fill="#475569">GPU 0</text>
+    <rect x="42" y="0" width="66" height="20" rx="4" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.4"/><text x="75" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Σ x₀</text>
+
+    <text x="0" y="42" font-size="11" fill="#475569">GPU 1</text>
+    <rect x="42" y="28" width="66" height="20" rx="4" fill="#99f6e4" stroke="#0f766e" stroke-width="1.4"/><text x="75" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">Σ x₁</text>
+
+    <text x="0" y="70" font-size="11" fill="#475569">GPU 2</text>
+    <rect x="42" y="56" width="66" height="20" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.4"/><text x="75" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">Σ x₂</text>
+
+    <text x="0" y="98" font-size="11" fill="#475569">GPU 3</text>
+    <rect x="42" y="84" width="66" height="20" rx="4" fill="#fbcfe8" stroke="#be185d" stroke-width="1.4"/><text x="75" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#831843">Σ x₃</text>
+  </g>
+  <text x="685" y="230" text-anchor="middle" font-size="11" fill="#475569">每卡最终数据量：D / 4（各持一块完整总和）</text>
+
+  <!-- ==================== 3. All-Reduce (Bottom-Left) ==================== -->
+  <rect x="20" y="258" width="430" height="196" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="36" y="282" font-size="14" font-weight="700" fill="#115e59">All-Reduce（全归约）</text>
+  <text x="190" y="282" font-size="11.5" font-weight="600" fill="#0f766e">= Reduce-Scatter + All-Gather</text>
+
+  <!-- Before (compact) -->
+  <text x="114" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作前（各卡局部向量）</text>
+  <g transform="translate(30,312)">
+    <text x="0" y="14" font-size="10.5" fill="#475569">G0</text>
+    <rect x="20" y="0" width="142" height="20" rx="3" fill="#ffffff" stroke="#94a3b8"/><text x="91" y="14" text-anchor="middle" font-size="10.5" fill="#334155">[x₀⁽⁰⁾, x₁⁽⁰⁾, x₂⁽⁰⁾, x₃⁽⁰⁾]</text>
+    <text x="0" y="42" font-size="10.5" fill="#475569">G1</text>
+    <rect x="20" y="28" width="142" height="20" rx="3" fill="#ffffff" stroke="#94a3b8"/><text x="91" y="42" text-anchor="middle" font-size="10.5" fill="#334155">[x₀⁽¹⁾, x₁⁽¹⁾, x₂⁽¹⁾, x₃⁽¹⁾]</text>
+    <text x="0" y="70" font-size="10.5" fill="#475569">G2</text>
+    <rect x="20" y="56" width="142" height="20" rx="3" fill="#ffffff" stroke="#94a3b8"/><text x="91" y="70" text-anchor="middle" font-size="10.5" fill="#334155">[x₀⁽²⁾, x₁⁽²⁾, x₂⁽²⁾, x₃⁽²⁾]</text>
+    <text x="0" y="98" font-size="10.5" fill="#475569">G3</text>
+    <rect x="20" y="84" width="142" height="20" rx="3" fill="#ffffff" stroke="#94a3b8"/><text x="91" y="98" text-anchor="middle" font-size="10.5" fill="#334155">[x₀⁽³⁾, x₁⁽³⁾, x₂⁽³⁾, x₃⁽³⁾]</text>
+  </g>
+
+  <line x1="200" y1="364" x2="224" y2="364" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-col)"/>
+
+  <!-- After -->
+  <text x="342" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">操作后（每卡拿到完整总和）</text>
+  <g transform="translate(232,312)">
+    <text x="0" y="14" font-size="10.5" fill="#475569">G0</text>
+    <rect x="22" y="0" width="42" height="20" rx="3" fill="#bfdbfe" stroke="#1d4ed8"/><text x="43" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Σx₀</text>
+    <rect x="68" y="0" width="42" height="20" rx="3" fill="#99f6e4" stroke="#0f766e"/><text x="89" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#134e4a">Σx₁</text>
+    <rect x="114" y="0" width="42" height="20" rx="3" fill="#fde68a" stroke="#b45309"/><text x="135" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">Σx₂</text>
+    <rect x="160" y="0" width="42" height="20" rx="3" fill="#fbcfe8" stroke="#be185d"/><text x="181" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#831843">Σx₃</text>
+
+    <text x="0" y="42" font-size="10.5" fill="#475569">G1</text>
+    <rect x="22" y="28" width="42" height="20" rx="3" fill="#bfdbfe" stroke="#1d4ed8"/><text x="43" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Σx₀</text>
+    <rect x="68" y="28" width="42" height="20" rx="3" fill="#99f6e4" stroke="#0f766e"/><text x="89" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#134e4a">Σx₁</text>
+    <rect x="114" y="28" width="42" height="20" rx="3" fill="#fde68a" stroke="#b45309"/><text x="135" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">Σx₂</text>
+    <rect x="160" y="28" width="42" height="20" rx="3" fill="#fbcfe8" stroke="#be185d"/><text x="181" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#831843">Σx₃</text>
+
+    <text x="0" y="70" font-size="10.5" fill="#475569">G2</text>
+    <rect x="22" y="56" width="42" height="20" rx="3" fill="#bfdbfe" stroke="#1d4ed8"/><text x="43" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Σx₀</text>
+    <rect x="68" y="56" width="42" height="20" rx="3" fill="#99f6e4" stroke="#0f766e"/><text x="89" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#134e4a">Σx₁</text>
+    <rect x="114" y="56" width="42" height="20" rx="3" fill="#fde68a" stroke="#b45309"/><text x="135" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">Σx₂</text>
+    <rect x="160" y="56" width="42" height="20" rx="3" fill="#fbcfe8" stroke="#be185d"/><text x="181" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#831843">Σx₃</text>
+
+    <text x="0" y="98" font-size="10.5" fill="#475569">G3</text>
+    <rect x="22" y="84" width="42" height="20" rx="3" fill="#bfdbfe" stroke="#1d4ed8"/><text x="43" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Σx₀</text>
+    <rect x="68" y="84" width="42" height="20" rx="3" fill="#99f6e4" stroke="#0f766e"/><text x="89" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#134e4a">Σx₁</text>
+    <rect x="114" y="84" width="42" height="20" rx="3" fill="#fde68a" stroke="#b45309"/><text x="135" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">Σx₂</text>
+    <rect x="160" y="84" width="42" height="20" rx="3" fill="#fbcfe8" stroke="#be185d"/><text x="181" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#831843">Σx₃</text>
+  </g>
+  <text x="235" y="442" text-anchor="middle" font-size="11" fill="#115e59">梯度同步、张量并行局部和归约的核心原语</text>
+
+  <!-- ==================== 4. All-to-All (Bottom-Right) ==================== -->
+  <rect x="470" y="258" width="430" height="196" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="486" y="282" font-size="14" font-weight="700" fill="#0f172a">All-to-All（全交换）</text>
+  <text x="642" y="282" font-size="11.5" fill="#64748b">把 P × P 数据块按卡做一次全局转置</text>
+
+  <text x="572" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作前（按发往目标排）</text>
+  <g transform="translate(482,312)">
+    <text x="0" y="14" font-size="10.5" fill="#475569">G0</text>
+    <rect x="20" y="0" width="32" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="36" y="14" text-anchor="middle" font-size="10" fill="#1e3a8a">0→0</text>
+    <rect x="55" y="0" width="32" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="71" y="14" text-anchor="middle" font-size="10" fill="#134e4a">0→1</text>
+    <rect x="90" y="0" width="32" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="106" y="14" text-anchor="middle" font-size="10" fill="#78350f">0→2</text>
+    <rect x="125" y="0" width="32" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="141" y="14" text-anchor="middle" font-size="10" fill="#831843">0→3</text>
+
+    <text x="0" y="42" font-size="10.5" fill="#475569">G1</text>
+    <rect x="20" y="28" width="32" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="36" y="42" text-anchor="middle" font-size="10" fill="#1e3a8a">1→0</text>
+    <rect x="55" y="28" width="32" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="71" y="42" text-anchor="middle" font-size="10" fill="#134e4a">1→1</text>
+    <rect x="90" y="28" width="32" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="106" y="42" text-anchor="middle" font-size="10" fill="#78350f">1→2</text>
+    <rect x="125" y="28" width="32" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="141" y="42" text-anchor="middle" font-size="10" fill="#831843">1→3</text>
+
+    <text x="0" y="70" font-size="10.5" fill="#475569">G2</text>
+    <rect x="20" y="56" width="32" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="36" y="70" text-anchor="middle" font-size="10" fill="#1e3a8a">2→0</text>
+    <rect x="55" y="56" width="32" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="71" y="70" text-anchor="middle" font-size="10" fill="#134e4a">2→1</text>
+    <rect x="90" y="56" width="32" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="106" y="70" text-anchor="middle" font-size="10" fill="#78350f">2→2</text>
+    <rect x="125" y="56" width="32" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="141" y="70" text-anchor="middle" font-size="10" fill="#831843">2→3</text>
+
+    <text x="0" y="98" font-size="10.5" fill="#475569">G3</text>
+    <rect x="20" y="84" width="32" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="36" y="98" text-anchor="middle" font-size="10" fill="#1e3a8a">3→0</text>
+    <rect x="55" y="84" width="32" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="71" y="98" text-anchor="middle" font-size="10" fill="#134e4a">3→1</text>
+    <rect x="90" y="84" width="32" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="106" y="98" text-anchor="middle" font-size="10" fill="#78350f">3→2</text>
+    <rect x="125" y="84" width="32" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="141" y="98" text-anchor="middle" font-size="10" fill="#831843">3→3</text>
+  </g>
+
+  <line x1="654" y1="364" x2="684" y2="364" stroke="#475569" stroke-width="2" marker-end="url(#arr-col)"/>
+
+  <text x="795" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">操作后（每卡收齐同色列）</text>
+  <g transform="translate(696,312)">
+    <text x="0" y="14" font-size="10.5" fill="#475569">G0</text>
+    <rect x="20" y="0" width="34" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="37" y="14" text-anchor="middle" font-size="10" fill="#1e3a8a">0→0</text>
+    <rect x="57" y="0" width="34" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="74" y="14" text-anchor="middle" font-size="10" fill="#1e3a8a">1→0</text>
+    <rect x="94" y="0" width="34" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="111" y="14" text-anchor="middle" font-size="10" fill="#1e3a8a">2→0</text>
+    <rect x="131" y="0" width="34" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="148" y="14" text-anchor="middle" font-size="10" fill="#1e3a8a">3→0</text>
+
+    <text x="0" y="42" font-size="10.5" fill="#475569">G1</text>
+    <rect x="20" y="28" width="34" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="37" y="42" text-anchor="middle" font-size="10" fill="#134e4a">0→1</text>
+    <rect x="57" y="28" width="34" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="74" y="42" text-anchor="middle" font-size="10" fill="#134e4a">1→1</text>
+    <rect x="94" y="28" width="34" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="111" y="42" text-anchor="middle" font-size="10" fill="#134e4a">2→1</text>
+    <rect x="131" y="28" width="34" height="20" rx="3" fill="#ccfbf1" stroke="#0d9488"/><text x="148" y="42" text-anchor="middle" font-size="10" fill="#134e4a">3→1</text>
+
+    <text x="0" y="70" font-size="10.5" fill="#475569">G2</text>
+    <rect x="20" y="56" width="34" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="37" y="70" text-anchor="middle" font-size="10" fill="#78350f">0→2</text>
+    <rect x="57" y="56" width="34" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="74" y="70" text-anchor="middle" font-size="10" fill="#78350f">1→2</text>
+    <rect x="94" y="56" width="34" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="111" y="70" text-anchor="middle" font-size="10" fill="#78350f">2→2</text>
+    <rect x="131" y="56" width="34" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="148" y="70" text-anchor="middle" font-size="10" fill="#78350f">3→2</text>
+
+    <text x="0" y="98" font-size="10.5" fill="#475569">G3</text>
+    <rect x="20" y="84" width="34" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="37" y="98" text-anchor="middle" font-size="10" fill="#831843">0→3</text>
+    <rect x="57" y="84" width="34" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="74" y="98" text-anchor="middle" font-size="10" fill="#831843">1→3</text>
+    <rect x="94" y="84" width="34" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="111" y="98" text-anchor="middle" font-size="10" fill="#831843">2→3</text>
+    <rect x="131" y="84" width="34" height="20" rx="3" fill="#fce7f3" stroke="#db2777"/><text x="148" y="98" text-anchor="middle" font-size="10" fill="#831843">3→3</text>
+  </g>
+  <text x="685" y="442" text-anchor="middle" font-size="11" fill="#475569">常用于不同数据需路由到指定卡（如专家并行）</text>
+</svg>

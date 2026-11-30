@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arr-tp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-tp-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="340" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">张量并行（TP = 2）的“列切分 + 行切分”如何触发一次 All-Reduce</text>
+
+  <!-- Input X -->
+  <rect x="24" y="128" width="84" height="68" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text x="66" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">输入激活 X</text>
+  <text x="66" y="176" text-anchor="middle" font-size="11" fill="#475569">(N × d)</text>
+
+  <!-- Fan out arrows to GPU 0 and GPU 1 -->
+  <path d="M 110 150 L 154 114" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-tp)"/>
+  <path d="M 110 174 L 154 214" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-tp)"/>
+
+  <!-- GPU 0 lane -->
+  <rect x="160" y="58" width="510" height="96" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4"/>
+  <text x="176" y="78" font-size="12" font-weight="700" fill="#1e40af">GPU 0（负责前半隐藏通道）</text>
+
+  <rect x="176" y="88" width="132" height="52" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="242" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">列切权重 W₁,A</text>
+  <text x="242" y="128" text-anchor="middle" font-size="11" fill="#475569">算 Y_A = σ(X·W₁,A)</text>
+
+  <line x1="312" y1="114" x2="358" y2="114" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-tp)"/>
+  <text x="335" y="104" text-anchor="middle" font-size="10" fill="#64748b">无需通信</text>
+
+  <rect x="364" y="88" width="132" height="52" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="430" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">行切权重 W₂,A</text>
+  <text x="430" y="128" text-anchor="middle" font-size="11" fill="#475569">算 Z_A = Y_A·W₂,A</text>
+
+  <line x1="500" y1="114" x2="532" y2="114" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-tp)"/>
+
+  <rect x="538" y="92" width="116" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="596" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">局部和 Z_A</text>
+  <text x="596" y="128" text-anchor="middle" font-size="10.5" fill="#1d4ed8">(N × d)</text>
+
+  <!-- GPU 1 lane -->
+  <rect x="160" y="170" width="510" height="96" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="176" y="190" font-size="12" font-weight="700" fill="#92400e">GPU 1（负责后半隐藏通道）</text>
+
+  <rect x="176" y="200" width="132" height="52" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+  <text x="242" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">列切权重 W₁,B</text>
+  <text x="242" y="240" text-anchor="middle" font-size="11" fill="#475569">算 Y_B = σ(X·W₁,B)</text>
+
+  <line x1="312" y1="226" x2="358" y2="226" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-tp)"/>
+  <text x="335" y="216" text-anchor="middle" font-size="10" fill="#64748b">无需通信</text>
+
+  <rect x="364" y="200" width="132" height="52" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+  <text x="430" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">行切权重 W₂,B</text>
+  <text x="430" y="240" text-anchor="middle" font-size="11" fill="#475569">算 Z_B = Y_B·W₂,B</text>
+
+  <line x1="500" y1="226" x2="532" y2="226" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-tp)"/>
+
+  <rect x="538" y="204" width="116" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="596" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">局部和 Z_B</text>
+  <text x="596" y="240" text-anchor="middle" font-size="10.5" fill="#b45309">(N × d)</text>
+
+  <!-- Converge to All-Reduce -->
+  <path d="M 658 114 L 704 148" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-tp-r)"/>
+  <path d="M 658 226 L 704 186" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-tp-r)"/>
+
+  <rect x="708" y="122" width="188" height="86" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+  <text x="802" y="148" text-anchor="middle" font-size="13.5" font-weight="700" fill="#134e4a">All-Reduce 求和</text>
+  <text x="802" y="170" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f766e">Z = Z_A + Z_B</text>
+  <text x="802" y="192" text-anchor="middle" font-size="11" fill="#115e59">体量 D = N · d · b_elem</text>
+
+  <!-- Bottom note -->
+  <rect x="24" y="284" width="872" height="38" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="460" y="307" text-anchor="middle" font-size="12" fill="#334155">每个标准 Transformer 层包含 <tspan font-weight="700" fill="#0f172a">Attention</tspan> 和 <tspan font-weight="700" fill="#0f172a">MLP</tspan> 两个子块，各走一遍“列切 + 行切” → <tspan font-weight="700" fill="#0f766e">每层前向共触发 2 次 All-Reduce</tspan></text>
+</svg>
