@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 370" width="920" height="370" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arr-p6-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-p6-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-p6-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="370" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">三种并行策略的切分维度对比（以 P = 2 张卡、L 层模型、B 条请求为例）</text>
+
+  <!-- ==================== 1. DP ==================== -->
+  <rect x="20" y="50" width="280" height="300" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <rect x="36" y="64" width="116" height="22" rx="11" fill="#2563eb"/>
+  <text x="94" y="79" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">数据并行（DP）</text>
+  <text x="160" y="108" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e40af">切分对象：请求批次（样本维）</text>
+
+  <!-- GPU 0 -->
+  <rect x="34" y="122" width="118" height="154" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="93" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 0</text>
+  <rect x="44" y="149" width="98" height="24" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="93" y="165" text-anchor="middle" font-size="10.5" fill="#1e3a8a">请求 1 ~ B/2</text>
+  <rect x="44" y="180" width="98" height="54" rx="4" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="93" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">完整权重</text>
+  <text x="93" y="221" text-anchor="middle" font-size="10" fill="#1d4ed8">第 1 ~ L 层</text>
+  <rect x="44" y="241" width="98" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="93" y="257" text-anchor="middle" font-size="10" fill="#334155">KV：(B/2)·S</text>
+
+  <!-- GPU 1 -->
+  <rect x="168" y="122" width="118" height="154" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="227" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">GPU 1</text>
+  <rect x="178" y="149" width="98" height="24" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="227" y="165" text-anchor="middle" font-size="10.5" fill="#1e3a8a">请求 B/2+1 ~ B</text>
+  <rect x="178" y="180" width="98" height="54" rx="4" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="227" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">完整权重</text>
+  <text x="227" y="221" text-anchor="middle" font-size="10" fill="#1d4ed8">第 1 ~ L 层</text>
+  <rect x="178" y="241" width="98" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="227" y="257" text-anchor="middle" font-size="10" fill="#334155">KV：(B/2)·S</text>
+
+  <text x="160" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">推理前向零通信（副本独立）</text>
+  <text x="160" y="318" text-anchor="middle" font-size="11" fill="#475569">权重全量冗余 ×P，单卡装不下时出局</text>
+  <text x="160" y="336" text-anchor="middle" font-size="10.5" fill="#64748b">（训练时反向后需同步全量梯度）</text>
+
+  <!-- ==================== 2. TP ==================== -->
+  <rect x="320" y="50" width="280" height="300" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <rect x="336" y="64" width="116" height="22" rx="11" fill="#0d9488"/>
+  <text x="394" y="79" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">张量并行（TP）</text>
+  <text x="460" y="108" text-anchor="middle" font-size="13.5" font-weight="700" fill="#115e59">切分对象：每层内部权重矩阵</text>
+
+  <!-- GPU 0 -->
+  <rect x="334" y="122" width="112" height="154" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="390" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 0</text>
+  <rect x="342" y="149" width="96" height="24" rx="4" fill="#ccfbf1" stroke="#2dd4bf"/>
+  <text x="390" y="165" text-anchor="middle" font-size="10.5" fill="#134e4a">全部 B 条请求</text>
+  <rect x="342" y="180" width="96" height="54" rx="4" fill="#99f6e4" stroke="#0d9488"/>
+  <text x="390" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">1/2 权重分片</text>
+  <text x="390" y="221" text-anchor="middle" font-size="10" fill="#0f766e">每层前半通道</text>
+  <rect x="342" y="241" width="96" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="390" y="257" text-anchor="middle" font-size="10" fill="#334155">KV：1/2 KV 头</text>
+
+  <!-- GPU 1 -->
+  <rect x="474" y="122" width="112" height="154" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="530" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">GPU 1</text>
+  <rect x="482" y="149" width="96" height="24" rx="4" fill="#ccfbf1" stroke="#2dd4bf"/>
+  <text x="530" y="165" text-anchor="middle" font-size="10.5" fill="#134e4a">全部 B 条请求</text>
+  <rect x="482" y="180" width="96" height="54" rx="4" fill="#99f6e4" stroke="#0d9488"/>
+  <text x="530" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">1/2 权重分片</text>
+  <text x="530" y="221" text-anchor="middle" font-size="10" fill="#0f766e">每层后半通道</text>
+  <rect x="482" y="241" width="96" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="530" y="257" text-anchor="middle" font-size="10" fill="#334155">KV：1/2 KV 头</text>
+
+  <!-- Frequent All-Reduce arrows between GPU 0 and GPU 1 -->
+  <line x1="448" y1="196" x2="472" y2="196" stroke="#0d9488" stroke-width="2.2" marker-start="url(#arr-p6-t)" marker-end="url(#arr-p6-t)"/>
+  <line x1="448" y1="216" x2="472" y2="216" stroke="#0d9488" stroke-width="2.2" marker-start="url(#arr-p6-t)" marker-end="url(#arr-p6-t)"/>
+  <text x="460" y="187" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">AR</text>
+
+  <text x="460" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">每层 2 次 All-Reduce（全网 2L 次）</text>
+  <text x="460" y="318" text-anchor="middle" font-size="11" fill="#475569">权重与 KV 均降至 1/P，低延迟友好</text>
+  <text x="460" y="336" text-anchor="middle" font-size="10.5" fill="#64748b">极度依赖节点内高速互联</text>
+
+  <!-- ==================== 3. PP ==================== -->
+  <rect x="620" y="50" width="280" height="300" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="636" y="64" width="128" height="22" rx="11" fill="#d97706"/>
+  <text x="700" y="79" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">流水线并行（PP）</text>
+  <text x="760" y="108" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">切分对象：网络层数（阶段接力）</text>
+
+  <!-- GPU 0 -->
+  <rect x="634" y="122" width="110" height="154" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="689" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">GPU 0（阶段 0）</text>
+  <rect x="642" y="149" width="94" height="24" rx="4" fill="#fef3c7" stroke="#fbbf24"/>
+  <text x="689" y="165" text-anchor="middle" font-size="10.5" fill="#78350f">微批依次输入</text>
+  <rect x="642" y="180" width="94" height="54" rx="4" fill="#fde68a" stroke="#d97706"/>
+  <text x="689" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">前 L/2 层</text>
+  <text x="689" y="221" text-anchor="middle" font-size="10" fill="#b45309">1/2 权重</text>
+  <rect x="642" y="241" width="94" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="689" y="257" text-anchor="middle" font-size="10" fill="#334155">KV：前 L/2 层</text>
+
+  <!-- Single P2P arrow -->
+  <line x1="746" y1="207" x2="774" y2="207" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr-p6-a)"/>
+  <text x="760" y="196" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">P2P</text>
+
+  <!-- GPU 1 -->
+  <rect x="778" y="122" width="108" height="154" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="832" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">GPU 1（阶段 1）</text>
+  <rect x="786" y="149" width="92" height="24" rx="4" fill="#fef3c7" stroke="#fbbf24"/>
+  <text x="832" y="165" text-anchor="middle" font-size="10.5" fill="#78350f">接力算出输出</text>
+  <rect x="786" y="180" width="92" height="54" rx="4" fill="#fde68a" stroke="#d97706"/>
+  <text x="832" y="201" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">后 L/2 层</text>
+  <text x="832" y="220" text-anchor="middle" font-size="9.5" fill="#b45309">含 lm_head</text>
+  <rect x="786" y="241" width="92" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="832" y="257" text-anchor="middle" font-size="10" fill="#334155">KV：后 L/2 层</text>
+
+  <text x="760" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">仅在边界做 1 次点对点传输</text>
+  <text x="760" y="318" text-anchor="middle" font-size="11" fill="#475569">权重与 KV 均降至 1/P，不挑链路带宽</text>
+  <text x="760" y="336" text-anchor="middle" font-size="10.5" fill="#64748b">需足够多的微批压缩流水线气泡</text>
+</svg>

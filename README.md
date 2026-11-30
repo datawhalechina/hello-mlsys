@@ -135,7 +135,7 @@ hello-mlsys/
 | [第 3 章 显存占用估算：模型权重与 KV Cache](./docs/part1-modeling/chapter3/index.md) · [代码](./code/part1-modeling/chapter3) | 权重显存、KV Cache、激活与碎片开销、最大可服务上下文与并发 | 单机优化 | 🚧 |
 | [第 4 章 精度、量化方法与误差预算](./docs/part1-modeling/chapter4/index.md) · [代码](./code/part1-modeling/chapter4) | 数值格式、精度 / 延迟 / 显存三维权衡、误差预算分配 | 单机优化 | 🚧 |
 | [第 5 章 通信代价模型与 Scale-up / Scale-out](./docs/part1-modeling/chapter5/index.md) · [代码](./code/part1-modeling/chapter5) | 节点内与节点间互联、集合通信原语、Ring-AllReduce、α–β 代价模型、张量并行通信占比与真机校准 | 进阶协同 | 🚧 |
-| [第 6 章 模型并行策略与显存 / 算力拆解](./docs/part1-modeling/chapter6/index.md) · [代码](./code/part1-modeling/chapter6) | DP / FSDP、TP、PP、切分收益被通信吃掉的判定条件 | 进阶协同 | 🚧 |
+| [第 6 章 模型并行策略与显存 / 算力拆解](./docs/part1-modeling/chapter6/index.md) · [代码](./code/part1-modeling/chapter6) | DP / TP / PP 切分维度、推理显存红线、TP 通信预算与留出检验、PP 气泡与微批门槛、训练态 FSDP 与综合决策 | 进阶协同 | 🚧 |
 | [第 7 章 服务性能与服务质量](./docs/part1-modeling/chapter7/index.md) · [代码](./code/part1-modeling/chapter7) | 衡量推理服务的延迟与有效吞吐，按 SLO 判断达标容量和服务余量。比较开环与闭环压测，用排队论分析等待，讲解连续批处理中的请求调度与缓存约束，并通过离散事件模拟预测服务表现。 | 服务评测 | 🚧 |
 | [第 8 章 推理框架的系统取舍、Profile 与性能分析](./docs/part1-modeling/chapter8/index.md) · [代码](./code/part1-modeling/chapter8) | 同卡 vLLM vs llama.cpp、显存失败模式、留出预测、框架级 Profile 与选型决策 | 单机优化 | 🚧 |
 | **第 2 篇：与 AI 一起设计** | | | |
