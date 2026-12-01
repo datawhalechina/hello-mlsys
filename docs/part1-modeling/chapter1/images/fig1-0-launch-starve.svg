@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">为什么解码约 29 ms/步：CPU 发射速率慢于 GPU 执行速率（Qwen3-0.6B，B=1，ctx=1024）</text>
+
+  <!-- ==================== 主面板：双时间线 ==================== -->
+  <rect x="20" y="48" width="880" height="232" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="72" font-size="12" font-weight="700" fill="#334155">单步解码 kernel 时间线（PyTorch eager，1591 个小 kernel/步，示意前 14 个）</text>
+  <text x="884" y="72" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">单 kernel：CPU 发射 18.6 µs ＞ GPU 执行 7.7 µs → GPU 超过一半时间在等指令</text>
+
+  <!-- CPU 行 -->
+  <text x="36" y="106" font-size="11.5" font-weight="600" fill="#475569">CPU 发射</text>
+  <g>
+    <rect x="150" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="173" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₁</text>
+    <rect x="200" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="223" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₂</text>
+    <rect x="250" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="273" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₃</text>
+    <rect x="300" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="323" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₄</text>
+    <rect x="350" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="373" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₅</text>
+    <rect x="400" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="423" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₆</text>
+    <rect x="450" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="473" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₇</text>
+    <rect x="500" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="523" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₈</text>
+    <rect x="550" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="573" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₉</text>
+    <rect x="600" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="623" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₁₀</text>
+    <rect x="650" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="673" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₁₁</text>
+    <rect x="700" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="723" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₁₂</text>
+    <rect x="750" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="773" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₁₃</text>
+    <rect x="800" y="92" width="46" height="24" rx="3" fill="#60a5fa" stroke="#2563eb"/><text x="823" y="108" text-anchor="middle" font-size="10" fill="#1e3a8a">k₁₄</text>
+  </g>
+  <text x="884" y="134" text-anchor="end" font-size="11" fill="#64748b">队列连续填满：29.54 ms/步</text>
+
+  <!-- GPU 行：每个 kernel 在其发射完成后才能开始 -->
+  <text x="36" y="186" font-size="11.5" font-weight="600" fill="#475569">GPU 执行</text>
+  <g>
+    <rect x="198" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="248" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="298" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="348" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="398" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="448" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="498" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="548" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="598" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="648" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="698" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="748" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+    <rect x="798" y="172" width="22" height="24" rx="3" fill="#0d9488"/>
+  </g>
+  <rect x="150" y="172" width="72" height="24" fill="none"/>
+  <text x="460" y="218" text-anchor="middle" font-size="11.5" fill="#475569">每个执行块只占发射间隔的一小段：干完 k₁ 后必须等 CPU 把 k₂ 发下来 → 空档（饥饿）</text>
+  <text x="884" y="188" text-anchor="end" font-size="11" fill="#64748b">GPU 忙碌比例仅 43%（12.29 / 28.92 ms）</text>
+
+  <line x1="36" y1="238" x2="884" y2="238" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="460" y="264" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">T_fixed ≈ 18.6 µs × 1591 ≈ 29 ms，主导整步耗时——GPU 侧的 Roofline 下界（2.0 ms）只是零头</text>
+
+  <!-- ==================== 底部：A/B/C/D 诊断卡 ==================== -->
+  <rect x="20" y="292" width="880" height="112" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="36" y="314" font-size="12.5" font-weight="700" fill="#92400e">四组隔离测量如何锁定结论</text>
+
+  <g font-size="11">
+    <rect x="36" y="324" width="200" height="64" rx="8" fill="#ffffff" stroke="#fde68a"/>
+    <text x="136" y="342" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">A 逐步同步 28.92 ms</text>
+    <text x="136" y="360" text-anchor="middle" fill="#475569">基线墙钟时间</text>
+    <text x="136" y="376" text-anchor="middle" fill="#64748b">每步强制等 GPU 清空</text>
+
+    <rect x="252" y="324" width="200" height="64" rx="8" fill="#ffffff" stroke="#fde68a"/>
+    <text x="352" y="342" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">B 32 步突发 28.67 ms</text>
+    <text x="352" y="360" text-anchor="middle" fill="#475569">耗时几乎不变</text>
+    <text x="352" y="376" text-anchor="middle" fill="#64748b">排除「同步等待」主导</text>
+
+    <rect x="468" y="324" width="200" height="64" rx="8" fill="#ffffff" stroke="#fde68a"/>
+    <text x="568" y="342" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">C 纯 CPU 入队 29.54 ms</text>
+    <text x="568" y="360" text-anchor="middle" fill="#475569">不等待 GPU 也是 29 ms</text>
+    <text x="568" y="376" text-anchor="middle" fill="#64748b">发射速率本身即瓶颈</text>
+
+    <rect x="684" y="324" width="200" height="64" rx="8" fill="#ffffff" stroke="#fde68a"/>
+    <text x="784" y="342" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">D Profiler：1591 kernel</text>
+    <text x="784" y="360" text-anchor="middle" fill="#475569">GPU 自身执行合计 12.29 ms</text>
+    <text x="784" y="376" text-anchor="middle" fill="#64748b">忙碌 43% → 饥饿状态实锤</text>
+  </g>
+
+  <text x="460" y="398" text-anchor="middle" font-size="11.5" fill="#92400e">29 ms 不是「显存带宽利用率只有 7%」；层数决定 kernel 总数 → 决定 CPU 发射地板（Graphs 打包发射与算子融合是解法）</text>
+</svg>

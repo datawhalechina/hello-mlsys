@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="440" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">双系数校准：效率打折后有效拐点左移，同一个算子跨过拐点</text>
+
+  <!-- ==================== 左：双屋顶线 ==================== -->
+  <rect x="20" y="48" width="560" height="330" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="74" font-size="13.5" font-weight="700" fill="#334155">手算例子：200 TFLOPS / 800 GB/s，η = 0.60，β = 0.85</text>
+
+  <!-- 坐标轴 -->
+  <line x1="70" y1="100" x2="70" y2="300" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="70" y1="300" x2="560" y2="300" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="52" y="200" text-anchor="middle" font-size="11" fill="#64748b" transform="rotate(-90 52 200)">可达 FLOPS</text>
+  <text x="560" y="318" text-anchor="end" font-size="11" fill="#64748b">AI（FLOP/byte）→</text>
+
+  <!-- 标称屋顶（灰虚线）：拐点 250 在 x=380 -->
+  <path d="M 70 300 L 380 140 L 560 140" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="7 5"/>
+  <text x="470" y="130" text-anchor="middle" font-size="11.5" fill="#64748b">标称屋顶 200 TFLOPS</text>
+  <text x="380" y="126" text-anchor="middle" font-size="11" fill="#64748b">标称拐点 250</text>
+  <text x="112" y="278" font-size="11" fill="#94a3b8">BW 800 GB/s</text>
+
+  <!-- 校准屋顶（蓝实线）：拐点 176.5 在 x=300，屋顶更低 -->
+  <path d="M 70 300 L 300 210 L 560 210" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <text x="470" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">有效屋顶 120 TFLOPS（η=0.60）</text>
+  <text x="288" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">有效拐点 ≈ 176.5</text>
+  <text x="150" y="286" font-size="11" fill="#2563eb">有效带宽 680 GB/s（β=0.85）</text>
+
+  <!-- 算子点 AI=200，x=330 -->
+  <line x1="330" y1="150" x2="330" y2="222" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <circle cx="330" cy="166" r="6" fill="#ffffff" stroke="#94a3b8" stroke-width="2.4"/>
+  <circle cx="330" cy="210" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="338" y="160" font-size="11" fill="#64748b">标称：落在斜坡（访存受限）</text>
+  <text x="338" y="236" font-size="11" font-weight="700" fill="#1e3a8a">校准：落在屋顶（计算受限）</text>
+
+  <text x="290" y="352" text-anchor="middle" font-size="12" fill="#334155">同一个算子 AI = 200：200 &lt; 250 判为访存受限 → 200 &gt; 176.5 判为计算受限</text>
+
+  <!-- ==================== 右：判定翻转 ==================== -->
+  <rect x="600" y="48" width="300" height="330" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="750" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">判定翻转的后果</text>
+
+  <rect x="620" y="94" width="260" height="58" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="750" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">标称模型（200 &lt; 250）</text>
+  <text x="750" y="136" text-anchor="middle" font-size="11.5" fill="#475569">访存受限 → 去压缩访存 / 量化</text>
+
+  <rect x="620" y="166" width="260" height="58" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="750" y="188" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">校准模型（200 &gt; 176.5）</text>
+  <text x="750" y="208" text-anchor="middle" font-size="11.5" fill="#1e3a8a">计算受限 → 去减少运算量</text>
+
+  <text x="750" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">AI*_eff = AI* × η / β</text>
+  <text x="750" y="280" text-anchor="middle" font-size="12" fill="#78350f">= 250 × 0.60 / 0.85 ≈ 176.5</text>
+
+  <text x="750" y="316" text-anchor="middle" font-size="11.5" fill="#78350f">η &lt; β（规整算子最常见）→ 拐点左移，</text>
+  <text x="750" y="334" text-anchor="middle" font-size="11.5" fill="#78350f">算子比标称预期更早变成计算受限</text>
+  <text x="750" y="360" text-anchor="middle" font-size="11" fill="#92400e">β 暴跌（跨步读取等）时拐点反而右移</text>
+
+  <!-- ==================== 底部 ==================== -->
+  <rect x="20" y="390" width="880" height="40" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="460" y="415" text-anchor="middle" font-size="12" fill="#334155">拐点向左还是向右移动，完全取决于计算与访存两条路径中「谁打的折更狠」——这正是分别拟合 η 与 β 的原因</text>
+</svg>

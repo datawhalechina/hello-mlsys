@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">同一块硬件的两条计算管线：各自的屋顶线，共享同一块 HBM（RX 9070 XT）</text>
+
+  <!-- ==================== 左：BF16 矩阵管线 ==================== -->
+  <rect x="20" y="48" width="440" height="290" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="74" font-size="14" font-weight="700" fill="#0f172a">BF16 矩阵管线</text>
+  <text x="444" y="74" text-anchor="end" font-size="11.5" fill="#64748b">GEMM · 线性投影 · 注意力矩阵乘 · 195 TFLOPS</text>
+
+  <!-- 屋顶线下填充 -->
+  <path d="M 64 268 L 152 112 L 432 112 L 432 268 Z" fill="#dbeafe" opacity="0.4"/>
+  <!-- 坐标轴 -->
+  <line x1="64" y1="95" x2="64" y2="268" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="64" y1="268" x2="432" y2="268" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="46" y="180" text-anchor="middle" font-size="11" fill="#64748b" transform="rotate(-90 46 180)">可达 FLOPS</text>
+  <text x="432" y="284" text-anchor="end" font-size="11" fill="#64748b">AI（FLOP/byte）→</text>
+
+  <!-- 屋顶线 -->
+  <path d="M 64 268 L 152 112 L 432 112" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <circle cx="152" cy="112" r="4" fill="#1d4ed8"/>
+  <text x="152" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">拐点 AI* ≈ 305</text>
+  <text x="322" y="100" text-anchor="middle" font-size="11" fill="#1e3a8a">计算受限（屋顶 195 TFLOPS）</text>
+  <text x="104" y="252" font-size="11" fill="#1e3a8a">访存斜坡（640 GB/s）</text>
+
+  <!-- 算子落点 -->
+  <circle cx="330" cy="112" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="330" y="136" text-anchor="middle" font-size="11" fill="#334155">GEMM 4096³（AI≈1365）→ 坐在屋顶上</text>
+  <text x="240" y="320" text-anchor="middle" font-size="11.5" fill="#475569">大矩阵乘坐在屋顶上；AI 低于 305 的算子落在斜坡上</text>
+
+  <!-- ==================== 右：FP32 向量管线 ==================== -->
+  <rect x="460" y="48" width="440" height="290" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="476" y="74" font-size="14" font-weight="700" fill="#115e59">FP32 向量管线</text>
+  <text x="884" y="74" text-anchor="end" font-size="11.5" fill="#0f766e">RMSNorm · LayerNorm · RoPE · SiLU · 48.7 TFLOPS</text>
+
+  <path d="M 504 268 L 596 192 L 872 192 L 872 268 Z" fill="#ccfbf1" opacity="0.45"/>
+  <line x1="504" y1="95" x2="504" y2="268" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="504" y1="268" x2="872" y2="268" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="486" y="180" text-anchor="middle" font-size="11" fill="#64748b" transform="rotate(-90 486 180)">可达 FLOPS</text>
+  <text x="872" y="284" text-anchor="end" font-size="11" fill="#64748b">AI（FLOP/byte）→</text>
+
+  <path d="M 504 268 L 596 192 L 872 192" fill="none" stroke="#0d9488" stroke-width="3"/>
+  <circle cx="596" cy="192" r="4" fill="#0f766e"/>
+  <text x="596" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#134e4a">拐点 AI* ≈ 76</text>
+  <text x="766" y="180" text-anchor="middle" font-size="11" fill="#115e59">计算受限（屋顶 48.7 TFLOPS）</text>
+  <text x="524" y="252" font-size="11" fill="#115e59">访存斜坡（640 GB/s）</text>
+
+  <circle cx="520" cy="255" r="5" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="536" y="240" font-size="11" fill="#334155">逐元素算子（AI≈1–2）→ 恒在斜坡上</text>
+  <text x="680" y="320" text-anchor="middle" font-size="11.5" fill="#0f766e">拿矩阵拐点 305 去套这些算子 → 拐点与耗时下界都会失真</text>
+
+  <!-- ==================== 底部：共享带宽 ==================== -->
+  <rect x="20" y="352" width="880" height="62" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="460" y="377" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">同一条 640 GB/s 的 HBM 带宽，两档不同的计算峰值 → 两个不同的拐点（305 vs 76）</text>
+  <text x="460" y="399" text-anchor="middle" font-size="12" fill="#92400e">判定瓶颈之前，先确认算子跑在哪条管线上——选错管线，连理论下界都会算错</text>
+</svg>
