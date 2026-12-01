@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">同一块 KV 池的三种切法：上下文每翻倍，并发立刻减半（Qwen3-1.7B，池容量 99,287 tokens）</text>
+
+  <!-- ==================== 面板 A：S=2048 → 48 条 ==================== -->
+  <rect x="20" y="52" width="284" height="248" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="162" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">上下文 S = 2,048</text>
+  <text x="162" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">B_max = 48 条</text>
+  <g fill="#dbeafe" stroke="#60a5fa" stroke-width="1">
+    <!-- 6 行 × 8 列，32×24，间距 2 -->
+    <rect x="27" y="110" width="32" height="24" rx="3"/><rect x="61" y="110" width="32" height="24" rx="3"/><rect x="95" y="110" width="32" height="24" rx="3"/><rect x="129" y="110" width="32" height="24" rx="3"/><rect x="163" y="110" width="32" height="24" rx="3"/><rect x="197" y="110" width="32" height="24" rx="3"/><rect x="231" y="110" width="32" height="24" rx="3"/><rect x="265" y="110" width="32" height="24" rx="3"/>
+    <rect x="27" y="136" width="32" height="24" rx="3"/><rect x="61" y="136" width="32" height="24" rx="3"/><rect x="95" y="136" width="32" height="24" rx="3"/><rect x="129" y="136" width="32" height="24" rx="3"/><rect x="163" y="136" width="32" height="24" rx="3"/><rect x="197" y="136" width="32" height="24" rx="3"/><rect x="231" y="136" width="32" height="24" rx="3"/><rect x="265" y="136" width="32" height="24" rx="3"/>
+    <rect x="27" y="162" width="32" height="24" rx="3"/><rect x="61" y="162" width="32" height="24" rx="3"/><rect x="95" y="162" width="32" height="24" rx="3"/><rect x="129" y="162" width="32" height="24" rx="3"/><rect x="163" y="162" width="32" height="24" rx="3"/><rect x="197" y="162" width="32" height="24" rx="3"/><rect x="231" y="162" width="32" height="24" rx="3"/><rect x="265" y="162" width="32" height="24" rx="3"/>
+    <rect x="27" y="188" width="32" height="24" rx="3"/><rect x="61" y="188" width="32" height="24" rx="3"/><rect x="95" y="188" width="32" height="24" rx="3"/><rect x="129" y="188" width="32" height="24" rx="3"/><rect x="163" y="188" width="32" height="24" rx="3"/><rect x="197" y="188" width="32" height="24" rx="3"/><rect x="231" y="188" width="32" height="24" rx="3"/><rect x="265" y="188" width="32" height="24" rx="3"/>
+    <rect x="27" y="214" width="32" height="24" rx="3"/><rect x="61" y="214" width="32" height="24" rx="3"/><rect x="95" y="214" width="32" height="24" rx="3"/><rect x="129" y="214" width="32" height="24" rx="3"/><rect x="163" y="214" width="32" height="24" rx="3"/><rect x="197" y="214" width="32" height="24" rx="3"/><rect x="231" y="214" width="32" height="24" rx="3"/><rect x="265" y="214" width="32" height="24" rx="3"/>
+    <rect x="27" y="240" width="32" height="24" rx="3"/><rect x="61" y="240" width="32" height="24" rx="3"/><rect x="95" y="240" width="32" height="24" rx="3"/><rect x="129" y="240" width="32" height="24" rx="3"/><rect x="163" y="240" width="32" height="24" rx="3"/><rect x="197" y="240" width="32" height="24" rx="3"/><rect x="231" y="240" width="32" height="24" rx="3"/><rect x="265" y="240" width="32" height="24" rx="3"/>
+  </g>
+  <text x="162" y="288" text-anchor="middle" font-size="10.5" fill="#64748b">1 格 = 1 条请求 × 2,048 tokens</text>
+
+  <!-- ==================== 面板 B：S=4096 → 24 条 ==================== -->
+  <rect x="318" y="52" width="284" height="248" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="460" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">上下文 S = 4,096</text>
+  <text x="460" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">B_max = 24 条</text>
+  <g fill="#dbeafe" stroke="#60a5fa" stroke-width="1">
+    <!-- 3 行 × 8 列，32×52，间距 4 -->
+    <rect x="325" y="110" width="32" height="52" rx="3"/><rect x="359" y="110" width="32" height="52" rx="3"/><rect x="393" y="110" width="32" height="52" rx="3"/><rect x="427" y="110" width="32" height="52" rx="3"/><rect x="461" y="110" width="32" height="52" rx="3"/><rect x="495" y="110" width="32" height="52" rx="3"/><rect x="529" y="110" width="32" height="52" rx="3"/><rect x="563" y="110" width="32" height="52" rx="3"/>
+    <rect x="325" y="166" width="32" height="52" rx="3"/><rect x="359" y="166" width="32" height="52" rx="3"/><rect x="393" y="166" width="32" height="52" rx="3"/><rect x="427" y="166" width="32" height="52" rx="3"/><rect x="461" y="166" width="32" height="52" rx="3"/><rect x="495" y="166" width="32" height="52" rx="3"/><rect x="529" y="166" width="32" height="52" rx="3"/><rect x="563" y="166" width="32" height="52" rx="3"/>
+    <rect x="325" y="222" width="32" height="52" rx="3"/><rect x="359" y="222" width="32" height="52" rx="3"/><rect x="393" y="222" width="32" height="52" rx="3"/><rect x="427" y="222" width="32" height="52" rx="3"/><rect x="461" y="222" width="32" height="52" rx="3"/><rect x="495" y="222" width="32" height="52" rx="3"/><rect x="529" y="222" width="32" height="52" rx="3"/><rect x="563" y="222" width="32" height="52" rx="3"/>
+  </g>
+  <text x="460" y="288" text-anchor="middle" font-size="10.5" fill="#64748b">1 格 = 1 条请求 × 4,096 tokens</text>
+
+  <!-- ==================== 面板 C：S=16384 → 6 条 ==================== -->
+  <rect x="616" y="52" width="284" height="248" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="758" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">上下文 S = 16,384</text>
+  <text x="758" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">B_max = 6 条</text>
+  <g fill="#dbeafe" stroke="#60a5fa" stroke-width="1">
+    <!-- 1 行 × 6 列，42×72，间距 2 -->
+    <rect x="627" y="130" width="42" height="72" rx="3"/><rect x="671" y="130" width="42" height="72" rx="3"/><rect x="715" y="130" width="42" height="72" rx="3"/><rect x="759" y="130" width="42" height="72" rx="3"/><rect x="803" y="130" width="42" height="72" rx="3"/><rect x="847" y="130" width="42" height="72" rx="3"/>
+  </g>
+  <text x="758" y="288" text-anchor="middle" font-size="10.5" fill="#64748b">1 格 = 1 条请求 × 16,384 tokens</text>
+
+  <!-- ==================== 底部：公式与两条旁路 ==================== -->
+  <rect x="20" y="314" width="880" height="88" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.3"/>
+  <text x="460" y="340" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">B_max(S) = ⌊ M_pool / (S × m_kv) ⌋ ，m_kv = 112 KiB/token —— 分母里 S 每翻倍，可驻留请求数立刻减半</text>
+  <text x="460" y="364" text-anchor="middle" font-size="11.5" fill="#78350f">池大小由「物理显存 × 利用率 u」锁定：max_model_len 只限制单条请求的长度，不改池子容量（S = 32,768 时仅剩 3 条）</text>
+  <text x="460" y="388" text-anchor="middle" font-size="11.5" fill="#78350f">u 从 0.8 提到 0.9，释放的 1.59 GiB 全部归 KV 池 —— 调并发杠杆，比换短上下文更便宜</text>
+</svg>

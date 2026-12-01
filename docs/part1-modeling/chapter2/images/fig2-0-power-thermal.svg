@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">区分功耗墙与温度墙降频：功耗、时钟、温度三条曲线对齐观察（60 s 持续负载）</text>
+
+  <!-- ==================== 左：功耗墙（实测） ==================== -->
+  <rect x="20" y="48" width="440" height="330" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="36" y="74" font-size="13.5" font-weight="700" fill="#115e59">功耗墙降频（RX 9070 XT 实测）</text>
+
+  <!-- 子图 1：板载功耗 -->
+  <text x="36" y="106" font-size="11" font-weight="600" fill="#475569">板载功耗</text>
+  <line x1="90" y1="96" x2="430" y2="96" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="430" y="92" text-anchor="end" font-size="10.5" fill="#dc2626">板功耗上限 333 W</text>
+  <polyline points="90,112 140,108 190,110 240,106 290,109 340,107 390,108 430,106" fill="none" stroke="#d97706" stroke-width="2.6"/>
+  <text x="120" y="126" font-size="11" fill="#78350f">316–333 W 贴着上限横线</text>
+
+  <!-- 子图 2：核心时钟 -->
+  <text x="36" y="160" font-size="11" font-weight="600" fill="#475569">核心时钟 sclk</text>
+  <line x1="90" y1="192" x2="430" y2="192" stroke="#e2e8f0" stroke-width="1"/>
+  <polyline points="90,152 130,150 170,158 230,166 300,174 370,181 430,186" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+  <text x="120" y="146" font-size="11" fill="#1e3a8a">2496 MHz</text>
+  <text x="430" y="176" text-anchor="end" font-size="11" fill="#1e3a8a">2428 MHz（单调缓落）</text>
+
+  <!-- 子图 3：核心温度 -->
+  <text x="36" y="226" font-size="11" font-weight="600" fill="#475569">核心温度</text>
+  <line x1="90" y1="234" x2="430" y2="234" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="430" y="230" text-anchor="end" font-size="10.5" fill="#dc2626">温度降频红线 90–100 °C</text>
+  <polyline points="90,286 170,280 250,272 330,264 430,256" fill="none" stroke="#0d9488" stroke-width="2.6"/>
+  <text x="120" y="298" font-size="11" fill="#134e4a">53 °C</text>
+  <text x="430" y="248" text-anchor="end" font-size="11" fill="#134e4a">67 °C（温和，离红线很远）</text>
+
+  <text x="240" y="322" text-anchor="middle" font-size="11" fill="#475569">单步耗时 1.1145 → 1.1667 ms（+4.68%），平缓爬升、无断崖</text>
+  <rect x="40" y="334" width="400" height="34" rx="8" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="240" y="356" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">功耗贴顶 + 温度温和 + 时钟缓落 → 功耗墙（换散热器无效）</text>
+
+  <!-- ==================== 右：温度墙（典型特征） ==================== -->
+  <rect x="480" y="48" width="420" height="330" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="496" y="74" font-size="13.5" font-weight="700" fill="#92400e">温度墙降频（典型信号特征）</text>
+
+  <!-- 子图 1：核心温度 -->
+  <text x="496" y="106" font-size="11" font-weight="600" fill="#475569">核心温度</text>
+  <line x1="550" y1="120" x2="880" y2="120" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="880" y="116" text-anchor="end" font-size="10.5" fill="#dc2626">温度降频红线 90–100 °C</text>
+  <polyline points="550,170 640,160 720,146 790,128 850,112 880,104" fill="none" stroke="#0d9488" stroke-width="2.6"/>
+  <text x="560" y="184" font-size="11" fill="#134e4a">热量积聚，一路攀升</text>
+  <text x="838" y="140" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">撞线 90–100 °C</text>
+
+  <!-- 子图 2：核心时钟（阶跃下跌） -->
+  <text x="496" y="226" font-size="11" font-weight="600" fill="#475569">核心时钟 sclk</text>
+  <polyline points="550,214 790,214 796,246 880,248" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+  <text x="600" y="208" font-size="11" fill="#1e3a8a">维持高频</text>
+  <text x="856" y="240" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">频率被大幅砍掉（阶跃下跌）</text>
+
+  <!-- 子图 3：板载功耗 -->
+  <text x="496" y="286" font-size="11" font-weight="600" fill="#475569">板载功耗</text>
+  <polyline points="550,272 790,272 796,300 880,302" fill="none" stroke="#d97706" stroke-width="2.6"/>
+  <text x="600" y="266" font-size="11" fill="#78350f">高位运行</text>
+  <text x="856" y="294" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">同步骤降（为压温）</text>
+
+  <rect x="500" y="334" width="380" height="34" rx="8" fill="#ffffff" stroke="#fde68a"/>
+  <text x="690" y="356" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">温度撞红线 → 频率与功耗同步骤降 → 温度墙（改善风道/散热器可拉回）</text>
+
+  <!-- ==================== 底部 ==================== -->
+  <rect x="20" y="392" width="880" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="460" y="412" text-anchor="middle" font-size="11.5" fill="#334155">诊断口诀：先看功耗是否贴顶、温度是否撞线，再看时钟是「缓慢漂移」还是「阶跃下跌」——三种组合分别对应功耗墙、温度墙与显存碎片/分配器异常</text>
+</svg>

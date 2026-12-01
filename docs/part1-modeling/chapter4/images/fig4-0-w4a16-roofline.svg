@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="440" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">W4A16 为什么只在解码侧发力：同一套校准 Roofline（121.7 TFLOPS / 579.5 GB/s，拐点 ≈ 210），GEMV 与 GEMM 站在两端</text>
+
+  <!-- ==================== 左：解码 GEMV ==================== -->
+  <rect x="20" y="48" width="430" height="310" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="36" y="74" font-size="13" font-weight="700" fill="#115e59">解码 = GEMV：每 token 读一遍全部权重（AI 很小，斜率段）</text>
+
+  <!-- 屋顶线 -->
+  <polyline points="60,299 103,298 161,295 210,291 257,282 311,255 360,211 383,166 398,113 420,113" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+  <line x1="60" y1="113" x2="398" y2="113" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="64" y="106" font-size="10" fill="#64748b">有效计算峰值 121.7 TFLOPS</text>
+  <circle cx="398" cy="113" r="3.5" fill="#2563eb"/>
+  <text x="392" y="136" text-anchor="end" font-size="10.5" font-weight="700" fill="#1d4ed8">拐点 AI* ≈ 210</text>
+  <text x="238" y="272" font-size="10.5" fill="#475569">579.5 GB/s 斜率段（内存墙）</text>
+
+  <!-- 数据点 -->
+  <circle cx="60" cy="299" r="5" fill="#1e3a8a"/>
+  <text x="68" y="292" font-size="11" font-weight="700" fill="#1e3a8a">BF16：AI=1 → 22.6 µs</text>
+  <circle cx="133" cy="297" r="5" fill="#0d9488"/>
+  <text x="141" y="278" font-size="11" font-weight="700" fill="#115e59">W4A16：AI=3.2 → 7.1 µs</text>
+
+  <!-- 坐标轴 -->
+  <line x1="60" y1="300" x2="420" y2="300" stroke="#94a3b8" stroke-width="1.2"/>
+  <g font-size="10" fill="#64748b">
+    <text x="60" y="316" text-anchor="middle">1</text>
+    <text x="210" y="316" text-anchor="middle">10</text>
+    <text x="360" y="316" text-anchor="middle">100</text>
+    <text x="416" y="316" text-anchor="middle">300</text>
+  </g>
+  <text x="240" y="334" text-anchor="middle" font-size="10.5" fill="#64748b">算术强度 AI（log 轴）</text>
+
+  <rect x="40" y="338" width="390" height="14" fill="none"/>
+  <text x="235" y="352" text-anchor="middle" font-size="10.5" font-weight="700" fill="#115e59">权重位宽减半 → 读带宽减半 → 22.6 → 7.1 µs（3.2×，白捡的）</text>
+
+  <!-- ==================== 右：预填充 GEMM ==================== -->
+  <rect x="470" y="48" width="430" height="310" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="486" y="74" font-size="13" font-weight="700" fill="#334155">预填充 = GEMM：S=512 → AI=512 ≫ 210（屋顶段）</text>
+
+  <!-- 屋顶线 -->
+  <polyline points="510,299 553,298 611,295 660,291 707,282 761,255 810,211 833,166 848,113 870,113" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+  <line x1="510" y1="113" x2="848" y2="113" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="514" y="106" font-size="10" fill="#64748b">有效计算峰值 121.7 TFLOPS</text>
+  <circle cx="848" cy="113" r="3.5" fill="#2563eb"/>
+  <text x="842" y="136" text-anchor="end" font-size="10.5" font-weight="700" fill="#1d4ed8">拐点 AI* ≈ 210</text>
+
+  <!-- 数据点：都在屋顶右端 -->
+  <circle cx="842" cy="113" r="5" fill="#1e3a8a"/>
+  <text x="830" y="96" text-anchor="end" font-size="11" font-weight="700" fill="#1e3a8a">BF16：55.1 µs</text>
+  <circle cx="862" cy="113" r="5" fill="#0d9488"/>
+  <text x="852" y="148" text-anchor="end" font-size="11" font-weight="700" fill="#115e59">W4A16：55.1 µs（不变）</text>
+
+  <!-- 坐标轴 -->
+  <line x1="510" y1="300" x2="870" y2="300" stroke="#94a3b8" stroke-width="1.2"/>
+  <g font-size="10" fill="#64748b">
+    <text x="510" y="316" text-anchor="middle">1</text>
+    <text x="660" y="316" text-anchor="middle">10</text>
+    <text x="810" y="316" text-anchor="middle">100</text>
+    <text x="866" y="316" text-anchor="middle">300+</text>
+  </g>
+  <text x="690" y="334" text-anchor="middle" font-size="10.5" fill="#64748b">算术强度 AI（log 轴）</text>
+
+  <text x="685" y="352" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">4 bit 省下的带宽用不上，反量化还可能拖慢 —— 屋顶段不赚反亏</text>
+
+  <!-- ==================== 底部 ==================== -->
+  <rect x="20" y="372" width="880" height="52" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.3"/>
+  <text x="460" y="393" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">同一块 HBM、同一套 Roofline：GEMV 在斜率段吃带宽红利，GEMM 在屋顶段只吃计算</text>
+  <text x="460" y="414" text-anchor="middle" font-size="11.5" fill="#78350f">W4A16 = 解码侧 3.2× 的带宽杠杆；预填充侧它不是免费午餐 —— 反量化开销另有账（下一节）</text>
+</svg>

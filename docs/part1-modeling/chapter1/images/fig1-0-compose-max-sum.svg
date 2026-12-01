@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="440" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">整步耗时合成规则：组件内取 max，组件间求和（Σmax ≥ maxΣ）</text>
+
+  <!-- ==================== 左：正确做法 ==================== -->
+  <rect x="20" y="48" width="430" height="320" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="36" y="74" font-size="13.5" font-weight="700" fill="#115e59">正确：逐组件取 max，再求和</text>
+  <rect x="352" y="58" width="84" height="24" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="394" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">16 ms</text>
+
+  <!-- 组件 A -->
+  <text x="36" y="104" font-size="12" font-weight="700" fill="#334155">组件 A（计算受限）</text>
+  <rect x="60" y="112" width="160" height="20" rx="3" fill="#2563eb"/>
+  <text x="140" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">t_comp = 8 ms</text>
+  <rect x="60" y="136" width="40" height="20" rx="3" fill="#0d9488"/>
+  <text x="80" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">t_mem = 2 ms</text>
+  <line x1="220" y1="108" x2="220" y2="160" stroke="#115e59" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="228" y="126" font-size="11.5" font-weight="700" fill="#115e59">max(A) = 8 ms</text>
+
+  <!-- 组件 B -->
+  <text x="36" y="184" font-size="12" font-weight="700" fill="#334155">组件 B（访存受限）</text>
+  <rect x="60" y="192" width="40" height="20" rx="3" fill="#2563eb"/>
+  <text x="80" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">2 ms</text>
+  <rect x="60" y="216" width="160" height="20" rx="3" fill="#0d9488"/>
+  <text x="140" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">t_mem = 8 ms</text>
+  <line x1="220" y1="188" x2="220" y2="240" stroke="#115e59" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="228" y="206" font-size="11.5" font-weight="700" fill="#115e59">max(B) = 8 ms</text>
+
+  <!-- 时间轴 -->
+  <text x="36" y="264" font-size="12" font-weight="700" fill="#334155">按层序依次执行</text>
+  <line x1="60" y1="282" x2="380" y2="282" stroke="#94a3b8" stroke-width="1.2"/>
+  <rect x="60" y="272" width="160" height="20" rx="3" fill="#115e59"/>
+  <text x="140" y="286" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">A 执行 8 ms</text>
+  <rect x="220" y="272" width="160" height="20" rx="3" fill="#0d9488"/>
+  <text x="300" y="286" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">B 执行 8 ms</text>
+  <text x="60" y="310" font-size="11" fill="#475569">A 期间带宽空闲的 6 ms，B 无法提前使用</text>
+  <text x="220" y="310" font-size="11" fill="#475569">B 期间算力空闲的 6 ms，同理</text>
+  <text x="235" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">max(8,2) + max(2,8) = 8 + 8 = 16 ms</text>
+
+  <!-- ==================== 右：错误做法 ==================== -->
+  <rect x="470" y="48" width="430" height="320" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="486" y="74" font-size="13.5" font-weight="700" fill="#92400e">错误：先各自求和，再只取一次 max</text>
+  <rect x="802" y="58" width="84" height="24" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="844" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">10 ms</text>
+
+  <rect x="510" y="112" width="200" height="20" rx="3" fill="#2563eb"/>
+  <text x="610" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Σ t_comp = 8 + 2 = 10 ms</text>
+  <rect x="510" y="136" width="200" height="20" rx="3" fill="#0d9488"/>
+  <text x="610" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Σ t_mem = 2 + 8 = 10 ms</text>
+  <line x1="710" y1="108" x2="710" y2="160" stroke="#92400e" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="718" y="126" font-size="11.5" font-weight="700" fill="#92400e">max(10, 10) = 10 ms</text>
+
+  <line x1="510" y1="200" x2="710" y2="200" stroke="#94a3b8" stroke-width="1.2"/>
+  <rect x="510" y="190" width="200" height="20" rx="3" fill="#f59e0b"/>
+  <text x="610" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">合并时间线 10 ms</text>
+
+  <rect x="500" y="232" width="370" height="64" rx="8" fill="#ffffff" stroke="#fde68a"/>
+  <text x="685" y="256" text-anchor="middle" font-size="11.5" fill="#78350f">等价于假设组件 A 空闲的带宽可以被</text>
+  <text x="685" y="274" text-anchor="middle" font-size="11.5" fill="#78350f">后续组件 B 提前使用——但前后组件有数据依赖，不能重叠</text>
+
+  <text x="685" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">16 − 10 = 6 ms 被系统性低估（37.5%）</text>
+  <text x="685" y="352" text-anchor="middle" font-size="11.5" fill="#92400e">等号仅当所有组件绑定同一资源时才成立</text>
+
+  <!-- ==================== 底部 ==================== -->
+  <rect x="20" y="384" width="880" height="44" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="460" y="411" text-anchor="middle" font-size="12" fill="#334155">只要不同组件分处拐点两侧（一个算算力、一个吃带宽），整段合并的 maxΣ 就一定低估总耗时——逐组件合成是解析建模的底线规则</text>
+</svg>

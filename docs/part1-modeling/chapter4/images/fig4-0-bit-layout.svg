@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="440" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">五种数制的比特排布：范围看指数、精度看尾数（1 bit = 1 格，按真实位宽绘制）</text>
+
+  <!-- 图例 -->
+  <rect x="640" y="38" width="14" height="10" rx="2" fill="#cbd5e1" stroke="#94a3b8"/>
+  <text x="658" y="47" font-size="10" fill="#475569">符号</text>
+  <rect x="700" y="38" width="14" height="10" rx="2" fill="#fef3c7" stroke="#d97706"/>
+  <text x="718" y="47" font-size="10" fill="#475569">指数</text>
+  <rect x="752" y="38" width="14" height="10" rx="2" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="770" y="47" font-size="10" fill="#475569">尾数</text>
+
+  <!-- ==================== FP32：1 + 8 + 23 ==================== -->
+  <text x="168" y="77" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">FP32</text>
+  <text x="168" y="90" text-anchor="end" font-size="10" fill="#64748b">1+8+23=32</text>
+  <g>
+    <rect x="180" y="64" width="15" height="20" rx="2" fill="#cbd5e1" stroke="#94a3b8"/>
+    <g fill="#fef3c7" stroke="#d97706">
+      <rect x="197" y="64" width="15" height="20" rx="2"/><rect x="214" y="64" width="15" height="20" rx="2"/><rect x="231" y="64" width="15" height="20" rx="2"/><rect x="248" y="64" width="15" height="20" rx="2"/><rect x="265" y="64" width="15" height="20" rx="2"/><rect x="282" y="64" width="15" height="20" rx="2"/><rect x="299" y="64" width="15" height="20" rx="2"/><rect x="316" y="64" width="15" height="20" rx="2"/>
+    </g>
+    <g fill="#ccfbf1" stroke="#0d9488">
+      <rect x="333" y="64" width="15" height="20" rx="2"/><rect x="350" y="64" width="15" height="20" rx="2"/><rect x="367" y="64" width="15" height="20" rx="2"/><rect x="384" y="64" width="15" height="20" rx="2"/><rect x="401" y="64" width="15" height="20" rx="2"/><rect x="418" y="64" width="15" height="20" rx="2"/><rect x="435" y="64" width="15" height="20" rx="2"/><rect x="452" y="64" width="15" height="20" rx="2"/><rect x="469" y="64" width="15" height="20" rx="2"/><rect x="486" y="64" width="15" height="20" rx="2"/><rect x="503" y="64" width="15" height="20" rx="2"/><rect x="520" y="64" width="15" height="20" rx="2"/><rect x="537" y="64" width="15" height="20" rx="2"/><rect x="554" y="64" width="15" height="20" rx="2"/><rect x="571" y="64" width="15" height="20" rx="2"/><rect x="588" y="64" width="15" height="20" rx="2"/><rect x="605" y="64" width="15" height="20" rx="2"/><rect x="622" y="64" width="15" height="20" rx="2"/><rect x="639" y="64" width="15" height="20" rx="2"/><rect x="656" y="64" width="15" height="20" rx="2"/><rect x="673" y="64" width="15" height="20" rx="2"/><rect x="690" y="64" width="15" height="20" rx="2"/><rect x="707" y="64" width="15" height="20" rx="2"/>
+    </g>
+  </g>
+  <text x="264" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">E×8</text>
+  <text x="527" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">M×23</text>
+  <text x="180" y="100" font-size="10.5" fill="#475569">±3.4×10³⁸：8 位指数动态范围大；23 位尾数 ≈ 7 位十进制精度</text>
+
+  <!-- ==================== FP16：1 + 5 + 10 ==================== -->
+  <text x="168" y="133" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">FP16</text>
+  <text x="168" y="146" text-anchor="end" font-size="10" fill="#64748b">1+5+10=16</text>
+  <g>
+    <rect x="180" y="120" width="15" height="20" rx="2" fill="#cbd5e1" stroke="#94a3b8"/>
+    <g fill="#fef3c7" stroke="#d97706">
+      <rect x="197" y="120" width="15" height="20" rx="2"/><rect x="214" y="120" width="15" height="20" rx="2"/><rect x="231" y="120" width="15" height="20" rx="2"/><rect x="248" y="120" width="15" height="20" rx="2"/><rect x="265" y="120" width="15" height="20" rx="2"/>
+    </g>
+    <g fill="#ccfbf1" stroke="#0d9488">
+      <rect x="282" y="120" width="15" height="20" rx="2"/><rect x="299" y="120" width="15" height="20" rx="2"/><rect x="316" y="120" width="15" height="20" rx="2"/><rect x="333" y="120" width="15" height="20" rx="2"/><rect x="350" y="120" width="15" height="20" rx="2"/><rect x="367" y="120" width="15" height="20" rx="2"/><rect x="384" y="120" width="15" height="20" rx="2"/><rect x="401" y="120" width="15" height="20" rx="2"/><rect x="418" y="120" width="15" height="20" rx="2"/><rect x="435" y="120" width="15" height="20" rx="2"/>
+    </g>
+  </g>
+  <text x="231" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">E×5</text>
+  <text x="358" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">M×10</text>
+  <text x="180" y="156" font-size="10.5" fill="#475569">±65,504：5 位指数撑不住大数值，但 10 位尾数在小数域更密</text>
+
+  <!-- ==================== BF16：1 + 8 + 7 ==================== -->
+  <text x="168" y="189" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">BF16</text>
+  <text x="168" y="202" text-anchor="end" font-size="10" fill="#64748b">1+8+7=16</text>
+  <g>
+    <rect x="180" y="176" width="15" height="20" rx="2" fill="#cbd5e1" stroke="#94a3b8"/>
+    <g fill="#fef3c7" stroke="#d97706">
+      <rect x="197" y="176" width="15" height="20" rx="2"/><rect x="214" y="176" width="15" height="20" rx="2"/><rect x="231" y="176" width="15" height="20" rx="2"/><rect x="248" y="176" width="15" height="20" rx="2"/><rect x="265" y="176" width="15" height="20" rx="2"/>
+    </g>
+    <g fill="#ccfbf1" stroke="#0d9488">
+      <rect x="282" y="176" width="15" height="20" rx="2"/><rect x="299" y="176" width="15" height="20" rx="2"/><rect x="316" y="176" width="15" height="20" rx="2"/><rect x="333" y="176" width="15" height="20" rx="2"/><rect x="350" y="176" width="15" height="20" rx="2"/><rect x="367" y="176" width="15" height="20" rx="2"/><rect x="384" y="176" width="15" height="20" rx="2"/>
+    </g>
+  </g>
+  <text x="231" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">E×8</text>
+  <text x="358" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">M×7</text>
+  <text x="180" y="212" font-size="10.5" fill="#475569">±3.4×10³⁸：与 FP32 同范围；尾数砍到 7 位 —— 用精度换范围，训练更稳</text>
+
+  <!-- ==================== FP8 E4M3：1 + 4 + 3 ==================== -->
+  <text x="168" y="245" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">FP8</text>
+  <text x="168" y="258" text-anchor="end" font-size="10" fill="#64748b">1+4+3=8</text>
+  <g>
+    <rect x="180" y="232" width="15" height="20" rx="2" fill="#cbd5e1" stroke="#94a3b8"/>
+    <g fill="#fef3c7" stroke="#d97706">
+      <rect x="197" y="232" width="15" height="20" rx="2"/><rect x="214" y="232" width="15" height="20" rx="2"/><rect x="231" y="232" width="15" height="20" rx="2"/><rect x="248" y="232" width="15" height="20" rx="2"/>
+    </g>
+    <g fill="#ccfbf1" stroke="#0d9488">
+      <rect x="265" y="232" width="15" height="20" rx="2"/><rect x="282" y="232" width="15" height="20" rx="2"/><rect x="299" y="232" width="15" height="20" rx="2"/>
+    </g>
+  </g>
+  <text x="222" y="228" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">E×4</text>
+  <text x="282" y="228" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">M×3</text>
+  <text x="180" y="268" font-size="10.5" fill="#475569">最大 448：格点步长 ~12.5% —— 只适合幅值有界的权重/激活，超出即溢出</text>
+
+  <!-- ==================== INT8 / INT4：均匀刻度 ==================== -->
+  <text x="168" y="301" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">INT8</text>
+  <rect x="180" y="288" width="134" height="20" rx="2" fill="#e2e8f0" stroke="#94a3b8"/>
+  <g stroke="#64748b" stroke-width="1">
+    <line x1="197" y1="288" x2="197" y2="308"/><line x1="214" y1="288" x2="214" y2="308"/><line x1="230" y1="288" x2="230" y2="308"/><line x1="247" y1="288" x2="247" y2="308"/><line x1="264" y1="288" x2="264" y2="308"/><line x1="281" y1="288" x2="281" y2="308"/><line x1="297" y1="288" x2="297" y2="308"/>
+  </g>
+  <text x="330" y="301" font-size="10.5" fill="#475569">256 档均匀刻度（1s+7）</text>
+
+  <text x="548" y="301" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">INT4</text>
+  <rect x="560" y="288" width="66" height="20" rx="2" fill="#f1f5f9" stroke="#94a3b8"/>
+  <g stroke="#64748b" stroke-width="1">
+    <line x1="576" y1="288" x2="576" y2="308"/><line x1="593" y1="288" x2="593" y2="308"/><line x1="610" y1="288" x2="610" y2="308"/>
+  </g>
+  <text x="640" y="301" font-size="10.5" fill="#475569">16 档均匀刻度 —— 档位太少，outlier 一来格点直接失灵</text>
+
+  <!-- ==================== 底部 ==================== -->
+  <rect x="20" y="332" width="880" height="88" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="460" y="358" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">浮点 = 符号 × 2^(指数−偏置) × (1+尾数)：指数定范围、尾数定精度 —— 两个维度可以分别取舍</text>
+  <text x="460" y="382" text-anchor="middle" font-size="11.5" fill="#475569">BF16 拿 FP32 的范围换一半精度，FP8 再砍一刀换 2× 带宽；整数量化只剩「均匀刻度 × 缩放因子」一维</text>
+  <text x="460" y="406" text-anchor="middle" font-size="11.5" fill="#92400e">没有指数这一维，就是整数量化遇到 outlier 时的软肋（下图）</text>
+</svg>
