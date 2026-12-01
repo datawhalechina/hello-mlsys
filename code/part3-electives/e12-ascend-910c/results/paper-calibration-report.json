@@ -1,0 +1,879 @@
+{
+  "schema_version": 1,
+  "protocol": "e12_paper_calibration_v1",
+  "generated_at": "2026-12-01T15:18:37+00:00",
+  "meta": {
+    "card": "E12 跨平台观察：H200 vs 910C（选修观察卡，无课程真机）",
+    "formula_source": "msys-simulator @ 6729ace，hello_mlsys_ch1_nominal_v1（course_roofline.py/layout.py，逐条对齐）",
+    "data_source": "DAGroup-PKU/ResearchBoost-Agent ascend @ 7b7ce38（转录，无新测量；核对表见 claims-verification.md）",
+    "license_note": "RBA 仓库无 license；本实验仅引用 + 链接"
+  },
+  "step1_spec_ratio": {
+    "rows": [
+      {
+        "metric": "BF16 GEMM 4096³",
+        "spec_ratio_910c_over_h200": 0.38,
+        "measured_ratio": 0.4369,
+        "err_pct": -13.0
+      },
+      {
+        "metric": "BF16 GEMM 8192³",
+        "spec_ratio_910c_over_h200": 0.38,
+        "measured_ratio": 0.4333,
+        "err_pct": -12.3
+      },
+      {
+        "metric": "HBM STREAM copy",
+        "spec_ratio_910c_over_h200": 0.3333,
+        "measured_ratio": 0.2958,
+        "err_pct": 12.7
+      },
+      {
+        "metric": "HBM STREAM triad",
+        "spec_ratio_910c_over_h200": 0.3333,
+        "measured_ratio": 0.2732,
+        "err_pct": 22.0
+      },
+      {
+        "metric": "FP32 矢量峰值",
+        "spec_ratio_910c_over_h200": 0.1651,
+        "measured_ratio": 0.2164,
+        "err_pct": -23.7
+      }
+    ],
+    "finding": "纸面规格比值是一阶近似且方向不定：BF16 GEMM 比值被低估 ~13%（910C Cube 达规格 84.9%，H200 仅 73.8%），HBM STREAM copy 比值被高估 ~13%（79.3% vs 89.4%，triad 高估 ~22%），FP32 矢量被低估 ~24%（H200 实测口径含 GEMM 路径）。平台间比较必须叠加各自平台的达成率（eta/beta）——这就是 Ch2 校准在第三平台上的动机。"
+  },
+  "step2_calibration": {
+    "eta_ascend910c": 0.7906,
+    "beta_ascend910c": 0.7692,
+    "eta_h200": 0.6928,
+    "beta_h200": 0.9023,
+    "eta_per_point_ascend": {
+      "4096^3": 0.8489,
+      "8192^3": 0.7839
+    },
+    "beta_per_point_ascend": {
+      "copy": 0.7934,
+      "triad": 0.7463
+    },
+    "eta_per_point_h200": {
+      "4096^3": 0.7384,
+      "8192^3": 0.6875
+    },
+    "beta_per_point_h200": {
+      "copy": 0.8942,
+      "triad": 0.9106
+    },
+    "formula": "课程 Ch2 公式：eta = Σt_nominal/Σt_measured（fit 点），beta 同（单位流量）",
+    "consistency": {
+      "ridge_from_spec_flop_per_byte": 235.0,
+      "ridge_declared_in_rba_analysis": 235,
+      "match": true
+    }
+  },
+  "step3_task_holdout": {
+    "hypothesis": "H1（博客核心论断 + 本卡校准模型，仅适用于 h1_domain=true 的'同任务、同 agent、严格 BF16 LLM/VLM'行）：同一 agent 优化在达到各平台经验 roofline 的比例上接近（SOL_910C ≈ SOL_H200，容差 5pp）；若某行失配，差异应能由 4-Gap 结构性因素解释，而不是 Roofline 模型本身失效。h1_domain=false 的行（不同精度域/硅片/数据集）不参与 H1 判定，仅作背景。",
+    "rows": [
+      {
+        "task": "NanoChat D24 (8×910C / 2×H200, strict BF16)",
+        "metric": "SOL%（Unified MFU 对经验 roofline）",
+        "sol_h200_pct": 93.7,
+        "sol_ascend_pct": 92.6,
+        "delta_pp": 1.1,
+        "h1_applicable": true,
+        "h1_holds": true,
+        "detail": "H200 Unified 50.19%→58.84%；910C 21.72%→47.27%（strict 44.60%），N1 PASS"
+      },
+      {
+        "task": "LLaVA-1.5-7B (8×910C / 2×H200, BF16 SFT)",
+        "metric": "SOL%",
+        "sol_h200_pct": 95.0,
+        "sol_ascend_pct": 91.0,
+        "delta_pp": 4.0,
+        "h1_applicable": true,
+        "h1_holds": true,
+        "detail": "H200 20.2%→63.0%；910C Neon 8.7%→56.52%（GLM-5.4 51.90%；+Skill 59.25%），8 卡 ZeRO-2/FSDP"
+      },
+      {
+        "task": "Qwen3.8-Flash-Next 176.7B decode (bs=8, 8K/1024)",
+        "metric": "STREAM MBU%",
+        "sol_h200_pct": 46.0,
+        "sol_ascend_pct": 28.1,
+        "delta_pp": 17.9,
+        "h1_applicable": true,
+        "h1_holds": false,
+        "detail": "H200 4×TP=4/EP=4 (sglang)；910C 8×TP=8/EP=8（11 个 Ascend C）。64 GB HBM 墙迫使 TP=8/EP=8；96× 串行 HCCL all_reduce 3.2–3.5 ms/step；闭源 epilogue ~638 GB/step 不可融合"
+      },
+      {
+        "task": "3DGS 30K (FP32, 单卡)",
+        "metric": "FP32 峰值占比%",
+        "sol_h200_pct": 16.4,
+        "sol_ascend_pct": 3.88,
+        "delta_pp": 12.5,
+        "h1_applicable": false,
+        "h1_holds": null,
+        "h1_domain_reason": "不同精度域（FP32 图形）+ 硅片 FP32 矢量峰值差 6.06× + 不同数据集（truck 2.03M G vs garden 4.18M G），不满足 H1 的'同任务同 agent'前提",
+        "detail": "H200 truck（2.03M G）307.5→72.7 s；910C garden（4.18M G）28.10 ms/iter（203.5×），Vector-Pipe compute-bound，硅片 FP32 峰值差 6.06×"
+      }
+    ],
+    "flash_next_attribution": {
+      "finding": "Flash-Next decode MBU 差 17.9pp（46.0 vs 28.1），H1 失配。量级核对：decode 16.54 ms/tok 中 96× 串行 HCCL all_reduce 占 3.2–3.5 ms（≈19–21%），叠加闭源 epilogue ~638 GB/step 不可融合流量与 TP=8/EP=8 被迫并行配置（64 GB 墙，H200 仅需 TP=4/EP=4），28.1% 落在合理量级。结论：这是结构约束（Gap G3+G2）压低 decode 类任务的有效上限，不是 Roofline 失效。",
+      "gaps": [
+        {
+          "id": "G1",
+          "name": "中层 DSL 成熟度与模型先验",
+          "detail": "TileLang-Ascend/Triton-Ascend 常在默认镜像缺失、语料稀薄；torchair 有反向梯度 bug；破纯 PyTorch 平台需手写 Ascend C++（10h NanoChat 上 Neon 44.60% vs 纯 PyTorch GLM-5.4 36.08%，+8.52pp）"
+        },
+        {
+          "id": "G2",
+          "name": "闭源 GEMM epilogue 边界",
+          "detail": "Cube MatMulV2 与 FIA 闭源、MC2 不支持（EZ1001）→ ~638 GB/step 不可避免 HBM 流量留在 Cube 之外（H200 侧 CUTLASS EVT epilogue 可消除中间激活，-19.3 GB/step）"
+        },
+        {
+          "id": "G3",
+          "name": "多卡物理限制（176.7B decode）",
+          "detail": "64 GB 墙 → TP=8/EP=8（H200 仅 TP=4/EP=4）；HCCS vs NVLink4：96× 串行 HCCL all_reduce 3.2–3.5 ms/step；高 ridge（242–252 FLOP/B）× 512 experts/8 卡细粒度 MoE；Cube/Vector 物理分离经 L2/HBM + 192 KB UB；prefill chunk 上限 2048 vs 8192（~14.5 GiB 余量）"
+        },
+        {
+          "id": "G4",
+          "name": "静默回退分诊与 FP32 硅片定位",
+          "detail": "静默 AiCPU 回退（bool.scatter_、int32 sort/cumsum、4D mask）消耗早期轮次诊断（bool.scatter_ 修复后比回退版快 1,933×，回退本身 100×–2000× 慢）；3DGS 绝对时长受 6.06× FP32 矢量峰值差约束"
+        }
+      ]
+    }
+  },
+  "step4_qwen3_predictions": {
+    "note": "预测底稿（非测量）：Ch1 同一网格（prefill 128/512/2048，decode B1/4/16 ctx1024，BF16、lm_head 省略、full_square attention）。910C 侧用本卡拟合的 eta/beta，H200 侧用同一公式自其微基准拟合的 eta/beta，两平台口径一致。若 910C 真机可用，本表即 Ch2 式留出验证集。",
+    "domain_transfer_assumptions": [
+      "eta 来自大 GEMM 微基准，迁移到全模型 GEMM/Attention 是域外假设（与课程 Ch2 声明一致）",
+      "elementwise 的 vector 峰值（11.06 TF/s）被 matrix eta 校准——Cube/Vector 分离架构下该假设最弱，真机验证时优先检查",
+      "未建模 HCCL 通信与多卡并行（本底稿为单卡口径；176.7B 类多卡任务需另行建通信模型）"
+    ],
+    "points": {
+      "ascend910c": [
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "prefill",
+          "size": 128,
+          "sequence": 128,
+          "nominal": {
+            "t_step_ms": 0.651428,
+            "aggregate_tps": 196491.449,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.84689,
+            "aggregate_tps": 151141.222,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "prefill",
+          "size": 512,
+          "sequence": 512,
+          "nominal": {
+            "t_step_ms": 1.396012,
+            "aggregate_tps": 366759.125,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 1.767054,
+            "aggregate_tps": 289747.844,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "prefill",
+          "size": 2048,
+          "sequence": 2048,
+          "nominal": {
+            "t_step_ms": 7.503074,
+            "aggregate_tps": 272954.777,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 9.495521,
+            "aggregate_tps": 215680.645,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "decode",
+          "size": 1,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 0.818452,
+            "aggregate_tps": 1221.818,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 1.064031,
+            "aggregate_tps": 939.822,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "decode",
+          "size": 4,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 1.038868,
+            "aggregate_tps": 3850.343,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 1.350583,
+            "aggregate_tps": 2961.684,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "decode",
+          "size": 16,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 1.920532,
+            "aggregate_tps": 8331.023,
+            "dominant_component": "attention",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 2.496792,
+            "aggregate_tps": 6408.223,
+            "dominant_component": "attention",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "prefill",
+          "size": 128,
+          "sequence": 128,
+          "nominal": {
+            "t_step_ms": 1.935933,
+            "aggregate_tps": 66117.976,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 2.516814,
+            "aggregate_tps": 50857.947,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "prefill",
+          "size": 512,
+          "sequence": 512,
+          "nominal": {
+            "t_step_ms": 4.071375,
+            "aggregate_tps": 125756.035,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 5.152311,
+            "aggregate_tps": 99372.879,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "prefill",
+          "size": 2048,
+          "sequence": 2048,
+          "nominal": {
+            "t_step_ms": 18.204529,
+            "aggregate_tps": 112499.479,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 23.036551,
+            "aggregate_tps": 88902.198,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "decode",
+          "size": 1,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 2.224108,
+            "aggregate_tps": 449.619,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 2.891455,
+            "aggregate_tps": 345.847,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "decode",
+          "size": 4,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 2.444739,
+            "aggregate_tps": 1636.167,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 3.178287,
+            "aggregate_tps": 1258.539,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "decode",
+          "size": 16,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 3.327263,
+            "aggregate_tps": 4808.758,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 4.325615,
+            "aggregate_tps": 3698.896,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "prefill",
+          "size": 128,
+          "sequence": 128,
+          "nominal": {
+            "t_step_ms": 4.836557,
+            "aggregate_tps": 26465.108,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 6.287775,
+            "aggregate_tps": 20356.961,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "prefill",
+          "size": 512,
+          "sequence": 512,
+          "nominal": {
+            "t_step_ms": 10.424173,
+            "aggregate_tps": 49116.607,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 13.189293,
+            "aggregate_tps": 38819.367,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "prefill",
+          "size": 2048,
+          "sequence": 2048,
+          "nominal": {
+            "t_step_ms": 46.631335,
+            "aggregate_tps": 43918.966,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 58.998814,
+            "aggregate_tps": 34712.562,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "decode",
+          "size": 1,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 5.122442,
+            "aggregate_tps": 195.219,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 6.659441,
+            "aggregate_tps": 150.163,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "decode",
+          "size": 4,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 5.406249,
+            "aggregate_tps": 739.885,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 7.028405,
+            "aggregate_tps": 569.119,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "decode",
+          "size": 16,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 6.541476,
+            "aggregate_tps": 2445.931,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 8.504259,
+            "aggregate_tps": 1881.41,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        }
+      ],
+      "h200": [
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "prefill",
+          "size": 128,
+          "sequence": 128,
+          "nominal": {
+            "t_step_ms": 0.217143,
+            "aggregate_tps": 589474.346,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.240655,
+            "aggregate_tps": 531882.702,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "prefill",
+          "size": 512,
+          "sequence": 512,
+          "nominal": {
+            "t_step_ms": 0.528758,
+            "aggregate_tps": 968306.856,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 0.759119,
+            "aggregate_tps": 674466.112,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "prefill",
+          "size": 2048,
+          "sequence": 2048,
+          "nominal": {
+            "t_step_ms": 2.844243,
+            "aggregate_tps": 720050.934,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 4.089032,
+            "aggregate_tps": 500851.989,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "decode",
+          "size": 1,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 0.272817,
+            "aggregate_tps": 3665.454,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.302358,
+            "aggregate_tps": 3307.339,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "decode",
+          "size": 4,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 0.346289,
+            "aggregate_tps": 11551.029,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.383785,
+            "aggregate_tps": 10422.494,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-0.6B",
+          "phase": "decode",
+          "size": 16,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 0.640177,
+            "aggregate_tps": 24993.069,
+            "dominant_component": "attention",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.709495,
+            "aggregate_tps": 22551.246,
+            "dominant_component": "attention",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "prefill",
+          "size": 128,
+          "sequence": 128,
+          "nominal": {
+            "t_step_ms": 0.645311,
+            "aggregate_tps": 198353.927,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.715185,
+            "aggregate_tps": 178974.748,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "prefill",
+          "size": 512,
+          "sequence": 512,
+          "nominal": {
+            "t_step_ms": 1.543657,
+            "aggregate_tps": 331679.939,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 2.219942,
+            "aggregate_tps": 230636.626,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "prefill",
+          "size": 2048,
+          "sequence": 2048,
+          "nominal": {
+            "t_step_ms": 6.903839,
+            "aggregate_tps": 296646.568,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 9.932326,
+            "aggregate_tps": 206195.411,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "decode",
+          "size": 1,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 0.741369,
+            "aggregate_tps": 1348.856,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.821644,
+            "aggregate_tps": 1217.072,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "decode",
+          "size": 4,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 0.814913,
+            "aggregate_tps": 4908.5,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 0.903151,
+            "aggregate_tps": 4428.94,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-1.7B",
+          "phase": "decode",
+          "size": 16,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 1.109088,
+            "aggregate_tps": 14426.273,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 1.229178,
+            "aggregate_tps": 13016.826,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "prefill",
+          "size": 128,
+          "sequence": 128,
+          "nominal": {
+            "t_step_ms": 1.612186,
+            "aggregate_tps": 79395.325,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 1.786751,
+            "aggregate_tps": 71638.402,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "prefill",
+          "size": 512,
+          "sequence": 512,
+          "nominal": {
+            "t_step_ms": 3.955577,
+            "aggregate_tps": 129437.516,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 5.696372,
+            "aggregate_tps": 89881.767,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "prefill",
+          "size": 2048,
+          "sequence": 2048,
+          "nominal": {
+            "t_step_ms": 17.697421,
+            "aggregate_tps": 115723.079,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          },
+          "calibrated": {
+            "t_step_ms": 25.492063,
+            "aggregate_tps": 80338.732,
+            "dominant_component": "gemm",
+            "gemm_bound": "compute",
+            "attention_bound": "compute"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "decode",
+          "size": 1,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 1.707481,
+            "aggregate_tps": 585.658,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 1.892365,
+            "aggregate_tps": 528.439,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "decode",
+          "size": 4,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 1.802083,
+            "aggregate_tps": 2219.654,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 1.99721,
+            "aggregate_tps": 2002.793,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        },
+        {
+          "model": "Qwen3-4B",
+          "phase": "decode",
+          "size": 16,
+          "sequence": 1024,
+          "nominal": {
+            "t_step_ms": 2.180492,
+            "aggregate_tps": 7337.794,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          },
+          "calibrated": {
+            "t_step_ms": 2.416593,
+            "aggregate_tps": 6620.891,
+            "dominant_component": "gemm",
+            "gemm_bound": "memory",
+            "attention_bound": "memory"
+          }
+        }
+      ]
+    }
+  }
+}

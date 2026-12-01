@@ -1,0 +1,111 @@
+{
+  "note": "E12 纸面校准的冻结测量数据。全部转录自 RBA ascend @ 7b7ce38（无新测量）：microbench 为校准集，tasks 为任务级留出。每条 source 标注到仓库文件行；核对状态见 claims-verification.md。",
+  "source_repo": "DAGroup-PKU/ResearchBoost-Agent",
+  "source_branch": "ascend",
+  "source_commit": "7b7ce38",
+  "conditions": "严格 BF16/FP32 下限（零量化）；单卡微基准 1×H200 vs 1×Ascend 910C die；CANN 8.5.1",
+  "microbench": {
+    "gemm_bf16_cube": [
+      {"shape": "4096^3", "achieved_tflops": 319.2, "pct_of_spec": 0.849, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L11; traces/11 L75"},
+      {"shape": "8192^3", "achieved_tflops": 294.75, "pct_of_spec": 0.784, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L11; traces/11 L76"}
+    ],
+    "gemm_bf16_real_llm_shapes": {
+      "achieved_tflops_avg": 283.0,
+      "fwd_peak_tflops": 321.0,
+      "h200_range_tflops": [615.1, 677.4],
+      "source": "docs/gpu-vs-npu-analysis.md L12",
+      "note": "真实 LLM/VLM 形状均值，未给具体 shape；仅作背景，不进拟合"
+    },
+    "hbm_stream": [
+      {"bench": "copy", "achieved_gbps": 1269.5, "pct_of_spec": 0.793, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L13"},
+      {"bench": "triad", "achieved_gbps": 1194.1, "pct_of_spec": 0.746, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L13"}
+    ],
+    "hbm_empirical_stream": {
+      "achieved_gbps": 1268.5,
+      "source": "traces/11（FlashQSA peak audit 经验 STREAM）"
+    }
+  },
+  "h200_microbench": {
+    "gemm_bf16": [
+      {"shape": "4096^3", "achieved_tflops": 730.6, "pct_of_spec": 0.738, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L11"},
+      {"shape": "8192^3", "achieved_tflops": 680.3, "pct_of_spec": 0.688, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L11"}
+    ],
+    "hbm_stream": [
+      {"bench": "copy", "achieved_gbps": 4292.0, "pct_of_spec": 0.894, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L13"},
+      {"bench": "triad", "achieved_gbps": 4371.0, "pct_of_spec": 0.911, "fit": true, "source": "docs/gpu-vs-npu-analysis.md L13"}
+    ],
+    "fp32_vector_peak": {
+      "achieved_tflops_gemm": 51.1,
+      "achieved_tflops_fma": 45.2,
+      "of_spec": 67.0,
+      "source": "docs/gpu-vs-npu-analysis.md L15"
+    },
+    "gemm_bf16_real_llm_shapes": {"range_tflops": [615.1, 677.4], "pct_of_spec": [0.622, 0.685], "source": "docs/gpu-vs-npu-analysis.md L12"}
+  },
+  "fp32_vector_peak_910c": {
+    "achieved_tflops": 11.06,
+    "ridge_flop_per_byte": 8.71,
+    "of_spec": 67.0,
+    "silicon_ratio_vs_h200": 6.06,
+    "source": "docs/gpu-vs-npu-analysis.md L15"
+  },
+  "empirical_ridge_bf16": {
+    "h200_flop_per_byte": 158.0,
+    "ascend_range_flop_per_byte": [242, 252],
+    "spec_ridge": {"h200": 206, "ascend910c": 235},
+    "note": "910C 更吃带宽（经验 ridge 高于纸面）",
+    "source": "docs/gpu-vs-npu-analysis.md L14"
+  },
+  "tasks": {
+    "note": "任务级留出（Gemini 4 Neon 10h 口径，除注明外）。SOL% 以各平台经验 roofline 为分母。",
+    "rows": [
+      {
+        "task": "NanoChat D24 (8×910C / 2×H200, strict BF16)",
+        "metric": "SOL%（Unified MFU 对经验 roofline）",
+        "h200": 93.7,
+        "ascend": 92.6,
+        "detail": "H200 Unified 50.19%→58.84%；910C 21.72%→47.27%（strict 44.60%），N1 PASS",
+        "source": "docs/gpu-vs-npu-analysis.md L21; traces/09; README Results"
+      },
+      {
+        "task": "LLaVA-1.5-7B (8×910C / 2×H200, BF16 SFT)",
+        "metric": "SOL%",
+        "h200": 95.0,
+        "ascend": 91.0,
+        "detail": "H200 20.2%→63.0%；910C Neon 8.7%→56.52%（GLM-5.4 51.90%；+Skill 59.25%），8 卡 ZeRO-2/FSDP",
+        "source": "docs/gpu-vs-npu-analysis.md L22; traces/13"
+      },
+      {
+        "task": "Qwen3.8-Flash-Next 176.7B decode (bs=8, 8K/1024)",
+        "metric": "STREAM MBU%",
+        "h200": 46.0,
+        "ascend": 28.1,
+        "h1_domain": true,
+        "detail": "H200 4×TP=4/EP=4 (sglang)；910C 8×TP=8/EP=8（11 个 Ascend C）。64 GB HBM 墙迫使 TP=8/EP=8；96× 串行 HCCL all_reduce 3.2–3.5 ms/step；闭源 epilogue ~638 GB/step 不可融合",
+        "source": "docs/gpu-vs-npu-analysis.md L23, L28-35; traces/10"
+      },
+      {
+        "task": "3DGS 30K (FP32, 单卡)",
+        "metric": "FP32 峰值占比%",
+        "h200": 16.4,
+        "ascend": 3.88,
+        "h1_domain": false,
+        "h1_domain_reason": "不同精度域（FP32 图形）+ 硅片 FP32 矢量峰值差 6.06× + 不同数据集（truck 2.03M G vs garden 4.18M G），不满足 H1 的'同任务同 agent'前提",
+        "detail": "H200 truck（2.03M G）307.5→72.7 s；910C garden（4.18M G）28.10 ms/iter（203.5×），Vector-Pipe compute-bound，硅片 FP32 峰值差 6.06×",
+        "source": "docs/gpu-vs-npu-analysis.md L24; traces/08"
+      }
+    ]
+  },
+  "structural_gaps": {
+    "note": "四 Gap 归因（博客 §2.3 的仓库完整版），复盘节引用；source: docs/gpu-vs-npu-analysis.md §3 L26-36",
+    "gaps": [
+      {"id": "G1", "name": "中层 DSL 成熟度与模型先验", "detail": "TileLang-Ascend/Triton-Ascend 常在默认镜像缺失、语料稀薄；torchair 有反向梯度 bug；破纯 PyTorch 平台需手写 Ascend C++（10h NanoChat 上 Neon 44.60% vs 纯 PyTorch GLM-5.4 36.08%，+8.52pp）"},
+      {"id": "G2", "name": "闭源 GEMM epilogue 边界", "detail": "Cube MatMulV2 与 FIA 闭源、MC2 不支持（EZ1001）→ ~638 GB/step 不可避免 HBM 流量留在 Cube 之外（H200 侧 CUTLASS EVT epilogue 可消除中间激活，-19.3 GB/step）"},
+      {"id": "G3", "name": "多卡物理限制（176.7B decode）", "detail": "64 GB 墙 → TP=8/EP=8（H200 仅 TP=4/EP=4）；HCCS vs NVLink4：96× 串行 HCCL all_reduce 3.2–3.5 ms/step；高 ridge（242–252 FLOP/B）× 512 experts/8 卡细粒度 MoE；Cube/Vector 物理分离经 L2/HBM + 192 KB UB；prefill chunk 上限 2048 vs 8192（~14.5 GiB 余量）"},
+      {"id": "G4", "name": "静默回退分诊与 FP32 硅片定位", "detail": "静默 AiCPU 回退（bool.scatter_、int32 sort/cumsum、4D mask）消耗早期轮次诊断（bool.scatter_ 修复后比回退版快 1,933×，回退本身 100×–2000× 慢）；3DGS 绝对时长受 6.06× FP32 矢量峰值差约束"}
+    ]
+  },
+  "open_questions": [
+    {"item": "博客首轮提取的 'Prefill 52.3×' 未在仓库出现（仓库最终 48.9× bs=1 / 45.32× 早期阶段）", "status": "待人工对博客正文", "card_policy": "引用前核对，否则不用此数"}
+  ]
+}
