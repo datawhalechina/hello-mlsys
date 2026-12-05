@@ -1,0 +1,55 @@
+{
+  "note": "E12 选修观察卡硬件卡。910C 为课程硬件池之外的第三平台（观察卡，无真机实操）；H200 为 RBA 博客对照组。所有纸面规格均转录自 RBA ascend 分支，逐条来源见各 source 字段与 claims-verification.md。",
+  "source_repo": "DAGroup-PKU/ResearchBoost-Agent",
+  "source_branch": "ascend",
+  "source_commit": "7b7ce38",
+  "license_note": "RBA 仓库无 license 声明（GitHub license: null）。本卡仅引用 + 链接，不复制其代码或正文。",
+  "platforms": {
+    "ascend910c": {
+      "id": "ascend910c",
+      "name": "Ascend 910C (Ascend910_9382)",
+      "status": "observation_only",
+      "in_course_hardware_pool": false,
+      "matrix_tflops": 376.0,
+      "matrix_precision": "BF16 Cube peak per die",
+      "vector_tflops": 11.06,
+      "vector_precision": "FP32 矢量峰值（48 AIV 核）",
+      "bandwidth_gbps": 1600.0,
+      "bandwidth_note": "HBM per die 纸面值；实测 STREAM Copy 1,269.5 GB/s（79.3%）",
+      "memory_gib": 64,
+      "architecture": {
+        "cube_cores": 24,
+        "vector_cores": 48,
+        "unified_buffer_kb_per_core": 192,
+        "notes": "Cube（矩阵）与 Vector（矢量）物理分离；中间结果经 L2/HBM 与 192 KB UB 路由，32 字节对齐要求"
+      },
+      "stack": {
+        "cann": "8.5.1",
+        "cann_note": "skills/ascend-opt/SKILL.md 中为旧版 8.2.RC1，最终 runs 在 8.5.1（见 claims-verification.md 第四节）",
+        "pytorch": "2.6.0",
+        "torch_npu": "2.6.0",
+        "comm": "HCCL"
+      },
+      "source": "RBA docs/gpu-vs-npu-analysis.md §1（L7-15）、skills/ascend-opt/SKILL.md §1、traces/11 头部"
+    },
+    "h200": {
+      "id": "h200",
+      "name": "NVIDIA H200",
+      "status": "observation_only",
+      "in_course_hardware_pool": false,
+      "matrix_tflops": 989.5,
+      "matrix_precision": "BF16 纸面峰值",
+      "vector_tflops": 67.0,
+      "vector_precision": "FP32 纸面峰值",
+      "bandwidth_gbps": 4800.0,
+      "bandwidth_note": "HBM3e 纸面值；实测 STREAM Copy 4,292 GB/s（89.4%）",
+      "memory_gib": 143,
+      "stack": {
+        "cuda": "12.8",
+        "torch": "2.9.1",
+        "comm": "NVLink 4.0"
+      },
+      "source": "RBA docs/gpu-vs-npu-analysis.md §1（L7-15）"
+    }
+  }
+}

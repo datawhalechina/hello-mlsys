@@ -17,7 +17,8 @@ description: "Hello MLSys · 附录 F 常见失败模式与排查清单 · 含 r
 
 - `rocprofv3 --pmc` 报 `aqlprofile API table load failed`；
 - `--pmc` 能启动，但 VALU、L2、GRBM、TA 等计数器全部为 0；
-- RDNA3/RDNA4 在 `AUTO` 性能档下采集深计数器的注意事项。
+- RDNA3/RDNA4 在 `AUTO` 性能档下采集深计数器的注意事项；
+- 静默回退与框架语义 bug（跨平台观察条目，Ascend 910C；F.2）。
 
 ## F.1 `rocprofv3 --pmc` 加载失败或计数器全零
 
@@ -149,8 +150,42 @@ decode 的 `OccupancyPercent` 会被大量微小 kernel 拉低；判断 active-C
 4. 锁定 `STABLE_STD`/`STABLE_PEAK` 后重跑，并保留一次同 workload 的原始计数与派生计数。
 5. 采集结束恢复 `AUTO`，在记录中写明采集档位。
 
+## F.2 静默回退与框架语义 bug（跨平台观察条目）
+
+::: info 观察条目
+本条不是课程真机复现，转录自 RBA 在 Ascend 910C（CANN 8.5.1）上的冻结 trace，来源与核对见 Part 3 案例 E12。模式对 AMD 流程同样有参考价值："跑通了、精度过了，但 kernel 没在预期的计算单元/路径上执行"。
+:::
+
+### 现象
+
+端到端可运行、收敛与精度验证通过，但：
+
+- 延迟比预期高 10×–2000×（例：`bool.scatter_` 静默回退 AiCPU，`2,513 ms/layer` @ 4K QSA）；
+- 或某次"提速"其实来自框架行为静默变化，而非真实优化。
+
+静默回退**无报错、无告警**——这是跨平台迁移中单位成本最高的隐藏开销：它消耗的是诊断轮次，而不是算力。
+
+### 根因
+
+特定算子（`bool` 张量 `scatter_`、`int32 sort/cumsum`、HF 4D attention mask、`_foreach_copy_` 版本管理、4D mask 禁 NPU FlashAttention 等）在 AI Core 上无实现，运行时静默回退到 AiCPU（CPU 侧）执行。框架不报错，只变慢。
+
+### 修复示例（`bool.scatter_`）
+
+"scatter 进 bool 再比较"改为"scatter 进 `torch.float32` 再 `> 0.5`"——后者落在 AI Core 上。RBA 实测修复版比回退版**快 1,933×**（注意语义：回退版本身是 100×–2000× 慢，1,933× 是修复相对回退的加速比）。
+
+### 排查入口
+
+- 用 `torch_npu.profiler` 在 timeline 里找 AiCPU 侧 op（AMD 对应动作：先确认 profile 路径本身在计数，见 F.1）；
+- 已知坑位清单（含 `torchair` fwd+bwd grad bug、MC2 `EZ1001`、`chunk_size=128` 精度退化）见 RBA `skills/ascend-opt/references/03-aicpu-fallbacks-and-cann-pitfalls.md`。
+
+### 验证边界
+
+本条数字来自 RBA 冻结 trace（910C，CANN 8.5.1），未在课程真机复现；CANN 版本以 8.5.1 为准（skill 卡早期口径为 8.2.RC1）。
+
 ## 延伸阅读
 
 - [ROCm/TheRock#7085](https://github.com/ROCm/TheRock/issues/7085)：运行时 wheel 缺少无版本 aqlprofile symlink。
 - [ROCm/rocm-systems#8523](https://github.com/ROCm/rocm-systems/issues/8523)：`AUTO` dVFS 下 `SQ_WAVE_CYCLES` 恒为零；稳定性能档可恢复。
+- [DAGroup-PKU/ResearchBoost-Agent `ascend` 分支](https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend)：F.2 数据来源（`skills/ascend-opt/references/03-aicpu-fallbacks-and-cann-pitfalls.md` 与 `traces/`）；仓库无 license，仅引用 + 链接。
+- Part 3 案例 E12：跨平台观察卡（H200 vs 910C 纸面校准）。
 - `runs/course-all-20261120/PROFILE.md`：本课程的完整命令、结果与原始证据索引。

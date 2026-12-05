@@ -143,7 +143,7 @@ hello-mlsys/
 | [第 9.2 章 单机服务满足 SLA](./docs/part2-ai-design/chapter9-2/index.md) | 单卡容量规划：显存上界与排队上界、实测拐点与留出验证 | 单机优化 | 🚧 |
 | [第 9.3 章 负载启发的推理集群设计](./docs/part2-ai-design/chapter9-3/index.md) | 冻结的 deep-research 轨迹上以总墙钟最短为目标：32B/7B 两档模型协作与多种并行策略，先模拟筛选配置，再在 W7900D 48 G 多卡集群实测 | 进阶协同 | 🚧 |
 | **第 3 篇：选修与案例库** | | | |
-| [选修与案例库](./docs/part3-electives/index.md) | 优先选修实验与扩展案例卡 | 选修 | 🚧 |
+| [选修与案例库](./docs/part3-electives/index.md) · [代码](./code/part3-electives) | 优先选修实验与扩展案例卡 | 选修 | 🚧 |
 | **附录** | | | |
 | [附录 A 硬件参数](./docs/appendix/appendix-a-hardware/index.md) | 待补充 | —— | 🚧 |
 | [附录 B 模型卡](./docs/appendix/appendix-b-model-cards/index.md) | 待补充 | —— | 🚧 |
