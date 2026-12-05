@@ -20,7 +20,7 @@
 
 | Notebook | 硬件需求 | 核心过程与内容 |
 | --- | --- | --- |
-| [01_memory_and_gqa_sharding_cpu.ipynb](./part1-modeling/chapter6/01_memory_and_gqa_sharding_cpu.ipynb) | 纯 CPU（零 GPU） | 4 项 FLOPs 与 PP `lm_head` 不均衡拆算、四项推理显存水位对账、GQA 头切分冗余拐点表、多档显卡容量筛选 |
-| [02_tp_comm_and_pp_bubble_cpu.ipynb](./part1-modeling/chapter6/02_tp_comm_and_pp_bubble_cpu.ipynb) | 纯 CPU（零 GPU） | Prefill vs Decode 单次启动/带宽项拆算、四档模型 $S_{\min}$ 与 32B 跨节点判定、GPipe 逐拍甘特图模拟与气泡数格验证 |
-| [03_fsdp_and_mini_tp_pp_verify_cpu.ipynb](./part1-modeling/chapter6/03_fsdp_and_mini_tp_pp_verify_cpu.ipynb) | 纯 CPU（零 GPU） | 训练态 16 B/param（DP vs ZeRO/FSDP）与批大小效应、4 层迷你 Qwen3 真实 TP=2/PP=2 前向与通信事件日志、4B 存档核对 |
-| [04_cloud_gpu_tp_pp_vram_gpu.ipynb](./part1-modeling/chapter6/04_cloud_gpu_tp_pp_vram_gpu.ipynb) | 云 GPU（单卡 / 双卡） | 单卡实测全模型 vs TP=2/PP=2 显存降幅（含 tied 词表影响）、可选双卡 Linux NCCL/RCCL TP=2 前向通信占比实测 |
+| [01_memory_and_gqa_sharding_cpu.ipynb](./part1-modeling/chapter6/01_memory_and_gqa_sharding_cpu.ipynb) | 纯 CPU（零 GPU） | 单步 4 项 FLOPs 与 PP `lm_head` 耗时对比、单卡与 DP/TP/PP 推理显存拆算、四档模型与多档显卡容量选型 |
+| [02_tp_comm_and_pp_bubble_cpu.ipynb](./part1-modeling/chapter6/02_tp_comm_and_pp_bubble_cpu.ipynb) | 纯 CPU（零 GPU） | Prefill vs Decode 单次启动/带宽拆算、不同互联与 TP 卡数下的 $S_{\min}$ 与占比曲线、32B 跨节点对比、PP 点对点传输与 GPipe 甘特模拟/气泡曲线 |
+| [03_fsdp_and_mini_tp_pp_verify_cpu.ipynb](./part1-modeling/chapter6/03_fsdp_and_mini_tp_pp_verify_cpu.ipynb) | 纯 CPU（零 GPU） | 训练态 16 B/param（DP vs ZeRO/FSDP）与批大小效应、4 层迷你 Qwen3 的 TP=2 权重切分/All-Reduce 跟踪与 PP=2 阶段传输对照 |
+| [04_cloud_gpu_tp_pp_vram_gpu.ipynb](./part1-modeling/chapter6/04_cloud_gpu_tp_pp_vram_gpu.ipynb) | 云 GPU（单卡 / 双卡） | 单卡实测全模型 vs TP=2/PP=2 显存降幅（含共享词表拆解与对比图）、可选双卡 Linux NCCL/RCCL TP=2 前向通信占比实测 |

@@ -3,7 +3,7 @@
 
 数据来源（全部来自 results/，机器产物，正文数字同源）：
   fig6-1 results/parallel_ledger.json  memory          四模型 × 两卡档 × 三方案（P=2/4）每卡显存水位
-  fig6-2 results/parallel_ledger.json  comm_share.tp_* TP 通信占比 vs S（prefill，TP=2/4 × 四拓扑）+ 10% 预算线
+  fig6-2 results/parallel_ledger.json  comm_share.tp_* TP 通信占比 vs S（prefill，TP=2/4 × 三档标称拓扑）+ 10% 预算线
   fig6-3 results/parallel_ledger.json  comm_share.pp   PP 气泡比 vs m（P=2/4）+ P=4/m=8 GPipe 稳态甘特
   fig6-4 results/parallel_ledger.json  holdout_32b     32B 留出验证：三档拓扑 prefill/decode 占比 + 判定
 
@@ -56,17 +56,15 @@ HEX_RGB = {
     "red": (227, 73, 72), "neutral": (216, 215, 208),
 }
 
-# 拓扑配色（本章四条：本机 PCIe / nominal NVLink / 实测 NVLink / 跨节点 RoCE）
+# 拓扑配色（本章三档标称互联：节点内 PCIe / 节点内 NVLink / 跨节点 RoCE）
 TOPO_COLOR = {
     "pcie4_x16": BLUE,
     "nvlink300": AQUA,
-    "nvlink_measured_v100x2": ORANGE,
     "roce100g": RED,
 }
 TOPO_CN = {
     "pcie4_x16": "PCIe 4.0 ×16（节点内 25 GB/s）",
-    "nvlink300": "NVLink nominal（300 GB/s）",
-    "nvlink_measured_v100x2": "NVLink 实测 v100x2（α=24.45µs）",
+    "nvlink300": "NVLink 300（节点内 300 GB/s）",
     "roce100g": "100G RoCEv2（跨节点 11 GB/s）",
 }
 
@@ -93,10 +91,11 @@ FONT_DIR = HERE / "fonts"
 def setup_font():
     for p in (FONT_DIR / "NotoSansCJKsc-Regular.otf",
               FONT_DIR / "NotoSansCJKsc-Bold.otf"):
-        font_manager.fontManager.addfont(str(p))
+        if p.exists():
+            font_manager.fontManager.addfont(str(p))
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Noto Sans CJK SC", "DejaVu Sans"],
+        "font.sans-serif": ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "SimHei", "DejaVu Sans"],
         "axes.unicode_minus": False,
         "font.size": 10.5,
         "figure.facecolor": "white",
@@ -212,7 +211,6 @@ def fig6_2_tp_share(ledger):
         series = {
             "pcie4_x16": [blk[str(s)] for s in S_GRID],
             "nvlink300": blk["nvlink300_by_s"],
-            "nvlink_measured_v100x2": blk["nvlink_measured_v100x2_by_s"],
             "roce100g": blk["roce100g_by_s"],
         }
         for name in TOPO_COLOR:
@@ -227,23 +225,23 @@ def fig6_2_tp_share(ledger):
                             fontsize=7.6, color=INK2,
                             arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
         ax.axhline(BUDGET, color=RED, linewidth=1.1, linestyle="--", zorder=2)
-        ax.text(1.05, BUDGET + 1.4, "10% 预算线（comm_budget）",
+        ax.text(1.05, BUDGET + 1.4, "10% 预算线",
                 color=RED, fontsize=8.4, ha="left")
         ax.set_xscale("log", base=2)
         ax.set_xticks(S_GRID[::2], [f"{v}" for v in S_GRID[::2]], rotation=0)
         ax.set_xlim(1, 32768)
         ax.set_ylim(1, 105)   # log 轴下界必须为正（0 会被静默忽略并告警）
-        style_ax(ax, title=f"TP={p}：prefill 通信占比 vs 序列长度 S（B=8）",
+        style_ax(ax, title=f"TP={p}：Prefill 通信占比 vs 序列长度 S（B=1）",
                  xlabel="序列长度 S（token）", ylabel="通信占比（%）")
-    axes[0].legend(frameon=False, fontsize=8.0, labelcolor=INK2, loc="upper right")
-    fig.suptitle("Qwen3-8B：TP 每层 2 次 AR，payload=B·S·D·bf16；"
-                 "实测 NVLink（α=24.45µs）因延迟地板整体劣于 nominal nvlink300",
-                 color=INK, fontsize=12.5, fontweight="bold", y=0.995)
+    axes[0].legend(frameon=False, fontsize=8.2, labelcolor=INK2, loc="lower left")
+    fig.suptitle("Qwen3-8B：TP 每层 2 次 All-Reduce（标称互联口径），"
+                 "仅节点内高速 NVLink 可在常规序列长度下压进 10% 预算",
+                 color=INK, fontsize=12.0, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    # 三件套②：采样 TP=2 面板实测 NVLink 的 smin 标记点（4096, 10%）—— 先采样后保存
+    # 三件套②：采样 TP=2 面板 NVLink 的 smin 标记点（32, 10%）—— 先采样后保存
     ax = axes[0]
-    _pixel_check(fig, ax, (4096, BUDGET),
-                 "orange", "fig6-2 measured-NVLink smin marker @S=4096 (TP=2)")
+    _pixel_check(fig, ax, (32, BUDGET),
+                 "aqua", "fig6-2 NVLink smin marker @S=32 (TP=2)")
     save_fig(fig, "fig6-2-tp-comm-share.png")
 
 
