@@ -1,3 +1,17 @@
 # Notebook 动手学习
 
-> 🚧 待补充。
+本目录提供与教程正文配套的可交互 Jupyter Notebook。每个章节按硬件门槛分层设计，避免特定机器绑定：
+
+- **纯 CPU Notebook（`*_cpu.ipynb`）**：零 GPU 依赖，可在个人笔记本或任意云端 CPU 环境直接运行，覆盖公式推演、模型对比与基于离线实测存档的拟合分析。
+- **云 GPU Notebook（`*_gpu.ipynb`）**：兼容主流 CUDA / ROCm 环境，无特定机型硬编码，推荐使用云 GPU 平台（如 Colab、AutoDL、Kaggle 或实验室 Linux GPU 节点）动手实测。
+
+## 第 1 篇：建模与校准
+
+### 第 5 章：通信代价模型与 Scale-up / Scale-out
+
+| Notebook | 硬件需求 | 核心过程与内容 |
+| --- | --- | --- |
+| [01_ring_allreduce_and_alpha_beta_cpu.ipynb](./part1-modeling/chapter5/01_ring_allreduce_and_alpha_beta_cpu.ipynb) | 纯 CPU（零 GPU） | 4 卡 Ring-AllReduce 6 步数据块流转模拟、启动项/带宽项分步拆解与拐点 $D^*$、可选 CPU `gloo` 逐进程跟踪 |
+| [02_tp_comm_share_cpu.ipynb](./part1-modeling/chapter5/02_tp_comm_share_cpu.ipynb) | 纯 CPU（零 GPU） | 小矩阵列/行切分与局部和还原、单层计算与通信分步拆算、批量/并行度挤压与 1.7B/8B/70B 宽度敏感性 |
+| [03_offline_fit_and_holdout_cpu.ipynb](./part1-modeling/chapter5/03_offline_fit_and_holdout_cpu.ipynb) | 纯 CPU（零 GPU） | 14 个原始实测点检查、闭式最小二乘拟合与逐点残差诊断、留出外推检验、三层折损对账 |
+| [04_cloud_gpu_comm_bench_gpu.ipynb](./part1-modeling/chapter5/04_cloud_gpu_comm_bench_gpu.ipynb) | 云 GPU（单卡 / 双卡） | 64 MB 冷启动与采样抖动解剖、单卡 PCIe 爬坡曲线、双卡裸 D2D 全双工测试、通信库 12 点校准与 2 点留出标定 |

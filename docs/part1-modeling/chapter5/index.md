@@ -9,7 +9,7 @@ description: "Hello MLSys · 第 5 章 通信代价模型与 Scale-up / Scale-ou
 
 > 前四章把模型放进单张 GPU 里分析：一次推理要做多少浮点运算、权重和键值缓存占多少显存、计算和访存谁先成为瓶颈。当模型规模超过单卡显存上限，或者单卡延迟无法满足需求时，系统就需要把计算拆分到多张 GPU 上协同完成。这时，数据在不同芯片之间搬运的耗时不再是边缘成本，而是决定多卡并行能否提速的关键约束。
 >
-> 5.1 介绍多卡数据搬运经过的物理通路，区分节点内扩展（Scale-up）与节点间扩展（Scale-out），并建立几类典型互联的带宽与延迟量级。5.2 拆解多卡协作中最常用的集合通信原语，通过手算推导 Ring-AllReduce 的步数与单卡流量，并说明通信测速工具中算法带宽与总线带宽的换算关系。5.3 建立一阶 $\alpha\text{–}\beta$ 通信代价模型，导出延迟主导区与带宽主导区的分界拐点 $D^*$，比较不同互联在不同消息体量下的耗时与加速区间。5.4 把通信模型放进单层 Transformer 的张量并行里，通过对比通信耗时与计算耗时，解释为何张量并行通常只能留在节点内高速互联上。5.5 回到真实硬件，区分行为验证与性能验证，展示纸面规格、裸硬件拷贝与通信库实测之间的逐层折损，并示范如何用实测数据拟合有效参数、检验外推误差与界定证据边界。章末实验与练习帮助读者复算理论曲线、核对实测存档并独立完成通信估算。
+> 5.1 介绍多卡数据搬运经过的物理通路，区分节点内扩展（Scale-up）与节点间扩展（Scale-out），并建立几类典型互联的带宽与延迟量级。5.2 拆解多卡协作中最常用的集合通信原语，通过手算推导 Ring-AllReduce 的步数与单卡流量，并说明通信测速工具中算法带宽与总线带宽的换算关系。5.3 建立一阶 $\alpha\text{–}\beta$ 通信代价模型，导出延迟主导区与带宽主导区的分界拐点 $D^*$，比较不同互联在不同消息体量下的耗时与加速区间。5.4 把通信模型放进单层 Transformer 的张量并行里，通过对比通信耗时与计算耗时，解释为何张量并行通常只能留在节点内高速互联上。5.5 回到真实硬件，区分行为验证与性能验证，展示纸面规格、裸硬件拷贝与通信库实测之间的逐层折损，并示范如何用实测数据拟合有效参数、检验外推误差与界定证据边界。5.3 至 5.5 节随文嵌入配套的交互式 Notebook 实验，章末练习帮助读者独立完成通信估算。
 
 ## 教学目标
 
@@ -227,7 +227,7 @@ $$
 
 ### 四档互联的耗时对比
 
-将 5.1 节的四档参考互联代入 Ring-AllReduce 公式，在 $P = 2$ 和 $P = 4$ 下计算从 $1\text{ KB}$ 到 $1\text{ GB}$ 的耗时，可以得到完整的拐点与大消息耗时对照表（精确值与本章脚本 `comm_ledger.json` 一致）。
+将 5.1 节的四档参考互联代入 Ring-AllReduce 公式，在 $P = 2$ 和 $P = 4$ 下计算从 $1\text{ KB}$ 到 $1\text{ GB}$ 的耗时，可以得到完整的拐点与大消息耗时对照表（精确值与本章数据存档 `comm_ledger.json` 一致）。
 
 | 互联档位 | 拐点 $D^*$（$P=2$） | 拐点 $D^*$（$P=4$） | 1 GB 处 $T_{\mathrm{AR}}$（$P=2$） | 1 GB 处 $T_{\mathrm{AR}}$（$P=4$） |
 | --- | ---: | ---: | ---: | ---: |
@@ -275,6 +275,15 @@ S(D) = \frac{2(P-1)\alpha_x + 2\frac{P-1}{P}\frac{D}{\mathrm{BW}_x}}{2(P-1)\alph
 $$
 
 当 $D \to 0$ 时，带宽项消失，$S(D) \to \alpha_x / \alpha_{\mathrm{ref}}$；当 $D \to \infty$ 时，启动项可忽略，$S(D) \to \mathrm{BW}_{\mathrm{ref}} / \mathrm{BW}_x$。由于分子分母均为 $D$ 的一次函数，$S(D)$ 在两端极限之间严格单调过渡。
+:::
+
+::: tip 动手实验：Ring-AllReduce 搬运模拟与 $\alpha\text{–}\beta$ 拐点（纯 CPU）
+打开 `notebooks/part1-modeling/chapter5/01_ring_allreduce_and_alpha_beta_cpu.ipynb`（无需 GPU），按 4 个步骤亲眼观察前面推导的中间过程：
+
+1. **4 卡 6 步搬运模拟**：逐轮打印 Reduce-Scatter 与 All-Gather 每次发送的块编号、本地累加状态与累计流量，验证总步数 $2(P-1)$ 与单卡流量 $2\frac{P-1}{P}D$；
+2. **启动项与带宽项拆算**：在 PCIe 4.0 $\times 16$ 上逐行展开 $4\text{ KB}$ 到 $64\text{ MB}$ 的两项耗时与占比，观察拐点 $D^* = 97.66\text{ KB}$ 处两项如何各占 $50\%$；
+3. **四档互联对比与调参**：绘制双对数曲线与加速比区间，并与只读存档 `code/part1-modeling/chapter5/results/comm_ledger.json` 核对拐点；
+4. **CPU `gloo` 多进程跟踪（可选）**：让两个进程错开 $50\text{ ms}$ 进入 `all_reduce`，打印各自输入、输出、指针地址与相对进入/退出时刻（不支持环境自动回退只读存档 `gloo_semantics.json`）。
 :::
 
 ## 5.4 张量并行的通信占比
@@ -353,6 +362,15 @@ $$
 - 在小批量 $N = 64$ 下，分子中的启动项 $2(P-1)\alpha$ 随跳数放大 $3\times$（从 $2\alpha$ 涨到 $6\alpha$），叠加分母减半，占比直接跳涨 $3.83\times$（从 82.12% 升至 314.38%）。
 
 第三，**模型宽度越大，越容易摊薄张量并行的通信代价**。对比两个公式对隐藏维度的依赖：单层计算量与 $d_{\mathrm{model}}^2$ 成正比，而单层通信量只与 $d_{\mathrm{model}}$ 成一次正比，因此计算与通信的比值与 $d_{\mathrm{model}}$ 成正比。Qwen3-1.7B 的 $d_{\mathrm{model}} = 2048$ 较小，在 TP=4 时对链路十分敏感；当模型扩大到 70B 级别（$d_{\mathrm{model}} = 8192$）时，单层计算量扩大 16 倍而通信量只扩大 4 倍，通信占比会整体下降约 4 倍。这也正是超大模型常常在节点内高速域（如 8 卡 NVLink）上开启张量并行、跨节点则改用流水线并行或数据并行的根本原因。
+
+::: tip 动手实验：矩阵切分与张量并行通信占比拆解（纯 CPU）
+打开 `notebooks/part1-modeling/chapter5/02_tp_comm_share_cpu.ipynb`（无需 GPU），按 4 个步骤走完从矩阵切分到通信占比的完整过程：
+
+1. **小矩阵手工切分**：对 $Z = \mathrm{ReLU}(X W_1) W_2$ 亲手执行列切分与行切分，先观察 All-Reduce 前两卡局部和 $Z_A, Z_B$ 与单卡参考输出的误差，再做一次求和验证精确还原；
+2. **单层计算与通信拆算**：以 Qwen3-1.7B（$N = 256, \mathrm{TP} = 2$）为例，分步展开同步张量体量、单卡计算耗时以及四档互联下两次 All-Reduce 的启动项与带宽项；
+3. **批量与并行度敏感性**：对比在 100G RoCEv2 上放大批量 16 倍，以及 PCIe 上从 $\mathrm{TP} = 2$ 扩至 $\mathrm{TP} = 4$ 时的分子/分母变化倍数；
+4. **模型宽度对照**：将隐藏维度从 1.7B（$2048$）扩至 8B（$4096$）与 70B（$8192$），观察计算按 $d^2$、通信按 $d$ 增长带来的摊薄效应。
+:::
 
 ## 5.5 模型校准与测量边界
 
@@ -450,59 +468,12 @@ $$
 
 在实际工程中，如果目标机器上的某条多卡通信路径（例如消费级主板的跨 PCIe 2-hop 集合通信）因硬件或软件栈条件未能跑通性能测量，正确的做法是将其如实标记为**未覆盖（`not_covered`）**，而不是拿单卡 H2D 带宽或另一台 NVLink 服务器的拟合结果硬填进去。先用纸面模型做量级筛选，再用目标路径的通信库实测完成校准与留出验证，缺失数据时诚实留白，才能保证系统决策建立在可靠的证据之上。
 
-## 实验：通信模型核对与真机测量
+::: tip 动手实验：离线最小二乘拟合与云 GPU 实测
+围绕本节的逐层折损与参数标定，提供两份按硬件条件分层的 Notebook（本节引用的特定硬件实测只读存档位于 `code/part1-modeling/chapter5/results/`）：
 
-本章实验配套脚本与离线实测存档位于仓库目录 `code/part1-modeling/chapter5/`。没有多卡 GPU 时，可以直接运行纯 CPU 脚本，再对照 `results/` 目录中的存档文件完成真机数据的拟合核对。
-
-### 理论曲线与通信占比核对
-
-进入实验目录，运行纸面模型脚本（无需 GPU）：
-
-```bash
-cd code/part1-modeling/chapter5
-python3 comm_ledger.py
-```
-
-打开生成的 `results/comm_ledger.json`，核对三个核心规律：
-
-1. 查看 `curves.pcie4_x16_P2` 与 `curves.nvlink300_P2` 下的 `crossover_kb`，确认拐点分别为 `97.66` KB 与 `585.94` KB；对比 `msg_kb = 64` 与 `msg_kb = 1024` 处的 `latency_share`，观察消息越过拐点后启动项占比如何从超过 50% 跌至 10% 以下。
-2. 查看 `tp_layer_share.rows`，对比 `tokens = 64, tp = 4` 与 `tokens = 4096, tp = 2` 两行中四档互联的 `comm_share_pct`，验证 5.4 节关于 100% 盈亏线和并行度翻倍挤压效应的结论。
-3. 查看 `nvlink_gain.per_topology`，比较三档对照互联在 `1 KB` 与 `1 GB` 处的加速比，核验小消息端由 $\alpha$ 之比决定、大消息端逼近带宽之比的规律。
-
-### CPU 后端行为验证
-
-在纯 CPU 环境下用 2 个和 4 个进程运行语义验证脚本：
-
-```bash
-torchrun --nproc_per_node=2 gloo_semantics.py
-torchrun --nproc_per_node=4 gloo_semantics.py
-```
-
-打开生成的 `results/gloo_semantics_2rank.json` 与 `results/gloo_semantics_4rank.json`（或查阅合并存档 `results/gloo_semantics.json`），确认 `sum_correct`、`consistent_across_ranks`、`in_place` 与 `blocking` 四项均为 `true`，理解如何在没有多卡高速互联的情况下先确认分布式逻辑无误。
-
-### 单卡主机与显存带宽测量
-
-如果本机装有支持 PyTorch 的单张 GPU，可运行单卡锁页内存拷贝探针（AMD ROCm 环境指定 `HSA_VISIBLE_DEVICES=0`，NVIDIA CUDA 环境可改为 `CUDA_VISIBLE_DEVICES=0`）：
-
-```bash
-HSA_VISIBLE_DEVICES=0 python3 pcie_probe.py
-```
-
-对比输出 JSON（或直接查阅本章离线存档 `results/pcie_probe_7900xtx.json`）中的 `rows` 数组：读出 `64 KB` 处的单次耗时以及 `1 GB` 处的稳态 `h2d_gbps` / `d2h_gbps`，计算实测带宽占 PCIe 4.0 $\times 16$ 纸面有效值（25 GB/s）的比例。
-
-### 双卡 NVLink 拟合与留出验证
-
-在具备双卡 NVLink 的 CUDA 节点上，将 `CUDA_VISIBLE_DEVICES` 指定为直连的两张卡并运行：
-
-```bash
-CUDA_VISIBLE_DEVICES=4,5 torchrun --nproc_per_node=2 nccl_probe_v100nv6.py
-CUDA_VISIBLE_DEVICES=4,5 python3 p2p_raw_probe_v100nv6.py
-```
-
-无多卡环境时，直接查阅仓库中的两个离线存档完成核对：
-
-1. 在 `results/nccl_probe_v100nv6.json` 中核对拟合参数 `fit.alpha_eff_us`（`24.45`）、`fit.bw_eff_gbps`（`102.24`）和 `fit.r2`（`0.99965`），并查看 `holdout: true` 的两行（`16 KB` 与 `256 MB`），比较预测耗时与实测耗时的相对误差。
-2. 在 `results/p2p_raw_v100nv6.json` 中读出单向单流 256 MB 带宽（`144.61 GB/s`）、双向并发总带宽（`281.53 GB/s`）以及 64 KB 裸延迟（`0.021744 ms`），亲手复算 5.5 节的“硬件代际 $\times$ 通信库效率”两级分解与真机实际拐点 $D^*_{\mathrm{engine}}$。
+- **离线拟合与残差诊断（纯 CPU，零 GPU）**：打开 `notebooks/part1-modeling/chapter5/03_offline_fit_and_holdout_cpu.ipynb`，加载 `nccl_probe_v100nv6.json`、`p2p_raw_v100nv6.json` 与 `pcie_probe_7900xtx.json`。先逐行查看 14 个原始测点并辨认 `40.96 µs` 平台地板，再用 12 个校准点手算闭式最小二乘并打印逐点残差表（直观看到小消息区为何被大消息点拽高），最后在 16 KB 与 256 MB 两个留出点上检验外推误差并复算两级折损与真机拐点 $D^*_{\mathrm{engine}}$。
+- **本机带宽与通信库实时标定（云 GPU，兼容 CUDA / ROCm）**：推荐使用任意云 GPU 平台（如 Colab、Kaggle、AutoDL 或实验室 Linux GPU 节点）打开 `notebooks/part1-modeling/chapter5/04_cloud_gpu_comm_bench_gpu.ipynb`。单卡即可在 64 MB 处先解剖前 5 次冷启动与后 10 次稳态采样抖动、对比 `pinned` 与 `pageable` 内存并扫出 PCIe 1-hop 爬坡曲线；具备同机双卡 Linux 环境时，可继续测试 256 MB 裸 D2D 全双工重叠率，并运行 2 进程 `dist.all_reduce` 采集 12 点校准与 2 点留出，拟合出当前云主机真实的 $\alpha_{\mathrm{eff}}$、$\mathrm{BW}_{\mathrm{eff}}$ 与实际拐点。
+:::
 
 ## 练习
 
