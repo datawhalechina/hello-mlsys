@@ -9,7 +9,7 @@ description: "Hello MLSys · 第 6 章 模型并行策略与显存 / 算力拆�
 
 > 第 5 章建立了多卡通信的耗时模型，并解释了节点内与节点间互联的量级落差。当模型权重加上 KV 缓存超过单张显卡的可用显存时，把计算拆分到多张卡上不再只是“多加几张卡就能提速”的简单加法，而是一道同时受显存上限、算力分布和通信开销约束的选型题。同样是把任务摊给两张或四张卡，切分输入批次、切分层内权重还是切分网络层数，会直接决定每张卡能省下多少显存，以及需要付出怎样的通信或空等代价。
 >
-> 6.1 介绍数据并行（DP）、张量并行（TP）与流水线并行（PP）三种基本切分路径，并说明三者在单卡计算量上几乎等价，从而把比较焦点收束到显存与通信。6.2 建立推理显存的四项构成，结合 GQA 键值头切分边界，用四档模型与两档显卡容量说明显存红线怎样筛掉不可行方案。6.3 承接第 5 章的行列切分与 $\alpha\text{–}\beta$ 模型，引入总时间通信占比与 10% 预算线，对比 Prefill 与 Decode 在标称互联和实测互联下的反差，并在更大规模模型上检验“张量并行留在节点内”的成立条件。6.4 分析流水线并行的点对点传输开销与气泡比例，推导压缩气泡所需的最小微批数。6.5 将视角转向训练场景，拆解混合精度优化器的 16 字节静态状态，以及 FSDP（ZeRO-3）如何通过逐层聚合换取显存空间。6.6 说明如何用行为验证核对并行代码逻辑，并将全章方法收束为一套四步切分决策流程。
+> 6.1 介绍数据并行（DP）、张量并行（TP）与流水线并行（PP）三种基本切分路径，并说明三者在单卡计算量上几乎等价，从而把比较焦点收束到显存与通信。6.2 建立推理显存的四项构成，结合 GQA 键值头切分边界，用四档模型与两档显卡容量说明显存红线怎样筛掉不可行方案。6.3 承接第 5 章的行列切分与 $\alpha\text{–}\beta$ 模型，引入总时间通信占比与 10% 预算线，对比 Prefill 与 Decode 在标称互联和实测互联下的反差，并在更大规模模型上检验“张量并行留在节点内”的成立条件。6.4 分析流水线并行的点对点传输开销与气泡比例，推导压缩气泡所需的最小微批数。6.5 将视角转向训练场景，拆解混合精度优化器的 16 字节静态状态，以及 FSDP（ZeRO-3）如何通过逐层聚合换取显存空间。6.6 说明如何用行为验证核对并行代码逻辑，并将全章方法收束为一套四步切分决策流程。6.2、6.4 与 6.6 节随文嵌入配套的交互式 Notebook 实验，章末练习帮助读者独立完成显存、通信与气泡核算。
 
 ## 教学目标
 
@@ -143,6 +143,15 @@ $$
 - **Qwen3-32B 的硬上限**：全量权重高达 $61.025\text{ GiB}$，在 16 GB 显卡上即便切到 4 卡仍需 $17.834\text{ GiB}$，必须扩到 8 卡；在 48 GB 显卡上则可由 TP2 或 PP2（$35.091\text{ GiB}$）顺利装下。
 
 由此可见，显存红线是第一道硬筛子：单卡能装下就尽量不切分；单卡装不下时 DP 直接出局。由于 TP 与 PP 在推理显存上几乎打成平手，接下来的胜负完全落在两者的通信与调度代价上。
+
+::: tip 动手实验：算力等价性、推理显存水位与 GQA 切分冗余（纯 CPU）
+打开 `notebooks/part1-modeling/chapter6/01_memory_and_gqa_sharding_cpu.ipynb`（无需 GPU），按 4 个步骤核对前两节的计算过程：
+
+1. **算力等价性拆算**：把 Qwen3-8B 单步前向拆成 4 项 FLOPs，对比 DP/TP 与 PP 两张卡的耗时，观察末级 `lm_head` 带来的 15.3% 负载差；
+2. **四项推理显存对账**：逐项展开权重、KV 池、激活缓冲与运行时预留，观察 16 GB 卡红线如何淘汰单卡与 DP；
+3. **GQA 键值头切分表**：扫描 $P = 1, 2, 4, 8, 16, 32$，观察 $P > n_{\mathrm{kv}} = 8$ 时单卡 KV 显存停止减半并出现跨卡冗余；
+4. **多档显卡容量筛选**：与只读存档 `code/part1-modeling/chapter6/results/parallel_ledger.json` 逐项核对，并动手试算 24 GiB 显卡部署 14B / 32B 的可行方案。
+:::
 
 ## 6.3 张量并行与通信占比边界
 
@@ -343,6 +352,15 @@ $$
 
 把 TP 和 PP 并排对照，两者的互补关系一目了然：**TP 依赖节点内高速互联，但对单条请求的低延迟最友好；PP 几乎不挑链路带宽、适合跨节点扩展，但需要足够多的并发微批数 $m$ 来喂饱流水线。**
 
+::: tip 动手实验：TP 通信占比拆算与 GPipe 逐拍甘特模拟（纯 CPU）
+打开 `notebooks/part1-modeling/chapter6/02_tp_comm_and_pp_bubble_cpu.ipynb`（无需 GPU），按 4 个步骤拆看 6.3 与 6.4 节的通信与调度机制：
+
+1. **Prefill 与 Decode 逐项拆算**：并排打印单次启动项、单次带宽项与 72 次总通信耗时，观察实测 NVLink `48.90 µs` 启动地板如何把单流 Decode 通信占比推高至 98%；
+2. **四档模型 $S_{\min}$ 与 32B 跨节点判定**：扫描 Prefill 压进 10% 预算的最小序列长度，并核对 `parallel_ledger.json` 中 32B 的节点内/跨节点判定；
+3. **GPipe 逐拍甘特模拟**：直接打印 $P = 4, m = 8$ 第 1–11 拍每张卡执行的微批号与空转气泡，逐格数出 $12 / 44 = 27.27\%$；
+4. **PP 传输 vs 气泡对比**：对比 $m = 1$ 时极小的 P2P 传输占比（0.46% / 1.37%）与高企的气泡比例，绘制 TP 通信曲线与 PP 气泡曲线。
+:::
+
 ## 6.5 训练态的数据并行与 FSDP 全分片
 
 ### 混合精度训练的 16 字节模型状态
@@ -430,69 +448,14 @@ $$
 
 如果想动态观察显存水位堆叠、TP 层内高频同步节拍与 PP 甘特图气泡的变化，可在浏览器中直接打开本章配套交互动画 `docs/part1-modeling/chapter6/animation.html`。
 
+::: tip 动手实验：FSDP 拆算、迷你 Qwen3 切分验证与云 GPU 显存实测
+围绕 6.5 节的训练态分片与本节的并行行为验证，提供两份按硬件条件分层的 Notebook（本节引用的只读存档位于 `code/part1-modeling/chapter6/results/`）：
+
+- **FSDP 拆算与迷你 Qwen3 真实 TP/PP 验证（纯 CPU，零 GPU）**：打开 `notebooks/part1-modeling/chapter6/03_fsdp_and_mini_tp_pp_verify_cpu.ipynb`。先拆算训练态 16 B/param（DP vs ZeRO-1/2/3）及批大小从 8 扩至 131,072 时训练通信占比的骤降；再用纯 CPU 构造 4 层迷你 Qwen3（含 `q_norm/k_norm`、RoPE、GQA、SwiGLU 与 tied `lm_head`）亲手跑通 TP=2 与 PP=2 前向，实时打印切片形状、`L0.o_proj / L0.mlp_down` 通信序列与单卡精度比对，最后加载 `gloo_tp_pp_4b.json` 核对 36 层真实 Qwen3-4B 的四项行为不变量。
+- **TP / PP 显存降幅与双卡 TP 实测（云 GPU，兼容 CUDA / ROCm）**：推荐使用任意云 GPU 平台打开 `notebooks/part1-modeling/chapter6/04_cloud_gpu_tp_pp_vram_gpu.ipynb`。单卡即可构建 12 层轻量 Qwen 风格模型，用 `torch.cuda.memory_allocated()` 实测全模型、TP=2 单卡与 PP=2 单卡的显存降幅，直观观察 tied 词表对分片比例的影响；若云主机具备双卡 Linux，还可继续运行真实 NCCL/RCCL TP=2 前向，对比 Prefill 与 Decode 下 24 次 All-Reduce 的通信占比反差。
+:::
+
 到这里，我们解决了“一个大模型如何在多张卡上切分、显存够不够、通信划不划算”的问题。第 7 章将把视角从单次前向推向真实的在线服务：当几十上百名并发用户同时发来请求时，如何衡量首 token 延迟与有效吞吐，请求会在哪里排队，以及服务能稳定承受多大流量。
-
-## 实验：并行模拟核对与双 Rank 行为验证
-
-本章实验配套脚本与离线存档位于仓库目录 `code/part1-modeling/chapter6/`。没有 GPU 或未下载本地权重时，可以直接查阅 `results/` 下的两份 JSON 存档完成全部核对。
-
-### 显存、通信占比与气泡模拟核对
-
-进入 `code/part1-modeling/chapter6`，如果本地已准备 `Qwen3-4B/config.json`，可运行纯 Python 模拟器重新生成数据：
-
-```bash
-cd code/part1-modeling/chapter6
-python3 parallel_ledger.py
-```
-
-没有本地模型目录时，直接使用已归档的 `results/parallel_ledger.json` 运行以下离线核对脚本：
-
-```bash
-python3 -c '
-import json
-d = json.load(open("results/parallel_ledger.json"))
-print("8B DP2 vs TP2:", d["memory"]["Qwen3-8B"]["9070xt_dp_p2"]["per_rank_gib"]["total"],
-      d["memory"]["Qwen3-8B"]["9070xt_tp_p2"]["per_rank_gib"]["total"],
-      "usable:", d["memory"]["Qwen3-8B"]["9070xt_tp_p2"]["usable_gib"])
-print("8B TP2 smin:", d["judgment"]["Qwen3-8B"]["tp_smin_prefill"])
-print("8B PP bubble P=4:", d["judgment"]["Qwen3-8B"]["pp_bubble"]["p4"])
-print("32B holdout TP2 prefill/decode:",
-      d["holdout_32b"]["tp_p2"]["prefill"]["verdict"],
-      d["holdout_32b"]["tp_p2"]["decode"]["verdict"])
-'
-```
-
-核对以下四个知识点：
-
-1. 对比 `memory["Qwen3-8B"]` 中的 DP2 与 TP2 总显存（`18.038` vs `10.441 GiB`），验证 16 GB 卡上限 `13.81 GiB` 如何淘汰 DP。
-2. 对比 `comm_share["Qwen3-8B"]["tp_p2"]` 在 `S = 4096` 下标称 NVLink（`2.701%`）与实测 NVLink（`8.421%`）的差异，体会延迟地板 $\alpha_{\mathrm{eff}}$ 的影响。
-3. 查看 `judgment["Qwen3-8B"]["pp_bubble"]["p4"]`，核对 10% 预算所需最小微批数 `m_min_for_10pct = 27` 以及 `m = 32` 时的气泡比 `8.57%`。
-4. 查看 `holdout_32b` 中 Prefill 与 Decode 的判定差异，复核 6.3 节“留在节点内是必要条件而非充分条件”的结论。
-
-### 双 Rank 行为验证
-
-在具备 PyTorch、GPU 与本地 `Qwen3-4B` 权重的 Linux 环境下，可运行双进程行为探针（单卡可用 `CH6_DEV=cuda:0` 同卡运行两个 rank）：
-
-```bash
-CH6_DEV=cuda:0 torchrun --nproc_per_node=2 gloo_tp_pp_probe.py
-```
-
-无本地权重或 GPU 时，直接读取离线存档 `results/gloo_tp_pp_4b.json` 核对四项行为不变量：
-
-```bash
-python3 -c '
-import json
-g = json.load(open("results/gloo_tp_pp_4b.json"))
-j = g["judgment"]
-print("TP AR count:", j["tp_ar_count"], "Megatron order:", j["tp_ar_order_matches_megatron"])
-print("PP collectives:", j["pp_collectives"])
-print("Sharded VRAM:", j["shard_vram_vs_pred"])
-print("Correctness:", j["correctness"])
-print("First 4 AR ops:", g["tp"]["ar_sequence"][:4])
-'
-```
-
-核对时注意区分两类信息：`judgment` 中的调用次数、顺序、显存降幅与数值一致性用于确认切分逻辑正确；存档中记录的 `gloo` D2H/CPU/H2D 耗时仅属于主机共享内存回环，不代表 GPU 互联性能。
 
 ## 练习
 

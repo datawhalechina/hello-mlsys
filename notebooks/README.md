@@ -15,3 +15,12 @@
 | [02_tp_comm_share_cpu.ipynb](./part1-modeling/chapter5/02_tp_comm_share_cpu.ipynb) | 纯 CPU（零 GPU） | 小矩阵列/行切分与局部和还原、单层计算与通信分步拆算、批量/并行度挤压与 1.7B/8B/70B 宽度敏感性 |
 | [03_offline_fit_and_holdout_cpu.ipynb](./part1-modeling/chapter5/03_offline_fit_and_holdout_cpu.ipynb) | 纯 CPU（零 GPU） | 14 个原始实测点检查、闭式最小二乘拟合与逐点残差诊断、留出外推检验、三层折损对账 |
 | [04_cloud_gpu_comm_bench_gpu.ipynb](./part1-modeling/chapter5/04_cloud_gpu_comm_bench_gpu.ipynb) | 云 GPU（单卡 / 双卡） | 64 MB 冷启动与采样抖动解剖、单卡 PCIe 爬坡曲线、双卡裸 D2D 全双工测试、通信库 12 点校准与 2 点留出标定 |
+
+### 第 6 章：模型并行策略与显存 / 算力拆解
+
+| Notebook | 硬件需求 | 核心过程与内容 |
+| --- | --- | --- |
+| [01_memory_and_gqa_sharding_cpu.ipynb](./part1-modeling/chapter6/01_memory_and_gqa_sharding_cpu.ipynb) | 纯 CPU（零 GPU） | 4 项 FLOPs 与 PP `lm_head` 不均衡拆算、四项推理显存水位对账、GQA 头切分冗余拐点表、多档显卡容量筛选 |
+| [02_tp_comm_and_pp_bubble_cpu.ipynb](./part1-modeling/chapter6/02_tp_comm_and_pp_bubble_cpu.ipynb) | 纯 CPU（零 GPU） | Prefill vs Decode 单次启动/带宽项拆算、四档模型 $S_{\min}$ 与 32B 跨节点判定、GPipe 逐拍甘特图模拟与气泡数格验证 |
+| [03_fsdp_and_mini_tp_pp_verify_cpu.ipynb](./part1-modeling/chapter6/03_fsdp_and_mini_tp_pp_verify_cpu.ipynb) | 纯 CPU（零 GPU） | 训练态 16 B/param（DP vs ZeRO/FSDP）与批大小效应、4 层迷你 Qwen3 真实 TP=2/PP=2 前向与通信事件日志、4B 存档核对 |
+| [04_cloud_gpu_tp_pp_vram_gpu.ipynb](./part1-modeling/chapter6/04_cloud_gpu_tp_pp_vram_gpu.ipynb) | 云 GPU（单卡 / 双卡） | 单卡实测全模型 vs TP=2/PP=2 显存降幅（含 tied 词表影响）、可选双卡 Linux NCCL/RCCL TP=2 前向通信占比实测 |
