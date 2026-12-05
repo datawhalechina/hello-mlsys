@@ -74,4 +74,4 @@ W7900D 48 G 多卡集群（≥4 卡，按实际卡数调整）上的部署参考
 
 ## 延伸阅读
 
-- 待补充。
+- 选修 E12（Part 3）：RBA `ascend-opt` skill 包（[DAGroup-PKU/ResearchBoost-Agent `ascend` 分支](https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend)，`skills/ascend-opt/`）——"渐进式技能卡 + 冻结裁判 + 逐轮 trace（含失败死路）"的 AI 协作优化协议实例，可与本章 W7900D 集群设计流程对照阅读。
