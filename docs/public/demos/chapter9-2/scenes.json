@@ -1,0 +1,32 @@
+[
+  {
+    "id": "dualcap",
+    "title": "两个容量上界：显存与排队，取小",
+    "formula": "容量 = min(显存上界, SLA 安全并发)；显存上界 = KV 池 ÷ 每 token 字节",
+    "prompt": "拖动 util 与 KV 精度，看两个上界谁先生效、余量还有几倍。"
+  },
+  {
+    "id": "timeline",
+    "title": "请求时间线：准入排队与预填充串行",
+    "formula": "TTFT = first_token − arrival；准入等待 = started − arrival",
+    "prompt": "切换并发档，逐条读请求的等待、预填充与解码三段色带。"
+  },
+  {
+    "id": "sweep",
+    "title": "并发扫描：拐点、饱和点与 goodput 平台",
+    "formula": "goodput = 合格输出 ÷ 窗口；合格 = TTFT < 2000 ms",
+    "prompt": "切换指标视图，在曲线上找拐点与饱和点落在哪里。"
+  },
+  {
+    "id": "chunked",
+    "title": "分块预填充：一个逐条读的负结果",
+    "formula": "单变量对照：并发 32 固定，只动 chunked_prefill_tokens",
+    "prompt": "切换指标，对比基准与三档块大小的四条配置。"
+  },
+  {
+    "id": "p99stats",
+    "title": "12 条样本的 P99 与统计边界",
+    "formula": "n = 12：P99 ≈ 最大值；零方差 ≠ 样本充分",
+    "prompt": "切换并发档，看 12 条 TTFT 的分布与 P50 / P99 / 最大值落在哪里。"
+  }
+]
