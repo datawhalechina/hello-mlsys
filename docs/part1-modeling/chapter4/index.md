@@ -11,6 +11,8 @@ description: "Hello MLSys · 第 4 章 精度、量化方法与误差预算 · �
 >
 > 4.1 从浮点与整数的比特布局讲起，用手算小例子建立对称量化、非对称量化与分组缩放的直觉，并算清缩放因子带来的元数据开销。4.2 将单参数字节数汇总到整机显存账本，区分朴素估算与引擎实际布局，推出不同精度下显存能容纳的最大模型规模。4.3 回到 Roofline 视角，解释为什么仅量化权重的方案能显著加速访存受限的 Decode 阶段，却救不了计算受限的 Prefill 阶段，并把反量化时间写进测量前的四维预测账本。4.4 用真机数据对账显存三口径与解码速度，剖析两个对称的反直觉现象：INT4 为何比 BF16 更快，而 FP8 在当前软件栈上为何反而更慢。4.5 深入 kernel 级追踪，定位反量化开销究竟藏在哪里，并观察 Decode 与 Prefill 的速度排序反转。4.6 引入困惑度与误差预算，建立跨精度选型的完整判断规则。章末实验与练习帮助你亲手复算账本并核对存档数据。
 
+[打开第 4 章互动演示](https://datawhalechina.github.io/hello-mlsys/demos/chapter4/index.html#scene-scaling)。网站版也可以在对应小节直接操作。
+
 ## 教学目标
 
 - 能对比 FP32、FP16、BF16、FP8 与低比特整数的表示范围与精度特征，手算对称量化与非对称量化的量化值、反量化值及舍入误差。
@@ -102,6 +104,10 @@ $$
 
 ![一个 outlier 如何毁掉整张表的步长：per-tensor 下 75% 权重被抹平 vs group-wise 隔离，附元数据摊派代价](./images/fig4-0-group-outlier.svg)
 
+<FormulaDemo chapter="4" scene="scaling" title="离群值与量化缩放" />
+
+[打开交互演示：离群值与量化缩放](https://datawhalechina.github.io/hello-mlsys/demos/chapter4/index.html#scene-scaling)。改变离群值和缩放粒度，比较量化误差。
+
 然而，分组越细，元数据（scale 和 min/zero-point）的数量就越多，它们本身也要占显存、占带宽。因此，评估一个量化格式时，不能只看权重本身标称是“8 比特”还是“4 比特”，必须把元数据摊到每个参数上，算出真实的**每参数字节数**（记作 $b$，单位 $\text{B/param}$）以及对应的**每参数比特数**（$\mathrm{BPW} = 8b$，单位 $\text{bit/param}$）。
 
 ::: info 符号约定：字节口径 $b$ 与比特口径 $\mathrm{BPW}$
@@ -168,6 +174,10 @@ $$
 *\*注：FP8 safetensors 磁盘文件将共享的 `embed_tokens` 与 `lm_head` 各完整存储了一份 BF16（各 $741.9\,\text{MB}$），磁盘总参数计为 $4{,}411.7\text{M}$；vLLM 加载时会重新绑定共享权重，因此引擎加载后的真实权重显存为 $4.38\,\text{GiB}$，而不是磁盘上的 $4.8335\,\text{GiB}$。*
 
 把文件实测与公式对照，立刻能发现两条重要线索。第一，在 `qwen3-4b-q8_0.gguf` 上，全文件平均只有 $8.51\,\mathrm{BPW}$，几乎等于纯 Q8_0 的 $8.50\,\mathrm{BPW}$——这说明 `llama-quantize` 实际连词嵌入层也一并量化了，并没有像我们公式假设的那样把 $389.3\text{M}$ 参数全部留在 FP16（否则整体位宽会被拉高到约 $9.2\,\mathrm{BPW}$）。第二，公式账本在 `int8_w8a16` 档位选用了偏保守的 $b = 1.125\,\text{B/param}$（按 32 元素配 4 字节元数据估算），而真实 Q8_0 只需要 2 字节 FP16 scale（$1.0625\,\text{B/param}$）。这两个保守假设叠加，使得公式账本在 Q8_0 和 Q4_K_M 上都比真实 GGUF 文件多算了约 $0.52\text{--}0.55\,\text{GiB}$——我们在 4.4 节做显存对账时，就会看到这半个 GiB 精确地出现在残差里。
+
+<FormulaDemo chapter="4" scene="bytes" title="名义位宽与 GGUF 文件大小" />
+
+[打开交互演示：名义位宽与 GGUF 文件大小](https://datawhalechina.github.io/hello-mlsys/demos/chapter4/index.html#scene-bytes)。切换 GGUF 格式，对比名义位宽估算、文件大小和章节账本。
 
 ### 从显存需求到模型规模断点
 
@@ -458,6 +468,10 @@ $$
 
 ![解码与预填充的量化排名反转：解码侧 Q4_K_M 6.12 < Q8_0 8.32 < F16 16.88 ms，预填充侧 Q8_0 91.44 < Q4_K_M 99.94 < F16 113.62 ms](./images/fig4-0-phase-reversal.svg)
 
+<FormulaDemo chapter="4" scene="kernel" title="Decode 与 Prefill 的速度排序" />
+
+[打开交互演示：Decode 与 Prefill 的速度排序](https://datawhalechina.github.io/hello-mlsys/demos/chapter4/index.html#scene-kernel)。切换推理阶段，观察 Q4_K_M 和 Q8_0 的排序变化。
+
 ## 4.6 量化质量评估与多约束决策
 
 ### 困惑度的直观含义与同引擎基线原则
@@ -520,6 +534,10 @@ $$
 
 - **方向一：固定 4B 模型规模，在各精度档位间选型**。四个约束全部通过，没有哪一项被打破。在 16 GiB 消费级显卡的本地或单并发部署场景下，**Q4_K_M 是综合最优主选**：解码速度 $131.5\,\text{tok/s}$（预算的 $6.6\times$）、设备净显存仅 $3.28\,\text{GiB}$、相对 PPL 退化仅 $+1.75\%$。如果业务对数值精度极其敏感、希望把质量退化压到 $0.5\%$ 以内，可以退一档选 **Q8_0**（$95.4\,\text{tok/s}$、$4.95\,\text{GiB}$、$+0.42\%$ PPL），代价是少 $36\,\text{tok/s}$ 和多占 $1.67\,\text{GiB}$ 显存。至于 BF16 / F16，它本身就是质量基线，在单请求解码下显存是 Q4_K_M 的 $2.6\times$ 到 $4.5\times$、速度不到一半，几乎没有部署优势。而 **FP8 E4M3 在当前软件栈下暂不推荐**：尽管容量和质量都表现优异，但在未调优的 W8A8 Triton 路径下速度只有 vLLM BF16 的 $0.55\times$；待后续 ROCm / vLLM 为 `gfx1201` 补齐调优后的 W8A8 kernel 后，应重新复测速度再行启用。
 - **方向二：沿着模型规模轴不断放大（4B $\to$ 8B $\to$ 14B $\to$ 20B+）**。此时最先被打破的约束几乎必然是 **显存容量**。在 RX 9070 XT 上，BF16 在约 $7.8\text{B}$ 参数就会顶穿 $15.72\,\text{GiB}$ 的显存天花板；只有借助量化，才能把准入门槛推高到 Q8_0 的 $12.9\text{B}$、FP8 的 $13.6\text{B}$ 乃至 Q4_K_M 的 $20.6\text{B}$。在 24 GiB 的 RX 7900 XTX 上，对应断点则为 $12.0\text{B} \to 19.9\text{B} \to 31.7\text{B}$。换言之，对大模型推理而言，量化首先是决定“能不能装得下”的**容量准入票**，其次才是访存受限区间的**速度加速器**，最后才是在质量预算内的**精度权衡题**。
+
+<FormulaDemo chapter="4" scene="budget" title="部署与误差预算" />
+
+[打开交互演示：部署与误差预算](https://datawhalechina.github.io/hello-mlsys/demos/chapter4/index.html#scene-budget)。调整显存、吞吐与 PPL 阈值，检查各配置的实测结果。
 
 ## 实验：量化账本预测与三口径对账
 

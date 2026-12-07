@@ -17,7 +17,7 @@ export default defineConfig({
         const token = tokens[index]
         const href = token.attrGet('href') ?? ''
         // Keep the public URL in GitHub Markdown. VitePress serves the same demo under its own base.
-        const demo = href.match(/^https:\/\/datawhalechina\.github\.io\/hello-mlsys(\/demos\/chapter3\/index\.html#scene-[\w-]+)$/)
+        const demo = href.match(/^https:\/\/datawhalechina\.github\.io\/hello-mlsys(\/demos\/chapter[34]\/index\.html#scene-[\w-]+)$/)
         if (demo) {
           token.attrSet('href', demo[1])
           token.attrSet('target', '_blank')
