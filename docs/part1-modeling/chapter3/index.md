@@ -11,6 +11,8 @@ description: "Hello MLSys · 第 3 章 显存占用估算：模型权重与 KV C
 >
 > 3.1 把 GPU 显存拆成静态权重、每 token 键值缓存（KV Cache）和运行时开销三本账，并理清公式、框架分配器与设备驱动三种测量口径各自看见了什么。3.2 把三本账合成为容量可行域，推导出最大并发数与最大上下文长度之间的兑换关系，以及升级显存档位带来的非线性收益。3.3 在 RX 9070 XT 上依次检验权重、KV 缓存、预填充激活峰值、分配器碎片代理以及 vLLM 预分配池在饱和前后的真实表现。3.4 把实测中出现的每一笔残差逐字节归因到具体机制，并完成解析模拟器与 vLLM 实测 KV 池的闭合对账。章末实验与练习提供完整脚本命令与离线存档。
 
+[打开第 3 章互动演示](https://datawhalechina.github.io/hello-mlsys/demos/chapter3/index.html#scene-weights)。网站版也可以在对应小节直接操作。
+
 ## 教学目标
 
 - 能根据模型结构参数逐层计算静态权重参数量与显存占用，并说明权重共享（`tie_word_embeddings`）与数值精度对容量的影响。
@@ -69,6 +71,10 @@ $$
 
 以 15.9 GiB 显存的 RX 9070 XT 为参照：如果用 FP32 加载 Qwen3-4B，单是权重就要吃掉 14.99 GiB，几乎把整张卡填死，根本留不出空间给上下文缓存和运行激活；降到 BF16 后权重缩减至 7.493 GiB，才腾出了可观的运行余量；若进一步量化到 INT4，4B 权重仅占 1.873 GiB。因此，数值精度首先是容量准入门槛，具体的量化算法与精度损失权衡将在[第 4 章](/part1-modeling/chapter4/)展开。
 
+<FormulaDemo chapter="3" scene="weights" title="静态权重账本" />
+
+[打开交互演示：静态权重账本](https://datawhalechina.github.io/hello-mlsys/demos/chapter3/index.html#scene-weights)。切换精度与权重共享，查看每个组件占用的显存。
+
 ### 3.1.2 每 token 的键值缓存（KV Cache）
 
 自回归解码每生成一个新 token，都必须让它与之前所有历史 token 计算注意力权重并加权求和。如果不保存任何中间结果，生成第 1,000 个 token 时，引擎就得把前 999 个历史 token 重新送进线性投影层算一遍键（Key）和值（Value），计算量会随生成长度平方级膨胀。为了避免这种重复劳动，推理引擎把每个已处理 token 的 K、V 向量缓存在显存里，后续每一步只需给新来的 1 个 token 算出 K、V 并追加到末尾，其余历史全部直接读取——本质上是用显存空间换取计算时间的记忆化（memoization）。[Pope et al. (2022)](https://arxiv.org/abs/2211.05102)
@@ -89,6 +95,10 @@ $$
 把 112 KiB/token 放进真实业务对话里算一笔账，就能立刻感受到 KV 缓存的威力。假设一个在线问答服务运行 Qwen3-1.7B，每条请求平均输入 4,096 个提示词 token、生成 1,024 个回答 token，总长度 5,120 token。单条请求占用的 KV 缓存就是 $5{,}120 \times 112\;\text{KiB} = 573{,}440\;\text{KiB} = 560\;\text{MiB}$。乍看之下不过半个 GiB，可只要同时有 10 位用户在线并发，KV 缓存总占用就会立刻冲到 **5.47 GiB**——已经反超了整张 1.7B 模型 3.205 GiB 的静态权重！在长上下文或高并发部署里，真正吃光显存的往往不是模型权重本身，而是成百上千条并发序列累积起来的 KV 缓存。
 
 仔细端详这个公式，可以直接提炼出 KV 缓存的四条核心规律。第一，单条序列的 KV 显存 $m_{\mathrm{kv}} \cdot S$ 随序列长度 $S$ **严格线性增长**——常听到的注意力 $O(S^2)$ 复杂度指的是计算量，而不是持久化缓存的显存占用。第二，公式中只出现层数 $L$、键值头数 $H_{\mathrm{kv}}$ 和单头维度 $D_{\mathrm{head}}$，完全不出现隐藏维 $d$、中间层维度 $d_{\mathrm{inter}}$ 和查询头数 $H_q$；因此参数量相差近三倍的 Qwen3-0.6B 与 Qwen3-1.7B，每多存 1 个 token 的缓存单价竟然完全相同，都是 112 KiB。第三，解码阶段每生成一个 token 就在末尾追加 1 行，且在整条请求彻底结束前，历史行都不能释放，因此单条请求的显存占用随生成进度单调攀升。第四，预填充阶段需要一口气写入全部输入 token 的 KV 缓存，同时叠加整段序列的前向中间激活，往往形成单次推理最危险的瞬态显存尖峰。
+
+<FormulaDemo chapter="3" scene="kv" title="每个 token 的 KV 写入" />
+
+[打开交互演示：每个 token 的 KV 写入](https://datawhalechina.github.io/hello-mlsys/demos/chapter3/index.html#scene-kv)。逐步写入 K 和 V，对比 GQA 与 MHA 的缓存占用。
 
 ### 3.1.3 运行时开销的三种来源
 
@@ -149,6 +159,10 @@ $$
 同样地，调整显存利用率参数 $u$ 也会直接增减这块池子。例如在 RX 9070 XT 上把 $u$ 从 0.8 提高到 0.9，多出来的 $0.1 \times 15.9 = 1.59\;\text{GiB}$ 预算不需要再分给已经装好的模型权重，而是 100% 全部注入 KV 缓存池——在 3.3.3 节的 Qwen3-4B 实测里，仅把 `util` 从 0.8 调到 0.9，KV 池就从 4.03 GiB 跃升至 5.62 GiB，单这一项微调就换来了近 40% 的并发容量增益。正是这种共享池子的硬约束，构成了[第 7 章](/part1-modeling/chapter7/)连续批处理按缓存块接纳请求、以及[第 8 章](/part1-modeling/chapter8/) PagedAttention 消除块内浪费的物理前提。
 
 ![RX 9070 XT 显存可行域堆叠图：对比 Qwen3-0.6B、1.7B 和 4B 的静态权重、固定预留与剩余 KV 池占比。模型越大，权重挤占越多，可供 KV 缓存使用的池子越小。](./images/fig1-ledger.png)
+
+<FormulaDemo chapter="3" scene="capacity" title="上下文与并发的显存可行域" />
+
+[打开交互演示：上下文与并发的显存可行域](https://datawhalechina.github.io/hello-mlsys/demos/chapter3/index.html#scene-capacity)。调整模型、上下文与并发，查看 KV 池容量。
 
 ### 模型规模与显存档位的非线性杠杆
 
@@ -242,6 +256,10 @@ $$
 | $16$ | $69{,}632$ | $170\%$ | $27.31$ | $0$ | $142.3$ |
 
 ![KV 缓存线性增长与 vLLM 并发压测图：左图展示三口径下纯 KV 显存随长度严格线性重合，右图展示并发超过 KV 池上限（170%）后总耗时翻倍、吞吐趋于平台。](./images/fig4-capacity.png)
+
+<FormulaDemo chapter="3" scene="pressure" title="vLLM 并发压测回放" />
+
+[打开交互演示：vLLM 并发压测回放](https://datawhalechina.github.io/hello-mlsys/demos/chapter3/index.html#scene-pressure)。逐档查看并发、耗时与吞吐，在 16 路时观察池饱和。
 
 当同时涌入 2、4、8 条请求（占池 21%–85%）时，池子装得下全部请求，所有客人都能直接入座并发生成，聚合输出吞吐从 53.6 tok/s 一路攀升到 131.1 tok/s，整批完成的总耗时也仅从 9.55 s 缓增到 13.75 s。可当并发跳升到 16 条（总需求达到池容量的 170%）时，总耗时几乎翻倍至 27.31 s，聚合吞吐则撞上平台停在 142.3 tok/s 附近，而整个过程的**抢占次数始终是 0**。
 

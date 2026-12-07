@@ -11,6 +11,21 @@ export default defineConfig({
 
   markdown: {
     math: true,
+    config(md) {
+      const renderLink = md.renderer.rules.link_open
+      md.renderer.rules.link_open = (tokens, index, options, env, self) => {
+        const token = tokens[index]
+        const href = token.attrGet('href') ?? ''
+        // Keep the public URL in GitHub Markdown. VitePress serves the same demo under its own base.
+        const demo = href.match(/^https:\/\/datawhalechina\.github\.io\/hello-mlsys(\/demos\/chapter3\/index\.html#scene-[\w-]+)$/)
+        if (demo) {
+          token.attrSet('href', demo[1])
+          token.attrSet('target', '_blank')
+          token.attrSet('rel', 'noopener')
+        }
+        return renderLink?.(tokens, index, options, env, self) ?? self.renderToken(tokens, index, options)
+      }
+    },
   },
 
   themeConfig: {
