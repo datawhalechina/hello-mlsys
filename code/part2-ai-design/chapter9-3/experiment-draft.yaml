@@ -1,0 +1,34 @@
+experiment_id: ch93_frozen_dag
+chapter: "9.3"
+hypothesis: "将一张小模型卡转给大模型池可以减少实际完成链的等待，继续调卡可能使小模型等待抵消收益。"
+scenario:
+  model: "course32B + course7B, declared geometry"
+  hardware: "4 x 48 GiB, declared analytical rates"
+  workload: "inputs/large.json, inputs/small.json"
+environment:
+  gpu_driver: not_covered
+  rocm_version: not_covered
+  framework: "mlsys_sim 1.24.0, 1db68f5"
+  os: Linux
+prediction:
+  tool: "simulate_dag"
+  calibration_version: uncalibrated-v1
+  metrics:
+    makespan_s: "results/summary.json (large)"
+    selection: "results/selection.json"
+  stored_at: "2026-12-14T12:45:06.496579+00:00"
+measurement_plan:
+  warmup: 0
+  samples: 1
+  rounds: 1
+  timeout_s: 200000
+  round_budget_s: 200000
+  calibration_configs: []
+  holdout_configs:
+    - "small / 2-3-3-8-128-28"
+    - "small / 2-3-6-16-128-28-1"
+    - "small / 2-3-6-8-64-28-2"
+acceptance:
+  thresholds:
+    completion_rate: 1
+  decision_rule: "只比较全部完成的模拟方案。第二条轨迹检验锁定配置的排序，不用于调参。未进行真机校准或测量。"
