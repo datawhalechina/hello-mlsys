@@ -85,7 +85,7 @@
 
 ### 章节与实验覆盖
 
-> ✅ 表示该章正文已包含对应类型的结果（模拟器预测或真机实测），🚧 表示规划中或适配中。第 4、5、8 章另含 RX 7900 XTX 实测（第 8 章只在 RX 7900 XTX 上实测）。
+> ✅ 表示该章正文已包含对应类型的结果（模拟器预测或真机实测），🚧 表示规划中或适配中。第 4、5、8 章另含 RX 7900 XTX 实测（第 8 章只在 RX 7900 XTX 上实测）。第 9.3 章的 W7900D ✅ 指 8×W7900D 上用替代模型做的全量轨迹真机重放，不是对四张教学卡模拟的精度校准。
 
 | 篇 / 章 | 核心实验 / 主题 | 模拟器 | RX 9070 XT | W7900D | Ryzen AI MAX+ 395 | 状态 |
 | ---- | ---- | :----: | :----: | :----: | :----: | :----: |
@@ -100,7 +100,7 @@
 | [Ch 8](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter8/) | 推理框架的系统取舍、Profile 方式与性能分析 | ✅ | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Ch 9.1](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-1/) | 与 AI 一起实战：端侧部署助手 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Ch 9.2](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-2/) | 与 AI 一起实战：单机服务满足 SLA | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
-| [Ch 9.3](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-3/) | 与 AI 一起实战：多卡长上下文、多 Subagent 请求处理 | 🚧 | | 🚧 | | 🚧 |
+| [Ch 9.3](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-3/) | 与 AI 一起实战：多卡长上下文、多 Subagent 请求处理 | ✅ | | ✅（替代模型重放） | | 🚧 |
 | [Part 3](https://datawhalechina.github.io/hello-mlsys/part3-electives/) | 选修与案例库：优先选修实验与扩展案例卡 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
 | [附录](https://datawhalechina.github.io/hello-mlsys/curriculum/) | 硬件参数、模型卡、术语表、参考资源、社区共建、常见失败模式与排查清单 | | | | | 🚧 |
 
@@ -141,7 +141,7 @@ hello-mlsys/
 | **第 2 篇：与 AI 一起设计** | | | |
 | [第 9.1 章 端侧部署助手](./docs/part2-ai-design/chapter9-1/index.md) | 资源受限场景下的模型、精度、上下文与 KV 配置选型 | 单机优化 | 🚧 |
 | [第 9.2 章 单机服务满足 SLA](./docs/part2-ai-design/chapter9-2/index.md) | 单卡容量规划：显存上界与排队上界、实测拐点与留出验证 | 单机优化 | 🚧 |
-| [第 9.3 章 负载启发的推理集群设计](./docs/part2-ai-design/chapter9-3/index.md) · [代码](./code/part2-ai-design/chapter9-3) | 冻结的 deep-research 轨迹上以总墙钟最短为目标：32B/7B 两档模型协作与多种并行策略，先模拟筛选配置，再在 W7900D 48 G 多卡集群实测 | 进阶协同 | 🚧 |
+| [第 9.3 章 负载启发的推理集群设计](./docs/part2-ai-design/chapter9-3/index.md) · [代码](./code/part2-ai-design/chapter9-3) | 冻结的 deep-research 轨迹上以总墙钟最短为目标：32B/7B 两档模型协作与多种并行策略，先模拟筛选配置，并在 8×W7900D 上用替代模型做全量轨迹真机重放 | 进阶协同 | 🚧 |
 | **第 3 篇：选修与案例库** | | | |
 | [选修与案例库](./docs/part3-electives/index.md) · [代码](./code/part3-electives) | 优先选修实验与扩展案例卡 | 选修 | 🚧 |
 | **附录** | | | |
