@@ -31,4 +31,4 @@ measurement_plan:
 acceptance:
   thresholds:
     completion_rate: 1
-  decision_rule: "只比较全部完成的模拟方案。第二条轨迹检验锁定配置的排序，不用于调参。未进行真机校准或测量。"
+  decision_rule: "只比较全部完成的模拟方案。第二条轨迹检验锁定配置的排序，不用于调参。真机侧只做了 W7900D 8 卡全量轨迹重放（替代模型，见 README 与 results/w7900d-*），未做同模型几何/卡数的模拟精度校准。"

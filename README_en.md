@@ -87,7 +87,7 @@
 
 ### Chapters and Experiment Coverage
 
-> ✅ means the chapter text already includes that type of result (simulator prediction or real-hardware measurement); 🚧 means planned or in progress. Chapters 4, 5, and 8 also include RX 7900 XTX measurements (Chapter 8 is measured on the RX 7900 XTX only).
+> ✅ means the chapter text already includes that type of result (simulator prediction or real-hardware measurement); 🚧 means planned or in progress. Chapters 4, 5, and 8 also include RX 7900 XTX measurements (Chapter 8 is measured on the RX 7900 XTX only). For Chapter 9.3, the W7900D ✅ marks a full-trace real-hardware replay on 8×W7900D with surrogate models, not a calibration of the four teaching-card simulation.
 
 | Part / Chapter | Core experiment / topic | Simulator | RX 9070 XT | W7900D | Ryzen AI MAX+ 395 | Status |
 | ---- | ---- | :----: | :----: | :----: | :----: | :----: |
@@ -102,7 +102,7 @@
 | [Ch 8](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter8/) | Inference framework trade-offs, profiling, and performance analysis | ✅ | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Ch 9.1](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-1/) | Designing with AI: on-device deployment assistant | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Ch 9.2](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-2/) | Designing with AI: meeting an SLA on a single machine | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
-| [Ch 9.3](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-3/) | Designing with AI: multi-GPU long-context, multi-subagent request handling | 🚧 | | 🚧 | | 🚧 |
+| [Ch 9.3](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-3/) | Designing with AI: multi-GPU long-context, multi-subagent request handling | ✅ | | ✅ (surrogate replay) | | 🚧 |
 | [Part 3](https://datawhalechina.github.io/hello-mlsys/part3-electives/) | Electives and case library: priority electives and extended case cards | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Appendices](https://datawhalechina.github.io/hello-mlsys/curriculum/) | Hardware parameters, model cards, glossary, references, community, common failure modes and troubleshooting | | | | | 🚧 |
 
@@ -143,7 +143,7 @@ hello-mlsys/
 | **Part 2: Designing with AI** | | | |
 | [Chapter 9.1 On-Device Deployment Assistant](./docs/part2-ai-design/chapter9-1/index.md) | Choosing model, precision, context, and KV configuration under tight resource limits | Single-machine optimization | 🚧 |
 | [Chapter 9.2 Meeting an SLA on a Single Machine](./docs/part2-ai-design/chapter9-2/index.md) | Single-GPU capacity planning: memory and queueing upper bounds, measured knee, holdout validation | Single-machine optimization | 🚧 |
-| [Chapter 9.3 Workload-Driven Inference Cluster Design](./docs/part2-ai-design/chapter9-3/index.md) | Minimizing total wall-clock time on a frozen deep-research trace: 32B/7B model collaboration and multiple parallel strategies, screened in simulation and then measured on a multi-GPU W7900D 48 GB cluster | Advanced collaboration | 🚧 |
+| [Chapter 9.3 Workload-Driven Inference Cluster Design](./docs/part2-ai-design/chapter9-3/index.md) | Minimizing total wall-clock time on a frozen deep-research trace: 32B/7B model collaboration and multiple parallel strategies, screened in simulation and replayed end to end on 8×W7900D with surrogate models | Advanced collaboration | 🚧 |
 | **Part 3: Electives and Case Library** | | | |
 | [Electives and Case Library](./docs/part3-electives/index.md) | Priority electives and extended case cards | Electives | 🚧 |
 | **Appendices** | | | |

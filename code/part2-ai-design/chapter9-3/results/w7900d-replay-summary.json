@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "experiment_id": "ch93_w7900d_real_replay",
+  "kind": "real_hardware_replay_summary",
+  "environment": {
+    "host": "wx-ms-w7900d-0049",
+    "gpus": "8 x AMD Radeon PRO W7900D 48 GiB",
+    "os": "Ubuntu 24.04.3 LTS, kernel 6.8.0-142-generic",
+    "host_rocm": "7.2.4 (amdgpu 6.16.13, amd-smi 26.2.2)",
+    "docker": "29.8.1",
+    "server_image": "docker.m.daocloud.io/vllm/vllm-openai-rocm:v0.34.0",
+    "server_args_common": "--max-num-batched-tokens 4096 --gpu-memory-utilization 0.92 --enforce-eager --language-model-only"
+  },
+  "deployment": {
+    "32B_side": {
+      "substitute_model": "Qwen3.6-35B-A3B BF16 (not the chapter's 32B dense teaching geometry)",
+      "replicas": 2,
+      "tensor_parallel_size": 2,
+      "devices": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "max_model_len": 54000,
+      "max_num_seqs": {
+        "large": [
+          12,
+          8
+        ],
+        "small": [
+          12,
+          12
+        ]
+      },
+      "enable_prefix_caching": false,
+      "client_inflight_limit": 12
+    },
+    "7B_side": {
+      "substitute_model": "Qwen3-8B BF16 (not the chapter's 7B teaching geometry)",
+      "replicas": 4,
+      "tensor_parallel_size": 1,
+      "devices": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "max_model_len": 32000,
+      "max_num_seqs": 8,
+      "client_inflight_limit": 24
+    },
+    "workload": "frozen 9.3 DAG request lengths/dependencies/gaps/target routing; synthetic equal-length token IDs; temperature 0; ignore_eos; exact target completion length"
+  },
+  "results": {
+    "large": {
+      "input": "inputs/large.json",
+      "ledger": "results/w7900d-20261215-large.jsonl",
+      "ledger_sha256": "2eb6f14f6d827286340980c7f572ec25a21bf9264380626af12cba791e5b8950",
+      "requests": 613,
+      "completed": 613,
+      "makespan_s": 4720.53,
+      "first_release_s": 1.67,
+      "prompt_tokens": 14436962,
+      "completion_tokens": 1048056,
+      "output_tokens_per_s": 222.0,
+      "input_tokens_per_s": 3058.3,
+      "completion_chain": {
+        "nodes": 19,
+        "last_node": "s108-c2",
+        "models": {
+          "qwen3.6-35b-a3b": 8,
+          "qwen3-8b": 11
+        },
+        "release_wait_s": 28.327,
+        "after_release_s": 4692.203,
+        "client_inflight_wait_s": 1546.651,
+        "client_request_s": 3145.551
+      },
+      "per_model": {
+        "qwen3-8b": {
+          "requests": 454,
+          "client_latency_median_s": 79.4,
+          "client_latency_p90_s": 222.0,
+          "client_latency_max_s": 608.0,
+          "after_release_median_s": 245.6,
+          "after_release_p90_s": 513.1
+        },
+        "qwen3.6-35b-a3b": {
+          "requests": 159,
+          "client_latency_median_s": 172.7,
+          "client_latency_p90_s": 362.6,
+          "client_latency_max_s": 666.2,
+          "after_release_median_s": 340.4,
+          "after_release_p90_s": 621.0
+        }
+      },
+      "validation": {
+        "row_mismatches": 0,
+        "max_release_error_s": 0.0
+      }
+    },
+    "small": {
+      "input": "inputs/small.json",
+      "ledger": "results/w7900d-20261223-small.jsonl",
+      "ledger_sha256": "2d366efd3cc9df483a06176e343ba303c706b8368076ea06ec93d7f9d7e7de41",
+      "requests": 292,
+      "completed": 292,
+      "makespan_s": 2740.092,
+      "first_release_s": 150.0,
+      "prompt_tokens": 6404990,
+      "completion_tokens": 408163,
+      "output_tokens_per_s": 149.0,
+      "input_tokens_per_s": 2337.5,
+      "completion_chain": {
+        "nodes": 17,
+        "last_node": "s104-c1",
+        "models": {
+          "qwen3.6-35b-a3b": 8,
+          "qwen3-8b": 9
+        },
+        "release_wait_s": 254.735,
+        "after_release_s": 2485.357,
+        "client_inflight_wait_s": 523.032,
+        "client_request_s": 1962.325,
+        "ttft_s": 114.824,
+        "decode_s": 1847.501
+      },
+      "per_model": {
+        "qwen3-8b": {
+          "requests": 216,
+          "client_latency_median_s": 67.9,
+          "client_latency_p90_s": 169.1,
+          "client_latency_max_s": 302.4,
+          "after_release_median_s": 165.7,
+          "after_release_p90_s": 348.0,
+          "ttft_median_s": 6.39,
+          "ttft_p90_s": 20.55,
+          "decode_median_s": 58.3,
+          "decode_p90_s": 157.9
+        },
+        "qwen3.6-35b-a3b": {
+          "requests": 76,
+          "client_latency_median_s": 149.2,
+          "client_latency_p90_s": 306.6,
+          "client_latency_max_s": 458.5,
+          "after_release_median_s": 170.0,
+          "after_release_p90_s": 346.9,
+          "ttft_median_s": 3.49,
+          "ttft_p90_s": 17.27,
+          "decode_median_s": 141.7,
+          "decode_p90_s": 293.5
+        }
+      },
+      "validation": {
+        "row_mismatches": 0,
+        "max_release_error_s": 0.0
+      }
+    }
+  },
+  "limitations": [
+    "Replay uses substitute models (Qwen3.6-35B-A3B and Qwen3-8B, BF16) on 8 W7900D cards; the chapter's predictions use four 48 GiB teaching cards with declared 32B/7B dense geometry and INT4/FP8 quantization. Times are not directly comparable.",
+    "The replay validates end-to-end replayability, completion and scale on real hardware; it is not a calibration of the teaching-card simulation.",
+    "large (2026-12-15) and small (2026-12-23) used the same pool topology and client in-flight limits; large's second 35B replica had --max-num-seqs 8 (others 12), small used 12 on both. Prefix caching was enabled by default on 8B replicas (0.0% hit on random prompts).",
+    "Outputs are fixed target lengths on synthetic prompts; answer quality is not evaluated."
+  ]
+}
