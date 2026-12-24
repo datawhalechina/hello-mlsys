@@ -1,0 +1,60 @@
+{
+  "requests": 200,
+  "successful_requests": 200,
+  "failed_requests": 0,
+  "failure_rate": 0.0,
+  "slo_passed_requests": 200,
+  "slo_pass_rate": 1.0,
+  "wall_s": 471.382701,
+  "request_throughput_per_s": 0.424284,
+  "output_tokens_total": 25294,
+  "output_tokens_per_s": 53.65916,
+  "slo_goodput_requests_per_s": 0.424284,
+  "slo_goodput_output_tokens_per_s": 53.65916,
+  "ttft_ms": {
+    "p50": 87.36646250008562,
+    "p95": 90.54874670014216,
+    "p99": 103.95192065976971,
+    "max": 125.77276799993342
+  },
+  "tpot_ms": {
+    "p50": 18.182721960629998,
+    "p95": 18.265063833070858,
+    "p99": 18.300085519527947
+  },
+  "e2el_ms": {
+    "p50": 2390.8423655000206,
+    "p95": 2404.9070407501404,
+    "p99": 2413.0641115099434
+  },
+  "itl_ms_all": {
+    "count": 24926,
+    "p50": 18.154754500073977,
+    "p95": 18.384422499707398,
+    "p99": 19.006992249956056
+  },
+  "completion_tokens_per_request": {
+    "min": 3,
+    "p50": 128.0,
+    "max": 128
+  },
+  "slo": {
+    "ttft_p99_ms": 800.0,
+    "tpot_p99_ms": 100.0,
+    "e2el_p99_ms": 15000.0,
+    "failure_rate_max": 0.01
+  },
+  "slo_verdict": "PASS",
+  "concurrency": 1,
+  "num_prompts": 200,
+  "vram": {
+    "samples": 1575,
+    "min_bytes": 13671354368,
+    "max_bytes": 13671874560,
+    "median_bytes": 13671354368
+  },
+  "metrics_delta": {
+    "llamacpp:prompt_seconds_total": 9.281,
+    "llamacpp:tokens_predicted_total": 25294.0
+  }
+}

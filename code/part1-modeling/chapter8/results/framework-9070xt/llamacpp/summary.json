@@ -1,0 +1,279 @@
+{
+  "generated_at": "2026-12-23T16:23:16Z",
+  "run_started_at": "2026-12-23T16:08:59Z",
+  "framework": "llamacpp",
+  "framework_version": "llama.cpp b7782 (08f3f4a8a), ROCm",
+  "base_url": "http://127.0.0.1:18002",
+  "model": "qwen3-4b",
+  "server_command": "llama-server -m qwen3-4b-f16.gguf --n-gpu-layers 999 --parallel 64 --ctx-size 32768 --flash-attn on --no-cache-prompt --metrics --perf",
+  "note": "AMD Radeon RX 9070 XT GPU1; F16 GGUF built from /mnt/public/models/Qwen3-4B; continuous batching; prompt cache disabled; 64 slots x 512 ctx",
+  "contract": {
+    "protocol": "OpenAI-compatible /v1/completions streaming SSE",
+    "prompt": "random token ids, same IDs for every framework",
+    "input_tokens": 256,
+    "output_tokens": 128,
+    "num_prompts_per_point": 200,
+    "warmup_per_point": 2,
+    "seed": 42,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "ignore_eos": true,
+    "request_timeout_s": 300.0,
+    "gpu_index_for_vram": 1,
+    "ttft": "first non-empty SSE token minus HTTP send",
+    "tpot": "(E2E - TTFT)/(completion_tokens-1); SSE chunk intervals are auxiliary",
+    "e2e": "last SSE chunk/[DONE] minus HTTP send",
+    "slo": {
+      "ttft_p99_ms": 800.0,
+      "tpot_p99_ms": 100.0,
+      "e2el_p99_ms": 15000.0,
+      "failure_rate_max": 0.01
+    }
+  },
+  "host": {
+    "hostname": "z-lab-7900",
+    "python": "3.13.11"
+  },
+  "points": [
+    {
+      "requests": 200,
+      "successful_requests": 200,
+      "failed_requests": 0,
+      "failure_rate": 0.0,
+      "slo_passed_requests": 200,
+      "slo_pass_rate": 1.0,
+      "wall_s": 471.382701,
+      "request_throughput_per_s": 0.424284,
+      "output_tokens_total": 25294,
+      "output_tokens_per_s": 53.65916,
+      "slo_goodput_requests_per_s": 0.424284,
+      "slo_goodput_output_tokens_per_s": 53.65916,
+      "ttft_ms": {
+        "p50": 87.36646250008562,
+        "p95": 90.54874670014216,
+        "p99": 103.95192065976971,
+        "max": 125.77276799993342
+      },
+      "tpot_ms": {
+        "p50": 18.182721960629998,
+        "p95": 18.265063833070858,
+        "p99": 18.300085519527947
+      },
+      "e2el_ms": {
+        "p50": 2390.8423655000206,
+        "p95": 2404.9070407501404,
+        "p99": 2413.0641115099434
+      },
+      "itl_ms_all": {
+        "count": 24926,
+        "p50": 18.154754500073977,
+        "p95": 18.384422499707398,
+        "p99": 19.006992249956056
+      },
+      "completion_tokens_per_request": {
+        "min": 3,
+        "p50": 128.0,
+        "max": 128
+      },
+      "slo": {
+        "ttft_p99_ms": 800.0,
+        "tpot_p99_ms": 100.0,
+        "e2el_p99_ms": 15000.0,
+        "failure_rate_max": 0.01
+      },
+      "slo_verdict": "PASS",
+      "concurrency": 1,
+      "num_prompts": 200,
+      "vram": {
+        "samples": 1575,
+        "min_bytes": 13671354368,
+        "max_bytes": 13671874560,
+        "median_bytes": 13671354368
+      },
+      "metrics_delta": {
+        "llamacpp:prompt_seconds_total": 9.281,
+        "llamacpp:tokens_predicted_total": 25294.0
+      }
+    },
+    {
+      "requests": 200,
+      "successful_requests": 200,
+      "failed_requests": 0,
+      "failure_rate": 0.0,
+      "slo_passed_requests": 192,
+      "slo_pass_rate": 0.96,
+      "wall_s": 168.193074,
+      "request_throughput_per_s": 1.18911,
+      "output_tokens_total": 25256,
+      "output_tokens_per_s": 150.160761,
+      "slo_goodput_requests_per_s": 1.141545,
+      "slo_goodput_output_tokens_per_s": 144.07252,
+      "ttft_ms": {
+        "p50": 490.92065000013463,
+        "p95": 720.5507145000865,
+        "p99": 1011.4766158602515,
+        "max": 1012.5585269997828
+      },
+      "tpot_ms": {
+        "p50": 49.11111386220509,
+        "p95": 67.49347410551242,
+        "p99": 77.4951660177158
+      },
+      "e2el_ms": {
+        "p50": 6505.162634999806,
+        "p95": 8979.13313909994,
+        "p99": 10202.472549189742
+      },
+      "itl_ms_all": {
+        "count": 24888,
+        "p50": 49.37186350002776,
+        "p95": 81.24726985015513,
+        "p99": 153.58378626991924
+      },
+      "completion_tokens_per_request": {
+        "min": 3,
+        "p50": 128.0,
+        "max": 128
+      },
+      "slo": {
+        "ttft_p99_ms": 800.0,
+        "tpot_p99_ms": 100.0,
+        "e2el_p99_ms": 15000.0,
+        "failure_rate_max": 0.01
+      },
+      "slo_verdict": "FAIL",
+      "concurrency": 8,
+      "num_prompts": 200,
+      "vram": {
+        "samples": 559,
+        "min_bytes": 13671354368,
+        "max_bytes": 13696167936,
+        "median_bytes": 13696167936
+      },
+      "metrics_delta": {
+        "llamacpp:prompt_seconds_total": 38.355,
+        "llamacpp:tokens_predicted_total": 25256.0
+      }
+    },
+    {
+      "requests": 200,
+      "successful_requests": 200,
+      "failed_requests": 0,
+      "failure_rate": 0.0,
+      "slo_passed_requests": 7,
+      "slo_pass_rate": 0.035,
+      "wall_s": 131.824056,
+      "request_throughput_per_s": 1.517174,
+      "output_tokens_total": 25256,
+      "output_tokens_per_s": 191.588704,
+      "slo_goodput_requests_per_s": 0.053101,
+      "slo_goodput_output_tokens_per_s": 6.796939,
+      "ttft_ms": {
+        "p50": 807.6736610000808,
+        "p95": 2731.335453200245,
+        "p99": 3093.479444589989,
+        "max": 3219.699169999785
+      },
+      "tpot_ms": {
+        "p50": 160.96199303543352,
+        "p95": 175.415986786611,
+        "p99": 184.7844472000788
+      },
+      "e2el_ms": {
+        "p50": 21045.682864000126,
+        "p95": 23145.166165699677,
+        "p99": 23715.379112070048
+      },
+      "itl_ms_all": {
+        "count": 24889,
+        "p50": 141.96339999989505,
+        "p95": 216.2856451997868,
+        "p99": 804.7417368798049
+      },
+      "completion_tokens_per_request": {
+        "min": 3,
+        "p50": 128.0,
+        "max": 128
+      },
+      "slo": {
+        "ttft_p99_ms": 800.0,
+        "tpot_p99_ms": 100.0,
+        "e2el_p99_ms": 15000.0,
+        "failure_rate_max": 0.01
+      },
+      "slo_verdict": "FAIL",
+      "concurrency": 32,
+      "num_prompts": 200,
+      "vram": {
+        "samples": 439,
+        "min_bytes": 13696167936,
+        "max_bytes": 13696167936,
+        "median_bytes": 13696167936
+      },
+      "metrics_delta": {
+        "llamacpp:prompt_seconds_total": 73.618,
+        "llamacpp:tokens_predicted_total": 25256.0
+      }
+    },
+    {
+      "requests": 200,
+      "successful_requests": 200,
+      "failed_requests": 0,
+      "failure_rate": 0.0,
+      "slo_passed_requests": 4,
+      "slo_pass_rate": 0.02,
+      "wall_s": 64.46638,
+      "request_throughput_per_s": 3.102392,
+      "output_tokens_total": 25256,
+      "output_tokens_per_s": 391.7701,
+      "slo_goodput_requests_per_s": 0.062048,
+      "slo_goodput_output_tokens_per_s": 4.638076,
+      "ttft_ms": {
+        "p50": 812.7475395001511,
+        "p95": 5821.663749599683,
+        "p99": 6137.743983770179,
+        "max": 6244.038821999766
+      },
+      "tpot_ms": {
+        "p50": 115.30759156299452,
+        "p95": 127.1860839051193,
+        "p99": 131.94588032669282
+      },
+      "e2el_ms": {
+        "p50": 16166.974445999813,
+        "p95": 19430.565518249794,
+        "p99": 20196.016741500272
+      },
+      "itl_ms_all": {
+        "count": 24889,
+        "p50": 69.56040000022767,
+        "p95": 238.60246439990067,
+        "p99": 802.0401831598065
+      },
+      "completion_tokens_per_request": {
+        "min": 3,
+        "p50": 128.0,
+        "max": 128
+      },
+      "slo": {
+        "ttft_p99_ms": 800.0,
+        "tpot_p99_ms": 100.0,
+        "e2el_p99_ms": 15000.0,
+        "failure_rate_max": 0.01
+      },
+      "slo_verdict": "FAIL",
+      "concurrency": 64,
+      "num_prompts": 200,
+      "vram": {
+        "samples": 211,
+        "min_bytes": 13696167936,
+        "max_bytes": 13696167936,
+        "median_bytes": 13696167936
+      },
+      "metrics_delta": {
+        "llamacpp:prompt_seconds_total": 70.102,
+        "llamacpp:tokens_predicted_total": 25256.0
+      }
+    }
+  ]
+}

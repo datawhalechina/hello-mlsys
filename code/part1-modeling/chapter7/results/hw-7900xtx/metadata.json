@@ -1,0 +1,9 @@
+{
+  "device": "AMD Radeon RX 7900 XTX (GPU0, 23.98 GiB)",
+  "model": "Qwen3-4B BF16",
+  "server": "rocm/vllm:rocm10.1.0_ubuntu24.04_py3.14-pytorch_2.13.0_vllm-0.29.0; vllm serve /models/Qwen3-4B --served-model-name qwen3-4b --gpu-memory-utilization 0.90 --max-model-len 4096 --max-num-seqs 64 --no-enable-prefix-caching",
+  "closed_loop": "C=1,8,32,64; 200 prompts/point; ISL=256 OSL=128; temp=0; ignore_eos; seed=42",
+  "open_loop": "R=8,24 req/s; 120 prompts/point; ISL=256 OSL=128; temp=0; ignore_eos; seed=42",
+  "date_utc": "2026-12-23T16:00Z-16:08Z",
+  "source": "code/part1-modeling/chapter7/run_bench.py (same protocol as 9070 XT results)"
+}

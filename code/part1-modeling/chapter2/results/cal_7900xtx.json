@@ -1,0 +1,335 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-23T15:52:25",
+    "python": "3.13.11",
+    "torch": "2.16.0.dev20261019+rocm10.1",
+    "rocm": "7.16.26385",
+    "os": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+    "gpu": "AMD Radeon RX 7900 XTX",
+    "gpu_arch": {
+      "AMD Radeon RX 7900 XTX": "gfx1100",
+      "AMD Radeon RX 9070 XT": "gfx1201"
+    },
+    "vram_gib": 24.0,
+    "driver": "6.16.13"
+  },
+  "config": {
+    "seed": 42,
+    "protocol": "warmup10 x 50 x 3, event+sync"
+  },
+  "nominal_constants": {
+    "peak_tflops": 122.8,
+    "bw_gbps": 960.0,
+    "ridge": 127.9
+  },
+  "calibration": {
+    "gemm": {
+      "2048^3": {
+        "flops": 17179869184,
+        "bytes": 25165824,
+        "ai": 682.7,
+        "t_comp_ms": 0.1399,
+        "t_mem_ms": 0.02621,
+        "t_nom_ms": 0.1399,
+        "binding": "compute",
+        "median_ms": 0.25373,
+        "per_round_ms": [
+          0.25151,
+          0.25373,
+          0.26239
+        ],
+        "ratio_meas_over_nom": 1.814,
+        "fit": false,
+        "eta_point": 0.5514
+      },
+      "4096^3": {
+        "flops": 137438953472,
+        "bytes": 100663296,
+        "ai": 1365.3,
+        "t_comp_ms": 1.11921,
+        "t_mem_ms": 0.10486,
+        "t_nom_ms": 1.11921,
+        "binding": "compute",
+        "median_ms": 1.61068,
+        "per_round_ms": [
+          1.5918,
+          1.61068,
+          1.64328
+        ],
+        "ratio_meas_over_nom": 1.439,
+        "fit": true,
+        "eta_point": 0.6949
+      },
+      "5120^3": {
+        "flops": 268435456000,
+        "bytes": 157286400,
+        "ai": 1706.7,
+        "t_comp_ms": 2.18596,
+        "t_mem_ms": 0.16384,
+        "t_nom_ms": 2.18596,
+        "binding": "compute",
+        "median_ms": 3.3211,
+        "per_round_ms": [
+          3.31148,
+          3.3211,
+          3.32654
+        ],
+        "ratio_meas_over_nom": 1.519,
+        "fit": true,
+        "eta_point": 0.6582
+      },
+      "8192^3": {
+        "flops": 1099511627776,
+        "bytes": 402653184,
+        "ai": 2730.7,
+        "t_comp_ms": 8.95368,
+        "t_mem_ms": 0.41943,
+        "t_nom_ms": 8.95368,
+        "binding": "compute",
+        "median_ms": 14.18699,
+        "per_round_ms": [
+          13.98653,
+          14.18699,
+          14.19736
+        ],
+        "ratio_meas_over_nom": 1.584,
+        "fit": false,
+        "eta_point": 0.6311
+      }
+    },
+    "ln": {
+      "2048x1024": {
+        "flops": 8388608,
+        "bytes": 8388608,
+        "ai": 1.0,
+        "t_comp_ms": 7e-05,
+        "t_mem_ms": 0.00874,
+        "t_nom_ms": 0.00874,
+        "binding": "memory",
+        "median_ms": 0.04087,
+        "per_round_ms": [
+          0.0378,
+          0.04087,
+          0.04087
+        ],
+        "ratio_meas_over_nom": 4.677,
+        "fit": false,
+        "beta_point": 0.2138
+      },
+      "8192x4096": {
+        "flops": 134217728,
+        "bytes": 134217728,
+        "ai": 1.0,
+        "t_comp_ms": 0.00109,
+        "t_mem_ms": 0.13981,
+        "t_nom_ms": 0.13981,
+        "binding": "memory",
+        "median_ms": 0.17314,
+        "per_round_ms": [
+          0.1721,
+          0.17314,
+          0.17502
+        ],
+        "ratio_meas_over_nom": 1.238,
+        "fit": true,
+        "beta_point": 0.8075
+      }
+    },
+    "softmax": {
+      "4096x4096": {
+        "flops": 67108864,
+        "bytes": 67108864,
+        "ai": 1.0,
+        "t_comp_ms": 0.00055,
+        "t_mem_ms": 0.06991,
+        "t_nom_ms": 0.06991,
+        "binding": "memory",
+        "median_ms": 0.08899,
+        "per_round_ms": [
+          0.07103,
+          0.08899,
+          0.11595
+        ],
+        "ratio_meas_over_nom": 1.273,
+        "fit": false,
+        "beta_point": 0.7855
+      },
+      "8192x4096": {
+        "flops": 134217728,
+        "bytes": 134217728,
+        "ai": 1.0,
+        "t_comp_ms": 0.00109,
+        "t_mem_ms": 0.13981,
+        "t_nom_ms": 0.13981,
+        "binding": "memory",
+        "median_ms": 0.16966,
+        "per_round_ms": [
+          0.1695,
+          0.16966,
+          0.17094
+        ],
+        "ratio_meas_over_nom": 1.214,
+        "fit": true,
+        "beta_point": 0.8241
+      }
+    }
+  },
+  "fit": {
+    "stored_at": "2026-12-23T15:52:29Z",
+    "eta": 0.6702,
+    "beta": 0.8157,
+    "eta_formula": "eta = Σ t_comp / Σ t_meas（GEMM 4096³/5120，计算甜区两点）",
+    "beta_formula": "beta = Σ t_mem / Σ t_meas（LN 8192×4096 + Softmax 8192×4096，真流式两点）",
+    "fit_points": {
+      "eta": [
+        "4096^3",
+        "5120^3"
+      ],
+      "beta": [
+        "ln_8192x4096",
+        "softmax_8192x4096"
+      ]
+    },
+    "eta_points": {
+      "2048^3": 0.5514,
+      "4096^3": 0.6949,
+      "5120^3": 0.6582,
+      "8192^3": 0.6311
+    },
+    "beta_points": {
+      "ln_2048x1024": 0.2138,
+      "ln_8192x4096": 0.8075,
+      "softmax_4096x4096": 0.7855,
+      "softmax_8192x4096": 0.8241
+    }
+  },
+  "holdout_prediction": {
+    "stored_at": "2026-12-23T15:52:29Z",
+    "predictions_ms": {
+      "gemm_6144": 5.63613,
+      "ln_16384x4096": 0.3428,
+      "softmax_16384x4096": 0.3428,
+      "attn_mha16_s512": {
+        "t_pred_cal_ms": 0.02609,
+        "binding_by_ai": "compute",
+        "ai": 256.0
+      },
+      "attn_mha16_s1024": {
+        "t_pred_cal_ms": 0.10437,
+        "binding_by_ai": "compute",
+        "ai": 512.0
+      }
+    }
+  },
+  "holdout_measured": {
+    "gemm_6144": {
+      "flops": 463856467968,
+      "bytes": 226492416,
+      "ai": 2048.0,
+      "t_comp_ms": 3.77733,
+      "t_mem_ms": 0.23593,
+      "t_nom_ms": 3.77733,
+      "binding": "compute",
+      "median_ms": 5.69649,
+      "per_round_ms": [
+        5.54275,
+        5.69649,
+        5.69749
+      ],
+      "ratio_meas_over_nom": 1.508,
+      "fit": false,
+      "eta_point": 0.6631,
+      "t_pred_cal_ms": 5.63613,
+      "pred_err_pct": 1.1
+    },
+    "ln_16384x4096": {
+      "flops": 268435456,
+      "bytes": 268435456,
+      "ai": 1.0,
+      "t_comp_ms": 0.00219,
+      "t_mem_ms": 0.27962,
+      "t_nom_ms": 0.27962,
+      "binding": "memory",
+      "median_ms": 0.33112,
+      "per_round_ms": [
+        0.33108,
+        0.33112,
+        0.33148
+      ],
+      "ratio_meas_over_nom": 1.184,
+      "fit": false,
+      "beta_point": 0.8445,
+      "t_pred_cal_ms": 0.3428,
+      "pred_err_pct": -3.4
+    },
+    "softmax_16384x4096": {
+      "flops": 268435456,
+      "bytes": 268435456,
+      "ai": 1.0,
+      "t_comp_ms": 0.00219,
+      "t_mem_ms": 0.27962,
+      "t_nom_ms": 0.27962,
+      "binding": "memory",
+      "median_ms": 0.32552,
+      "per_round_ms": [
+        0.32544,
+        0.32552,
+        0.32552
+      ],
+      "ratio_meas_over_nom": 1.164,
+      "fit": false,
+      "beta_point": 0.859,
+      "t_pred_cal_ms": 0.3428,
+      "pred_err_pct": -5.0
+    },
+    "attn_mha16_s512": {
+      "flops": 2147483648,
+      "bytes": 8388608,
+      "ai": 256.0,
+      "t_comp_ms": 0.01749,
+      "t_mem_ms": 0.00874,
+      "t_nom_ms": 0.01749,
+      "binding": "compute",
+      "median_ms": 0.13398,
+      "per_round_ms": [
+        0.11565,
+        0.13398,
+        0.19639
+      ],
+      "ratio_meas_over_nom": 7.661,
+      "fit": false,
+      "achieved_tflops": 16.0,
+      "achieved_bw_gbps": 62.6,
+      "t_pred_cal_ms": 0.02609,
+      "pred_err_pct": 413.5
+    },
+    "attn_mha16_s1024": {
+      "flops": 8589934592,
+      "bytes": 16777216,
+      "ai": 512.0,
+      "t_comp_ms": 0.06995,
+      "t_mem_ms": 0.01748,
+      "t_nom_ms": 0.06995,
+      "binding": "compute",
+      "median_ms": 0.27226,
+      "per_round_ms": [
+        0.26904,
+        0.27226,
+        0.27495
+      ],
+      "ratio_meas_over_nom": 3.892,
+      "fit": false,
+      "achieved_tflops": 31.6,
+      "achieved_bw_gbps": 61.6,
+      "t_pred_cal_ms": 0.10437,
+      "pred_err_pct": 160.9
+    }
+  },
+  "holdout_err_pct": {
+    "gemm_6144": 1.1,
+    "ln_16384x4096": -3.4,
+    "softmax_16384x4096": -5.0,
+    "attn_mha16_s512": 413.5,
+    "attn_mha16_s1024": 160.9
+  }
+}
