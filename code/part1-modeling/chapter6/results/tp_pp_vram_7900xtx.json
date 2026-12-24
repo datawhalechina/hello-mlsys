@@ -1,0 +1,43 @@
+{
+  "measured_at": "2026-12-23T15:57:07Z",
+  "device": "AMD Radeon RX 7900 XTX",
+  "torch": "2.16.0.dev20261019+rocm10.1",
+  "config": {
+    "L": 12,
+    "d": 1536,
+    "nq": 16,
+    "nkv": 4,
+    "hd": 96,
+    "inter": 4608,
+    "vocab": 151936,
+    "tie": true
+  },
+  "schemes": {
+    "full": {
+      "params_m": 558.957,
+      "embed_gib": 0.4347,
+      "layers_gib": 0.6064,
+      "theo_gib": 1.0411,
+      "alloc_gib": 1.0645,
+      "res_gib": 1.0684
+    },
+    "tp2_single_gpu": {
+      "params_m": 396.165,
+      "embed_gib": 0.4347,
+      "layers_gib": 0.3032,
+      "theo_gib": 0.7379,
+      "alloc_gib": 0.7388,
+      "res_gib": 0.8027
+    },
+    "pp2_single_gpu": {
+      "params_m": 396.165,
+      "embed_gib": 0.4347,
+      "layers_gib": 0.3032,
+      "theo_gib": 0.7379,
+      "alloc_gib": 0.75,
+      "res_gib": 0.752
+    }
+  },
+  "note": "Single-GPU shard weight allocation (notebook 04 Step 1.2); communication behavior validation is gloo_tp_pp_4b.json",
+  "hardware_validated": true
+}

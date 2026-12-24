@@ -1,0 +1,78 @@
+{
+  "model": "Qwen3-1.7B BF16 (eager HF)",
+  "device": "AMD Radeon RX 9070 XT",
+  "torch": "2.16.0.dev20261019+rocm10.1",
+  "load_s": 79.665,
+  "vram_before": {
+    "0": 27987968,
+    "1": 59953152
+  },
+  "vram_after_load": {
+    "0": 28082176,
+    "1": 4684488704
+  },
+  "load_delta_bytes": {
+    "0": 94208,
+    "1": 4624535552
+  },
+  "peak_allocated_gib": 4.8963,
+  "peak_reserved_gib": 5.3926,
+  "requests": [
+    {
+      "request_id": "p01",
+      "input_tokens": 48,
+      "output_tokens": 128,
+      "ttft_ms": 26.615,
+      "tpot_ms": 24.764,
+      "decode_tok_s": 40.38,
+      "e2e_ms": 3171.633
+    },
+    {
+      "request_id": "p02",
+      "input_tokens": 120,
+      "output_tokens": 128,
+      "ttft_ms": 31.827,
+      "tpot_ms": 24.477,
+      "decode_tok_s": 40.85,
+      "e2e_ms": 3140.432
+    },
+    {
+      "request_id": "p03",
+      "input_tokens": 512,
+      "output_tokens": 256,
+      "ttft_ms": 44.539,
+      "tpot_ms": 25.378,
+      "decode_tok_s": 39.4,
+      "e2e_ms": 6515.973
+    },
+    {
+      "request_id": "p04",
+      "input_tokens": 1024,
+      "output_tokens": 256,
+      "ttft_ms": 51.314,
+      "tpot_ms": 24.126,
+      "decode_tok_s": 41.45,
+      "e2e_ms": 6203.346
+    },
+    {
+      "request_id": "p05",
+      "input_tokens": 2048,
+      "output_tokens": 128,
+      "ttft_ms": 94.989,
+      "tpot_ms": 23.224,
+      "decode_tok_s": 43.06,
+      "e2e_ms": 3044.415
+    },
+    {
+      "request_id": "p06",
+      "input_tokens": 4096,
+      "output_tokens": 128,
+      "ttft_ms": 195.081,
+      "tpot_ms": 24.933,
+      "decode_tok_s": 40.11,
+      "e2e_ms": 3361.517
+    }
+  ],
+  "hardware_validated": true,
+  "command": "HIP_VISIBLE_DEVICES=1 python3 code/part2-ai-design/chapter9-1/hw_replay.py --tag 9070xt"
+}
