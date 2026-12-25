@@ -36,7 +36,7 @@ def setup_font() -> None:
             font_manager.fontManager.addfont(str(path))
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Noto Sans CJK SC", "DejaVu Sans"],
+        "font.sans-serif": ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "SimHei", "DejaVu Sans"],
         "axes.unicode_minus": False,
         "font.size": 10.5,
         "figure.facecolor": "white",
@@ -210,7 +210,7 @@ def fig83() -> None:
               None, ylabel)
         ax.legend(frameon=False, loc="upper left")
     fig.text(0.01, -0.02,
-             "留出点 C16/48 在预测写盘后才测量；误差百分比 = (实测−预测)/预测。四个 SLO 判定全部命中。",
+             "C16/48 实测对照：柱顶百分比按 (实测−预测)/预测 计算（非实测分母标准 MAPE）。四个 SLO 判定全部命中。",
              color=MUTED, fontsize=8.5)
     save(fig, "fig8-3-holdout-prediction.png")
 
@@ -264,7 +264,7 @@ def memory_rows() -> list[dict]:
 
 def fig85() -> None:
     rows = memory_rows()
-    labels = ["vLLM\n4K ctx", "vLLM\n128K ctx", "llama.cpp\n512 ctx", "llama.cpp\n131K ctx"]
+    labels = ["vLLM\n4K ctx", "vLLM\n128K ctx", "llama.cpp\n512 ctx", "llama.cpp\n128K ctx"]
     order = ["vllm-bf16-4096-c48", "vllm-bf16-131072-c1-memory-fail",
              "llamacpp-f16-512-c48", "llamacpp-f16-131072-c1-memory-fail"]
     by_name = {row["name"]: row for row in rows}
@@ -292,11 +292,11 @@ def fig85() -> None:
                     color="white", fontweight="bold", fontsize=9)
     ax.set_xticks(positions)
     ax.set_xticklabels(labels)
-    ax.set_ylim(0, 34)
-    style(ax, "显存账本先判死：131K 上下文在任何延迟比较之前就装不下", None, "GiB")
-    ax.legend(frameon=False, loc="upper left")
+    ax.set_ylim(0, 38)
+    style(ax, "静态显存预筛：128K（131,072）上下文在任何延迟测试前即超限", None, "GiB")
+    ax.legend(frameon=False, loc="upper right", ncols=2, fontsize=9.0)
     fig.text(0.01, -0.02,
-             "权重按 4,022,468,096 参数 × 2 B；KV = 147,456 B/token；物理容量 25,753,026,560 B。",
+             "权重按 4,022,468,096 参数 × 2 B；KV = 147,456 B/token（128K = 131,072 token）；物理容量 23.98 GiB。",
              color=MUTED, fontsize=8.5)
     save(fig, "fig8-5-memory-first.png")
 

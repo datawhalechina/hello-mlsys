@@ -51,9 +51,9 @@ TOPO_COLOR = {
 }
 TOPO_CN = {
     "pcie4_x16": "PCIe 4.0 ×16（25 GB/s）",
-    "xgmi_ring": "xGMI 环网（64 GB/s）",
+    "xgmi_ring": "xGMI 单链（64 GB/s）",
     "roce100g": "100G RoCEv2（11 GB/s）",
-    "nvlink300": "NVLink（300 GB/s）",
+    "nvlink300": "NVLink 300（300 GB/s）",
 }
 
 # ---------- 中文字体 ----------
@@ -63,10 +63,11 @@ FONT_DIR = HERE / "fonts"
 def setup_font():
     for p in (FONT_DIR / "NotoSansCJKsc-Regular.otf",
               FONT_DIR / "NotoSansCJKsc-Bold.otf"):
-        font_manager.fontManager.addfont(str(p))
+        if p.exists():
+            font_manager.fontManager.addfont(str(p))
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Noto Sans CJK SC", "DejaVu Sans"],
+        "font.sans-serif": ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "SimHei", "DejaVu Sans"],
         "axes.unicode_minus": False,
         "font.size": 10.5,
         "figure.facecolor": "white",
@@ -97,7 +98,14 @@ def _load(name):
 def fig1_ring_ar_curves(ledger):
     """四档拓扑 Ring-AR 时间曲线（log-log）+ 拐点 D*，左 P=2 / 右 P=4。"""
     curves = ledger["curves"]
-    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.7))
+    # Stagger annotation positions per topology so labels never collide
+    ann_offsets = {
+        "roce100g": (0.12, 3.8, "right"),
+        "pcie4_x16": (1.8, 2.4, "left"),
+        "xgmi_ring": (0.14, 0.48, "right"),
+        "nvlink300": (1.8, 0.55, "left"),
+    }
     for ax, p in zip(axes, (2, 4)):
         for name in TOPO_COLOR:
             key = f"{name}_P{p}"
@@ -108,23 +116,26 @@ def fig1_ring_ar_curves(ledger):
                       label=TOPO_CN[name])
             dx = d["crossover_kb"]
             if 1 <= dx <= 1e6:
-                tx = 2 * (p - 1) * d["alpha_us"] * 1e-3   # 拐点处 t ≈ 2×α 项
-                ax.axvline(dx, color=MUTED, linewidth=0.8, linestyle=":")
-                ax.annotate(f"D*={g(dx)}", xy=(dx, tx), xytext=(dx * 1.15, tx * 1.35),
-                            fontsize=8.2, color=INK2,
-                            arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+                tx = 4 * (p - 1) * d["alpha_us"] * 1e-3   # 拐点处总耗时 = 2×启动项
+                ax.axvline(dx, color=TOPO_COLOR[name], linewidth=0.8, linestyle=":", alpha=0.65)
+                ax.scatter([dx], [tx], color=TOPO_COLOR[name], s=18, zorder=5)
+                xm, ym, ha = ann_offsets[name]
+                ax.annotate(f"D*={g(dx)}", xy=(dx, tx), xytext=(dx * xm, tx * ym),
+                            fontsize=8.0, color=TOPO_COLOR[name], ha=ha, va="center",
+                            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85),
+                            arrowprops=dict(arrowstyle="-", color=TOPO_COLOR[name], lw=0.7, alpha=0.75))
         style_ax(ax, title=f"P={p}：Ring-AllReduce 时间 vs 消息体量",
-                 xlabel="消息体量 Data（KB）", ylabel="T_AR（ms）")
+                 xlabel="消息体量 D（KB）", ylabel="单次耗时 T_AR（ms）")
         ax.set_xlim(0.7, 2e6)
     axes[0].legend(frameon=False, fontsize=8.6, labelcolor=INK2, loc="upper left")
-    fig.suptitle("nominal 拓扑档案 × Ring 公式（T = 2(P−1)α + 2·(P−1)/P·Data/BW），"
-                 "账本 ch5-ledger", color=INK, fontsize=12.5, fontweight="bold", y=0.995)
+    fig.suptitle("四档参考互联的 Ring-AllReduce 耗时曲线（T = 2(P−1)α + 2·(P−1)/P·D/BW）",
+                 color=INK, fontsize=12.0, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.955))
     save_fig(fig, "fig1-ring-ar-curves.png")
 
 
 def g(kb):
-    return f"{kb/1024:.0f}MB" if kb >= 1024 else f"{kb:.0f}KB"
+    return f"{kb/1024:.2f}MB" if kb >= 1024 else f"{kb:.0f}KB"
 
 
 def fig2_tp_share(ledger):
@@ -171,17 +182,21 @@ def fig3_nvlink_gain(ledger):
         ax.loglog(ks, sp, color=TOPO_COLOR[name], linewidth=1.8,
                   label=f"{TOPO_CN[name]}：最大 {d['max_speedup']}×")
         ax.scatter([ks[0]], [sp[0]], color=TOPO_COLOR[name], s=18, zorder=5)
-        # RoCE 曲线在 1KB 附近平在 17×，标签放曲线上方避免压线；其余放下方
         if name == "roce100g":
-            xytext = (ks[0] * 2.2, sp[0] * 1.25)
+            xytext = (ks[0] * 1.8, sp[0] * 1.32)
+        elif name == "pcie4_x16":
+            xytext = (ks[0] * 1.8, sp[0] * 0.72)
         else:
-            xytext = (ks[0] * 1.4, sp[0] * 0.62)
+            xytext = (ks[0] * 1.8, sp[0] * 0.78)
         ax.annotate(f"{sp[0]}× @1KB", xy=(ks[0], sp[0]), xytext=xytext,
-                    fontsize=8.2, color=INK2)
-    style_ax(ax, title="NVLink（300 GB/s, α=1µs）相对三档的 P=2 Ring-AR 加速比",
-             xlabel="消息体量 Data（KB）", ylabel="加速比（×）")
+                    fontsize=8.2, color=TOPO_COLOR[name],
+                    arrowprops=dict(arrowstyle="-", color=TOPO_COLOR[name], lw=0.7, alpha=0.7))
+    style_ax(ax, title="NVLink 300（300 GB/s, α=1µs）相对其余三档的 P=2 Ring-AR 加速比",
+             xlabel="消息体量 D（KB）", ylabel="加速比（×）")
     ax.set_xlim(0.7, 2e6)
-    ax.legend(frameon=False, fontsize=8.6, labelcolor=INK2, loc="lower left")
+    ax.set_ylim(0.72, 36)
+    ax.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.6,
+              labelcolor=INK2, loc="lower right")
     fig.tight_layout()
     save_fig(fig, "fig3-nvlink-gain.png")
 

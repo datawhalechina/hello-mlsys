@@ -135,12 +135,12 @@ hello-mlsys/
 | [第 3 章 显存占用估算：模型权重与 KV Cache](./docs/part1-modeling/chapter3/index.md) · [代码](./code/part1-modeling/chapter3) | 权重显存、KV Cache、激活与碎片开销、最大可服务上下文与并发 | 单机优化 | 🚧 |
 | [第 4 章 精度、量化方法与误差预算](./docs/part1-modeling/chapter4/index.md) · [代码](./code/part1-modeling/chapter4) | 数值格式、精度 / 延迟 / 显存三维权衡、误差预算分配 | 单机优化 | 🚧 |
 | [第 5 章 通信代价模型与 Scale-up / Scale-out](./docs/part1-modeling/chapter5/index.md) · [代码](./code/part1-modeling/chapter5) | 节点内与节点间互联、集合通信原语、Ring-AllReduce、α–β 代价模型、张量并行通信占比与真机校准 | 进阶协同 | 🚧 |
-| [第 6 章 模型并行策略与显存 / 算力拆解](./docs/part1-modeling/chapter6/index.md) · [代码](./code/part1-modeling/chapter6) | DP / TP / PP 切分维度、推理显存红线、TP 通信预算与留出检验、PP 气泡与微批门槛、训练态 FSDP 与综合决策 | 进阶协同 | 🚧 |
+| [第 6 章 模型并行策略与显存 / 算力拆解](./docs/part1-modeling/chapter6/index.md) · [代码](./code/part1-modeling/chapter6) | DP / TP / PP 切分维度、推理显存红线、TP 通信预算与规模外推、PP 气泡与微批门槛、训练态 FSDP 与综合决策 | 进阶协同 | 🚧 |
 | [第 7 章 服务性能与服务质量](./docs/part1-modeling/chapter7/index.md) · [代码](./code/part1-modeling/chapter7) | 衡量推理服务的延迟与有效吞吐，按 SLO 判断达标容量和服务余量。比较开环与闭环压测，用排队论分析等待，讲解连续批处理中的请求调度与缓存约束，并通过离散事件模拟预测服务表现。 | 服务评测 | 🚧 |
-| [第 8 章 推理框架的系统取舍、Profile 与性能分析](./docs/part1-modeling/chapter8/index.md) · [代码](./code/part1-modeling/chapter8) | 同卡 vLLM vs llama.cpp、显存失败模式、留出预测、框架级 Profile 与选型决策 | 单机优化 | 🚧 |
+| [第 8 章 推理框架的系统取舍、Profile 与性能分析](./docs/part1-modeling/chapter8/index.md) · [代码](./code/part1-modeling/chapter8) | 推理框架四条取舍轴、显存先行预筛、并发容量与粗筛外推、框架级 Profile 归因与按约束选型 | 单机优化 | 🚧 |
 | **第 2 篇：与 AI 一起设计** | | | |
-| [第 9.1 章 端侧部署助手](./docs/part2-ai-design/chapter9-1/index.md) | 资源受限场景下的模型、精度、上下文与 KV 配置选型 | 单机优化 | 🚧 |
-| [第 9.2 章 单机服务满足 SLA](./docs/part2-ai-design/chapter9-2/index.md) | 单卡容量规划：显存上界与排队上界、实测拐点与留出验证 | 单机优化 | 🚧 |
+| [第 9.1 章 端侧部署助手](./docs/part2-ai-design/chapter9-1/index.md) · [代码](./code/part2-ai-design/chapter9-1) | 资源受限场景下的模型、精度、上下文与 KV 配置选型 | 单机优化 | 🚧 |
+| [第 9.2 章 单机服务满足 SLA](./docs/part2-ai-design/chapter9-2/index.md) · [代码](./code/part2-ai-design/chapter9-2) | 单卡容量规划：显存上界与排队上界、实测拐点与留出验证 | 单机优化 | 🚧 |
 | [第 9.3 章 负载启发的推理集群设计](./docs/part2-ai-design/chapter9-3/index.md) · [代码](./code/part2-ai-design/chapter9-3) | 冻结的 deep-research 轨迹上以总墙钟最短为目标：32B/7B 两档模型协作与多种并行策略，先模拟筛选配置，并在 8×W7900D 上用替代模型做全量轨迹真机重放 | 进阶协同 | 🚧 |
 | **第 3 篇：选修与案例库** | | | |
 | [选修与案例库](./docs/part3-electives/index.md) · [代码](./code/part3-electives) | 优先选修实验与扩展案例卡 | 选修 | 🚧 |

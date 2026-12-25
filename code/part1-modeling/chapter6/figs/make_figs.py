@@ -180,17 +180,17 @@ def fig6_1_memory(ledger):
                 ax.text(xpos[j], val + usable * 0.012, f"{val:.1f}",
                         ha="center", va="bottom", color=INK, fontsize=7.4)
         ax.axhline(usable, color=RED, linewidth=1.2, linestyle="--", zorder=2)
-        ax.text(len(MODELS) - 0.5, usable * 0.965, f"可用 {usable} GiB",
-                color=RED, fontsize=8.6, ha="right", va="top",
-                bbox=dict(boxstyle="round,pad=0.25", fc=SURFACE, ec="none"))
+        ax.text(-0.46, usable + 1.5, f"可用上限 {usable} GiB",
+                color=RED, fontsize=8.6, ha="left", va="bottom",
+                bbox=dict(boxstyle="round,pad=0.22", fc=SURFACE, ec="none", alpha=0.9))
         ax.set_xticks(x, [MODEL_LABEL[m] for m in MODELS])
-        ax.set_ylim(0, max(mem[m][f"{ckey}_dp_p2"]["per_rank_gib"]["total"] for m in MODELS) * 1.14)
+        ax.set_ylim(0, max(mem[m][f"{ckey}_dp_p2"]["per_rank_gib"]["total"] for m in MODELS) * 1.15)
         style_ax(ax, title=f"{clabel}：每卡显存水位（B=8 × S=4096）",
                  xlabel="模型规模", ylabel="每卡显存（GiB）")
     axes[0].legend(frameon=False, fontsize=8.6, labelcolor=INK2,
                    loc="upper left", ncols=1)
-    fig.suptitle("三方案每卡显存：DP 权重冗余 ×P 最高，TP ≡ PP 切 1/P；红框/斜纹 = 超可用线（不可行）",
-                 color=INK, fontsize=12.5, fontweight="bold", y=0.995)
+    fig.suptitle("不同并行策略的每卡显存水位（DP 权重冗余 ×P 最高，TP 与 PP 按 1/P 切分；斜纹红框 = 超限）",
+                 color=INK, fontsize=11.8, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     # 三件套②：采样可行蓝条内部（8B / TP-PP P=2）—— 先采样后保存（save_fig 会 close 图）
     ax = axes[1]
@@ -247,40 +247,55 @@ def fig6_2_tp_share(ledger):
 
 # ---------- fig6-3：PP 气泡 + GPipe 甘特 ----------
 def fig6_3_pp_bubble(ledger):
-    pp = ledger["comm_share"]["Qwen3-8B"]["pp"]
     g = ledger["animation_data"]["pp_gantt"]
     mgrid = [1, 2, 4, 8, 16, 32]
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.7),
                              gridspec_kw={"width_ratios": [1, 1.25]})
 
-    # 左：气泡比 vs m（P=2 / P=4）
+    # 左：GPipe 稳态气泡比 (P-1)/(m+P-1) 随 m 单调下降（全 m 统一气泡口径）
     ax = axes[0]
     for p, scol in [(2, BLUE), (4, ORANGE)]:
-        vals = [pp[f"p{p}_m{m}"]["bubble_or_transfer_share_pct"] for m in mgrid]
+        vals = [(p - 1) / (m + p - 1) * 100.0 for m in mgrid]
         ax.plot(mgrid, vals, "o-", color=scol, linewidth=1.9, ms=5,
                 label=f"P={p}：(P−1)/(m+P−1)")
+        for mv, vv in zip((1, 8, 32), (vals[0], vals[3], vals[5])):
+            if mv == 32:
+                va = "bottom"
+                yv = vv + 2.2 if p == 4 else vv + 1.6
+                xv = mv * (1.02 if p == 4 else 0.72)
+                ax.text(xv, yv, f"{vv:.1f}%", color=scol, fontsize=7.6,
+                        ha="center", va=va)
+            else:
+                dy = 2.4 if p == 4 else -4.2
+                ax.text(mv, vv + dy, f"{vv:.1f}%", color=scol, fontsize=7.6,
+                        ha="center", va="bottom" if dy > 0 else "top")
     ax.axhline(BUDGET, color=RED, linewidth=1.1, linestyle="--", zorder=2)
-    ax.text(1.05, BUDGET + 1.4, "10% 预算线", color=RED, fontsize=8.4, ha="left")
+    ax.text(0.86, BUDGET + 1.8, "10% 预算线", color=RED, fontsize=8.4, ha="left")
     ax.set_xscale("log", base=2)
     ax.set_xticks(mgrid, [f"{v}" for v in mgrid])
-    ax.set_xlim(0.8, 48)
-    ax.set_ylim(0, 78)
+    ax.set_xlim(0.75, 44)
+    ax.set_ylim(0, 86)
     ax.legend(frameon=False, fontsize=8.4, labelcolor=INK2, loc="upper right")
-    style_ax(ax, title="PP 气泡比 vs 微批数 m（m=1 为传输项）",
-             xlabel="微批数 m（log）", ylabel="气泡 / 传输占比（%）")
+    style_ax(ax, title="PP 气泡比例随微批数 m 单调下降",
+             xlabel="微批数 m（对数坐标）", ylabel="GPipe 气泡比例（%）")
 
-    # 右：P=4、m=8 GPipe 稳态甘特
+    # 右：P=4、m=8 GPipe 稳态甘特（同时标出前导填充气泡与尾部排空气泡）
     ax = axes[1]
     P, m, ts = g["p"], g["m"], g["t_stage_ms"]
     makespan = (m + P - 1) * ts
     for s in range(P):  # stage s
         yrow = P - 1 - s  # stage 0 在最上
-        # 气泡（前导空闲）：0 → s*ts
+        # 前导填充气泡：0 -> s*ts
         if s > 0:
             ax.add_patch(plt.Rectangle((0, yrow), s * ts, 1,
                                        facecolor="#fbe9e7", edgecolor="none",
                                        hatch="///", zorder=2))
-        # 计算块：microbatch b → [(b+s)*ts, (b+s+1)*ts]
+        # 尾部排空气泡：(m+s)*ts -> makespan
+        if s < P - 1:
+            ax.add_patch(plt.Rectangle(((m + s) * ts, yrow), (P - 1 - s) * ts, 1,
+                                       facecolor="#fbe9e7", edgecolor="none",
+                                       hatch="///", zorder=2))
+        # 计算块：microbatch b -> [(b+s)*ts, (b+s+1)*ts]
         for b in range(m):
             xc = (b + s) * ts
             ax.add_patch(plt.Rectangle((xc, yrow), ts, 1,
@@ -296,31 +311,34 @@ def fig6_3_pp_bubble(ledger):
     ax.grid(False)
     for s in ax.spines.values():
         s.set_color(BASELINE)
-    style_ax(ax, title=f"GPipe 稳态：P={P}，m={m}，气泡 {g['bubble_pct']}%",
-             xlabel="时间（t_stage=147.639 ms）", ylabel="")
-    # 气泡区标注
-    ax.text(0.5 * ts, P - 1 + 0.05, "气泡（前导空闲）", color=RED, fontsize=8.0,
-            ha="left", va="bottom")
-    fig.suptitle("PP：气泡比与带宽无关，只由 P 与 m 决定；P=4/m=8 时气泡占 27.27%",
-                 color=INK, fontsize=12.5, fontweight="bold", y=0.995)
+    style_ax(ax, title=f"GPipe 稳态甘特图：P={P}，m={m}，气泡 {g['bubble_pct']}%",
+             xlabel=f"时间（每拍 t_stage = {ts:.1f} ms）", ylabel="")
+    # 气泡区标注放在空白粉色区域内，不与柱块重叠
+    ax.text(1.5 * ts, 0.5, "前导填充气泡", color=RED, fontsize=8.2, fontweight="bold",
+            ha="center", va="center",
+            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
+    ax.text((m + 1.5) * ts, P - 0.5, "尾部排空气泡", color=RED, fontsize=8.2, fontweight="bold",
+            ha="center", va="center",
+            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
+    fig.suptitle("流水线并行气泡比例只取决于级数 P 与微批数 m，与互联带宽无关",
+                 color=INK, fontsize=12.0, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    # 三件套②：左面板采样 P=2 曲线在 m=8 的点 —— 先采样后保存
     axL = axes[0]
-    _pixel_check(fig, axL, (8, pp["p2_m8"]["bubble_or_transfer_share_pct"]),
+    _pixel_check(fig, axL, (8, (2 - 1) / (8 + 2 - 1) * 100.0),
                  "blue", "fig6-3 P=2 bubble curve @m=8")
     save_fig(fig, "fig6-3-pp-bubble-gantt.png")
 
 
-# ---------- fig6-4：32B 留出验证 ----------
+# ---------- fig6-4：Qwen3-32B 规模外推 ----------
 def fig6_4_holdout(ledger):
     h = ledger["holdout_32b"]
-    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.7))
-    tcs = {"innode_pcie4_x16": ("节点内 PCIe", BLUE),
-           "innode_nvlink300": ("节点内 NVLink", AQUA),
-           "cross_roce100g": ("跨节点 RoCE", RED)}
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.7))
+    tcs = {"innode_pcie4_x16": ("节点内 PCIe 4.0", BLUE),
+           "innode_nvlink300": ("节点内 NVLink 300", AQUA),
+           "cross_roce100g": ("跨节点 100G RoCE", RED)}
     for ax, (ph, ptitle, pverdict) in zip(axes, [
-        ("prefill", "prefill（B=8 × S=4096）", "判定 must_innode（只有节点内可行）"),
-        ("decode", "decode（小 payload）", "判定 infeasible_even_innode（连节点内都 >10%）"),
+        ("prefill", "Prefill（B=1, S=4096）", "判定：仅节点内高速互联可行"),
+        ("decode", "Decode（B=8, S_ctx=4096）", "判定：低并发下节点内亦超标"),
     ]):
         x = np.arange(2)
         w = 0.26
@@ -331,25 +349,23 @@ def fig6_4_holdout(ledger):
                 ax.bar(xpos[j], val, w, color=tcol,
                        edgecolor="white", linewidth=0.5,
                        label=tlabel if j == 0 else None, zorder=3)
-                ax.text(xpos[j], val + 1.5, f"{val:.1f}", ha="center", va="bottom",
+                ax.text(xpos[j], val + 1.4, f"{val:.1f}%", ha="center", va="bottom",
                         color=INK, fontsize=7.6)
         ax.axhline(BUDGET, color=INK, linewidth=1.1, linestyle="--", zorder=2)
-        ax.text(1.55, BUDGET + 1.5, "10% 预算线", color=INK, fontsize=8.4, ha="right")
+        ax.text(1.42, BUDGET + 1.4, "10% 预算线", color=INK, fontsize=8.2, ha="right")
         ax.set_xticks(x, ["TP=2", "TP=4"])
-        ax.set_ylim(0, max(h[f"tp_p4"][ph]["shares_pct"]["cross_roce100g"],
-                           h[f"tp_p2"][ph]["shares_pct"]["cross_roce100g"]) * 1.18)
-        style_ax(ax, title=f"32B 留出验证 · {ptitle}",
-                 xlabel="TP 切分（P）", ylabel="通信占比（%）")
+        ymax = max(h[f"tp_p4"][ph]["shares_pct"]["cross_roce100g"],
+                   h[f"tp_p2"][ph]["shares_pct"]["cross_roce100g"]) * 1.28
+        ax.set_ylim(0, ymax)
+        style_ax(ax, title=f"Qwen3-32B · {ptitle}",
+                 xlabel="张量并行度（P）", ylabel="通信占比（%）")
         ax.legend(frameon=False, fontsize=8.2, labelcolor=INK2, loc="upper left")
-        ax.text(0.02, 0.03, pverdict, transform=ax.transAxes, color=RED,
-                fontsize=8.6, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.3", fc=SURFACE, ec=RED, lw=0.8))
-    fig.suptitle("留出验证（32B，未参与调参）：prefill 必须节点内、decode 连节点内都不可行 →"
-                 "「TP 组必须限制在同一节点内」换规模后依然成立",
-                 color=INK, fontsize=12.0, fontweight="bold", y=0.995)
+        ax.text(0.03, 0.64, pverdict, transform=ax.transAxes, color=RED,
+                fontsize=8.4, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.28", fc=SURFACE, ec=RED, lw=0.8))
+    fig.suptitle("Qwen3-32B 规模外推：Prefill 仅节点内高速互联可行，低并发 Decode 节点内亦超标",
+                 color=INK, fontsize=11.8, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    # 三件套②：采样 prefill 面板节点内 NVLink 条（TP=4，居中 x=1）内部 —— 先采样后保存
-    # （TP=2 条高仅 1.465%，左下角 verdict 框红色边框压底边，x=0 处安全带宽 <2px，不可靠）
     ax = axes[0]
     _pixel_check(fig, ax, (1, h["tp_p4"]["prefill"]["shares_pct"]["innode_nvlink300"] * 0.5),
                  "aqua", "fig6-4 prefill NVLink bar (TP=4) interior")
