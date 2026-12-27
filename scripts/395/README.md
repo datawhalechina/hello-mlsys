@@ -30,4 +30,12 @@ PYTHONPATH=../hello-mlsys-agent/packages/simulator python3 scripts/395/compare.p
 
 下载官方 Qwen/Qwen3-14B-GGUF 和 Qwen/Qwen3-32B-GGUF 的 Q4_K_M 文件，使用 `capacity.py` 中记录的 revision。将它们放入 `models/`，然后在上面的同一容器内运行 `python scripts/395/capacity.py 4 14 32`。脚本在加载前校验 SHA-256，使用 8192 上下文、单槽、全层 GPU 卸载和 64 token 输出。每个输入长度预热一次、测三次。输入为合成 token，速度指标不评价回答质量。
 
+| Qwen3 Q4_K_M | 加载后 GTT 增量 (GiB) | 512 输入 TTFT (ms) | 512 解码 (tok/s) | 4096 输入 TTFT (ms) | 4096 解码 (tok/s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4B | 3.89 | 237.07 | 67.98 | 2356.16 | 54.83 |
+| 14B | 9.67 | 719.08 | 23.71 | 6429.66 | 20.07 |
+| 32B | 20.44 | 1635.70 | 10.84 | 15106.63 | 10.31 |
+
+三组均全层卸载到 GPU。GTT 增量取服务就绪与启动前的系统计数器之差，包含运行时开销，受其他进程影响。这里验证的是给定长度下的单请求推理，未测最大可装载模型或最大并发。4B 由本地 F16 量化，14B 和 32B 使用官方 GGUF。
+
 结果检查可在仓库根目录运行 `python3 scripts/395/check.py`。第 4 章延迟脚本已修正 wall_s 重复扣除起点的问题，五种配置均使用修正后的数据。第 3 章启动账本摘自 4B vLLM 日志。原始 PPL 输出见 `chapter4/results/395/`。
