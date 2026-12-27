@@ -414,9 +414,7 @@ python3 run_bench.py --mode open --rates 20,24 --num-prompts 120 \
 
 打开 `results/practice_open/summary.json`（离线存档见 `results/open_loop/summary_all.json` 的 20、24 两档），对照 `request_throughput`、`metrics.waiting_peak` 与 `ttft_p99_ms`，观察完成速率几乎见顶时，等待峰值与尾延迟为何急剧抬升。
 
-::: tip 395 单机实测
-Qwen3-4B BF16 在 Radeon 8060S 上用 vLLM eager 回放 256 入、128 出的请求，关闭前缀缓存。闭环并发 8、32、64 的输出吞吐分别为 179、477、645 tok/s，首 token 延迟 P99 为 521、1987、4070 ms。以 800 ms 为门槛，并发 8 是这四个测试点中满足首 token 时限的最高并发。开环 2 req/s 时 P99 为 293 ms，8 req/s 时为 3542 ms。尚未扫描中间到达率，不能把 2 req/s 当成容量上限。
-:::
+
 
 ## 练习
 

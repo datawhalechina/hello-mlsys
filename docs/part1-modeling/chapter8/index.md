@@ -342,9 +342,7 @@ python3 summarize_profiles.py \
   --vllm-trace /path/to/vllm-torch-trace.json
 ```
 
-::: tip 395 单机实测
-在 395 上沿用每点 200 条、256 入和 128 出的协议。并发 8 时，vLLM BF16 与 llama.cpp F16 的输出吞吐分别为 179.1 和 84.8 tok/s，首 token 延迟 P99 分别为 520 和 949 ms。并发 64 时，二者吞吐均继续上升，首 token 延迟 P99 均超过 4 秒。llama.cpp 的 800 条请求中有 35 条提前停止，吞吐按实际输出统计。详见 `framework-395` 的请求记录。
-:::
+
 
 ## 练习
 
