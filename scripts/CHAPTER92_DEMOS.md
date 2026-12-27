@@ -1,9 +1,9 @@
 # Chapter 9.2 interactive demonstrations
 
-Five scenes in the Chapter 2 / 9.1 suite pattern, for 《第 9.2 章 单机服务满足 SLA》:
+Five scenes in the Chapter 2 / 9.1 suite pattern, for 《第 9.2 章 单机服务满足 SLO》:
 
 1. `dualcap` — 两个容量上界：显存与排队，取小（util 滑块 × KV 精度；显存上界 vs 负载需求 26,432 token vs 实测峰值 25,040 token；余量倍数与"谁先生效"判定）。
-2. `timeline` — 请求时间线：准入排队与预填充串行（四档并发的 12 条请求三段色带；播放键 = 时间从 0 走过，竖线 playhead 逐条揭示；下半同一时间轴上 TTFT 随到达抬落：早到不排队所以低、爆发段叠上来就高、队列清空回落；r004 准入时刻 = r003 首 token 时刻，差 0.0 ms 直接取自存档字段）。
+2. `timeline` — 请求时间线：准入排队与预填充串行（四档并发的 12 条请求三段色带；播放键 = 时间从 0 走过，竖线 playhead 逐条揭示；下半同一时间轴上 TTFT 随到达抬落：早到短请求不排队所以低、爆发段叠上来就高，只有并发足够时后到短请求才回落；conc8 仍留 r010 约 1.09 s 准入等待，细则称 conc10 才消失，当前存档缺 `response-conc10.json`，标待确认；r004 准入时刻 = r003 首 token 时刻，差 0.0 ms 直接取自存档字段）。
 3. `sweep` — 并发扫描：拐点、饱和点与 goodput 平台（三视图：goodput vs 裸吞吐、TTFT P50/P99 + 2000 ms 红线、窗口与 KV 峰值；16/32/64 逐位相同标注为饱和证据）。
 4. `chunked` — 分块预填充负结果（五指标 × 四配置；warn 态；三观察 + mixed_batching=False 配置事实 + 归因开放待补）。
 5. `p99stats` — 12 条样本的 P99 与统计边界（播放键按 TTFT 从小到大揭示圆点；P50/P99/max 标记 + 红线；P99≈max、零方差≠样本充分、完成率护栏）。

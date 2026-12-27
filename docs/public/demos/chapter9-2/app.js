@@ -21,7 +21,7 @@ p99stats:{title:'12 条样本的 P99 与统计边界',hint:'播放键按 TTFT �
 function renderScene(kind,v,p){let svg='',stats='',message='',warn=false,labels=[];
 if(kind==='dualcap'){const pool=M.poolGiB(v.util,D.device.weightsGib,D.device.runtimeGib),cap=M.capTokens(pool,M.kvBytes[v.kv]),dem=M.demandTokens(D.workload),peak=D.peak.kvPeakTokens;const mx=Math.max(cap,dem,peak)*1.15,X=t=>150+t/mx*390;
 svg=text(18,26,'在途 token：上界 vs 需求 vs 实测峰值','bold');[['显存上界 · 池÷token',cap,C.primary],['负载需求 · 全在途',dem,C.orange],['实测 KV 峰值',peak,C.secondary]].forEach(([nm,val,c],i)=>{const y=44+i*56;svg+=text(18,y+16,nm,'small')+rect(150,y,390,24,'#f3f6fb')+rect(150,y,(X(val)-150)*p,24,c)+text(150,y+44,n(val/1e4,2)+' 万 token','small');});
-stats=stat('KV 池',n(pool,2),'GiB')+stat('显存上界',n(cap/1e4,2),'万 token')+stat('负载需求',n(dem/1e4,2),'万 token')+'';const ratio=cap/dem;if(ratio<1){warn=true;stats+=stat('上界 ÷ 需求',n(ratio,2),'×');message='显存上界小于负载需求：显存先生效——这正是练习 1 的角色反转变体。单卡内没有任何旋钮组合能救（KV 量化减半也差一个数量级），结论是"这份负载不属于单机"。';}else{stats+=stat('上界 ÷ 需求',n(ratio,1),'×');message='显存上界对这份负载有 '+n(ratio,1)+' 倍余量，不生效；绑定的是排队侧的 SLA 安全并发——9.3 节扫描给出拐点在 4 与 8 之间。取小生效的是用户感受得到的那一条。';}if(v.kv!=='BF16')message+=' KV 精度减半使上界翻倍：需求逼近上界时，KV 精度是第一出路。';message+=' 池为线性近似（锚点：存档预留 9.09 GiB @ util 0.8）。';labels=[['显存上界',C.primary],['负载需求',C.orange],['实测峰值',C.secondary]];}
+stats=stat('KV 池',n(pool,2),'GiB')+stat('显存上界',n(cap/1e4,2),'万 token')+stat('负载需求',n(dem/1e4,2),'万 token')+'';const ratio=cap/dem;if(ratio<1){warn=true;stats+=stat('上界 ÷ 需求',n(ratio,2),'×');message='显存上界小于负载需求：显存先生效——这正是练习 1 的角色反转变体。单卡内没有任何旋钮组合能救（KV 量化减半也差一个数量级），结论是"这份负载不属于单机"。';}else{stats+=stat('上界 ÷ 需求',n(ratio,1),'×');message='显存上界对这份负载有 '+n(ratio,1)+' 倍余量，不生效；绑定的是排队侧的 SLO 安全并发——9.3 节扫描给出拐点在 4 与 8 之间。取小生效的是用户感受得到的那一条。';}if(v.kv!=='BF16')message+=' KV 精度减半使上界翻倍：需求逼近上界时，KV 精度是第一出路。';message+=' 池为线性近似（锚点：存档预留 9.09 GiB @ util 0.8）。';labels=[['显存上界',C.primary],['负载需求',C.orange],['实测峰值',C.secondary]];}
 if(kind==='timeline'){const rows=D.timelines[v.variant];const mx=Math.max(...rows.map(r=>r.finished))*1.02,X=t=>70+t/mx*440;const T=p*mx;
 const tt=rows.map(r=>M.segments(r).ttft),maxT=Math.max(...tt,2200)*1.05,Y=val=>402-val/maxT*62;
 svg=text(18,16,'上半：到达 → 准入等待 → 预填充 → 解码（竖线 = 播放到的时刻）','bold');
@@ -44,9 +44,9 @@ shown.forEach(r=>{svg+=dot(X(r.arrival),Y(M.segments(r).ttft),C.red,4.5);});
 svg+=line(X(T),24,X(T),404,C.secondary,'stroke-width="2"')+`<text x="${Math.min(X(T)+5,470)}" y="30" class="small" fill="${C.secondary}">t = ${n(T,0)} ms</text>`;
 const vr=D.variants.find(x=>x.variant===v.variant);const t3=rows.find(r=>r.id==='r003'),t4=rows.find(r=>r.id==='r004');const diff=v.variant==='conc32'?t4.started-t3.first:null;
 stats=stat('已揭示',revealed,'/ 12')+stat('TTFT P99',n(vr.p99,1),'ms')+stat('r004 准入 − r003 首 token',diff===null?'—':n(diff,1),'ms');
-const story=' 时间故事：t < 1000 ms 逐条到达、槽位空闲，TTFT 只有十几毫秒——第一个来的时候不排队；t ≈ 1000–1050 ms 六条扎堆、长预填充占住算力与槽位，TTFT 抬到几百毫秒；t > 2000 ms 队列清空，TTFT 回到 ~20 ms。';
+const story=' 时间故事：早到的短请求几乎不排队；t ≈ 1000–1050 ms 六条扎堆，长预填充占住算力，后面请求的 TTFT 被抬高；只有并发足够、槽位宽松时，t > 2000 ms 新到的短请求才回到 ~20 ms。';
 if(v.variant==='conc32')message='r004 在 600 ms 到达却等了 54.9 ms 才进场：它的准入时刻恰好等于 r003 首 token 时刻（差 '+n(diff,1)+' ms）——短请求等整段长预填充做完。'+story;
-else if(v.variant==='conc8')message='槽位够十二条全部在途，准入排队消失；r011 仍要等槽位释放（≈ r004 完成时刻 2492.6 ms），P99 1075.6 ms 只剩预填充串行那一段。'+story;
+else if(v.variant==='conc8')message='conc8 仍有准入等待：r010 等到 2144.6 ms 才进场（约 1.09 s 等待），P99 1075.6 ms 包含这段等待；r011/r012 的准入等待约 492.6 / 799.5 ms。“并发到 10 才消失”仅据细则，存档缺 conc10，标待确认。'+story;
 else if(v.variant==='conc4')message='FAIL 档：爆发段 r010–r012 被准入排队顶到 2872–3695 ms，P99 3635.9 ms 越线——准入排队叠加在预填充串行之上。'+story;
 else message='严格串行：r012 要等前面十一条全部跑完，TTFT 15038 ms；只有 3/12 合格，goodput 21.4 对裸吞吐 74.9。'+story;message+=' 延迟的抬落先找占用者，再谈开销。';labels=[['准入等待',C.neutral],['预填充',C.primary],['解码',C.orange],['首 token → TTFT',C.red]];}
 if(kind==='sweep'){const rows=D.variants.slice(0,6);const isT=v.view==='throughput',isL=v.view==='latency';const mx=isT?Math.max(...rows.map(r=>r.raw))*1.15:isL?Math.max(...rows.map(r=>r.p99))*1.15:Math.max(...rows.map(r=>r.window))*1.15;const X=val=>110+val/mx*430;

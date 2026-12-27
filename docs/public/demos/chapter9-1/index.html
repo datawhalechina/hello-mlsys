@@ -18,7 +18,7 @@
 <h2 id="91_1">9.1 端侧约束与候选空间</h2>
 <h3 id="_3">从"租算力"到"自己的算力"</h3>
 <p>云端助手背后是一个随时可以扩容的服务集群：用户多了加卡，模型大了换机。端侧助手没有这种奢侈。它跑在一台固定的设备上——可能是一张 16 GiB 的显卡，也可能是一台笔记本里的统一内存——显存上限在出厂那一刻就定了，没人会来加卡。换来的好处是隐私（数据不出设备）、离线可用和零单次调用成本，代价是每一条约束都必须自己扛。本章后面所有取舍——模型选多大、权重要压到几个比特、上下文留多长、显存预算划多少——都是从这一个事实里长出来的：没有人会来加卡。</p>
-<p>约束具体长什么样？本章的任务书给了三条硬约束：<strong>峰值显存不超过 14 GiB</strong>（16 GiB 卡留出系统与驱动余量）、<strong>首 token 延迟中位数不超过 500 ms</strong>（用户发出问题后，看到第一个字的最长可接受等待）、<strong>解码速度不低于 20 tok/s</strong>（每秒至少生成 20 个 token，约等于舒适阅读速度）。另有两个"软门"：<strong>质量下限</strong>（量化后的模型质量必须过课程质量表，模拟器不评估质量，查表之外一律记 <code>not_evaluated</code>，而 <code>not_evaluated</code> 不等于通过）和<strong>能耗</strong>（<code>energy_j_per_req</code>，作为汇报指标进入候选对比，不参与通过/失败判定）。三条硬约束决定"能不能用"，两道软门决定"上线之后睡不睡得着"：质量门管助手会不会胡说八道，能耗账管电池撑不撑得住、机身烫不烫。</p>
+<p>约束具体长什么样？本章采用任务书中的三条教学阈值：<strong>峰值显存不超过 14 GiB</strong>（16 GiB 卡留出系统与驱动余量）、<strong>首 token 延迟中位数不超过 500 ms</strong>（描述典型等待，个别请求可以更慢）、<strong>解码速度不低于 20 tok/s</strong>（每秒至少生成 20 个 token，约等于舒适阅读速度）。另有两个"软门"：<strong>质量下限</strong>（量化后的模型质量必须过课程质量表，模拟器不评估质量，查表之外一律记 <code>not_evaluated</code>，而 <code>not_evaluated</code> 不等于通过）和<strong>能耗</strong>（<code>energy_j_per_req</code>，作为汇报指标进入候选对比，不参与通过/失败判定）。三条硬约束决定"能不能用"，两道软门决定"上线之后睡不睡得着"：质量门管助手会不会胡说八道，能耗账管电池撑不撑得住、机身烫不烫。</p>
 <p>和<a href="https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter7/">第 7 章</a>的云端服务对照，这里有一个关键简化：第 7 章的大多数麻烦来自"很多用户同时到达"——排队、连续批处理、尾延迟分位数，都是为并发服务的。端侧助手通常是<strong>单用户单对话</strong>：上一个请求没结束，下一个问题还不存在。所以本章的负载模式是 <code>sequential</code>——六条请求依次发送，前一条终止后才释放下一条，没有排队也没有混批。这让 9.2、9.3 的账本可以按"一条请求自己"来算，并发的那本账留给 9.2 章（单机服务）去算。</p>
 <h3 id="_4">候选空间：两档模型、四档精度、两个旋钮</h3>
 <p>候选模型限定为课程模拟器目录里几何信息齐全的两档 Qwen3（目录修订 <code>course-7df2dae493eb</code>）：</p>
@@ -250,7 +250,8 @@
 <p>显存过关的候选，接下来要回答速度。端侧的两条速度约束——首 token 延迟和解码速度——对应推理的两个阶段，而这两个阶段的瓶颈性质完全不同，这是<a href="https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/">第 1 章</a> Roofline 框架在端侧的直接应用。</p>
 <h3 id="_10">两段，两种瓶颈</h3>
 <p><strong>预填充（prefill）</strong>把整段输入一次性送进网络。此时每条权重服务成百上千个 token，矩阵乘又宽又满，算术强度高，是<strong>计算受限</strong>：耗时 ≈ 总 FLOPs ÷ 有效算力。按第 1 章的计数口径，每 token 约 <code>2 ×</code> 参数量的 FLOPs，Qwen3-1.7B 处理 4096 token 输入约 <code>2 × 1.7×10<sup>9</sup> × 4096 ≈ 1.4×10<sup>13</sup></code> FLOPs，对着 195 TFLOPS 的名义算力，下界约 71 ms。<strong>解码（decode）</strong>则是一个 token 一个 token 地往外蹦：每生成 1 个 token，全部权重都要从显存里完整扫描一遍，矩阵乘退化成"一条请求的窄矩阵"，算术强度低，是<strong>访存受限</strong>：耗时 ≈ 读取字节 ÷ 有效带宽。1.7B BF16 每步扫 ~3.4 GB，对 640 GB/s 的名义带宽，单步下界 ~5.3 ms，折合解码速度上限约 190 tok/s；4B 扫 8.04 GB，上限约 80 tok/s。</p>
-<p>这两条下界给出了"名义最快能多快"，但名义值不是实测值——差距有多大，等模拟器与真机数据出来再对账。</p>
+<p>这两条是<strong>名义带宽</strong>下的下界。课程模拟器默认把带宽效率 <code>bandwidth_efficiency = 0.5</code>，也就是把名义带宽打五折、实际按 <code>640 × 0.5 = 320 GB/s</code> 计算：1.7B BF16 每步只扫约 3.4 GB 权重时，下界约 10.6 ms/token、约 94 tok/s；再叠加固定开销和随上下文增长的 KV 读取，六条模拟结果落在 80–90 tok/s。4B BF16 每步约 8.04 GB，按 320 GB/s 的下界约 25.1 ms/token、约 40 tok/s。</p>
+<p>名义值不是实测值——差距有多大，等模拟器与真机数据出来再对账。</p>
 <h3 id="_11">一次完整的模拟筛选</h3>
 <p>用课程模拟器跑基准候选：Qwen3-1.7B、BF16 权重、BF16 KV、ctx 8192、util 0.8、RX 9070 XT 名义档、顺序负载。六条请求的逐条结果：</p>
 <table>
@@ -310,7 +311,7 @@
 </table>
 <p>（运行记录：<code>evidence_level: simulated</code>，校准状态 <code>uncalibrated</code>——模型几何与设备速率都是目录声明输入，不是这块 GPU 的实测拟合。这句话本身就是证据等级的一部分，9.6 节展开。）</p>
 <p>两张随输入变化的曲线，各有一个可以直接验算的机制：</p>
-<p><strong>TTFT 随输入长度上涨</strong>：48 token 只要 11.4 ms，4096 token 要 156.7 ms。预填充 FLOPs 与输入 token 数成正比，所以 TTFT ≈ 固定开销 + 与输入成正比的计算时间。p06 的 157 ms 对着 71 ms 的名义下界，有效算力利用率约 46%——与<a href="https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter2/">第 2 章</a>在 RX 9070 XT 上实测的计算效率 <code>η</code>（大矩阵甜区 0.61–0.66，功耗墙下降到低谷 0.47）同一量级。名义算力打对折使用，是这段数字最诚实的读法。</p>
+<p><strong>TTFT 随输入长度上涨</strong>：48 token 只要 11.4 ms，4096 token 要 156.7 ms。预填充 FLOPs 与输入 token 数成正比，所以 TTFT ≈ 固定开销 + 与输入成正比的计算时间。p06 的 157 ms 对着 71 ms 的名义下界，约是 2.2 倍；模拟器默认把计算效率 <code>compute_efficiency</code> 设为 0.5，算力折半后的下界约 142.8 ms，再叠加固定开销，得到 156.7 ms。</p>
 <p><strong>解码随上下文变长而变慢</strong>：p01 每步 11.1 ms，p06 每步 12.5 ms，慢了约 13%。原因藏在 KV 账本里：解码每步除了扫权重，还要扫这条请求已经积累的 KV 缓存。到 p06 时上下文约 4224 token，KV 约 <code>4224 × 112 KiB ≈ 0.46</code> GB，相对 3.4 GB 的权重多出约 14%——访存受限阶段读的字节多了 14%，时间也就多了约 14%（11.1 → 12.5 ms），数字几乎严格吻合。<strong>解码慢不是因为"模型变复杂了"，而是因为每步要背的显存包袱变重了</strong>；这也是长上下文场景里 KV 量化（FP8/INT8）值得优先尝试的原因。</p>
 <section class="lab" id="scene-twophase" data-scene="twophase"></section>
 
@@ -342,8 +343,8 @@
 <tr>
 <td>解码速度</td>
 <td style="text-align: right;">≥ 20 tok/s</td>
-<td style="text-align: right;">80 tok/s（最差条）</td>
-<td style="text-align: right;">4 倍余量</td>
+<td style="text-align: right;">80 tok/s（模拟最差条）；真机 42–44 tok/s</td>
+<td style="text-align: right;">2.1 倍（42 对 20）</td>
 </tr>
 </tbody>
 </table>
@@ -423,7 +424,7 @@
 
 <h3 id="_19">能耗与速度不是同一个排序</h3>
 <p>把速度账和能耗账并排看，会发现两个榜单可能分叉：INT4 候选解码最快（扫得少）、能耗也最低（字节费率低），但它的 TTFT 未必改善（prefill 计算受限），反量化若是物化路线还要多付一次读写；BF16 候选解码慢但每焦耳"搬运效率"的账更简单。<strong>"最快的候选"与"最省心的候选"在端侧不是同一个</strong>——这正是任务把能耗单列为汇报指标、而不是塞进硬约束的原因：多目标之间没有唯一最优，只有"按给定优先序的最优"，优先序要写进决策日志（9.7 节）。</p>
-<p>最后一条设备边界：能耗模型要求设备声明板功耗与空闲功耗，缺一个就明确返回"不可用"（<code>UNAVAILABLE</code>）而不是拿零糊弄。目录里的 RX 5080 没有实测空闲功耗（官方只给 TGP 350 W），Ryzen AI MAX+ 395 没有声明板功耗——这两块设备在能耗接线完成前都给不出净焦耳口径。未知观测用 <code>null</code> 加原因、不用零值冒充，这与模拟器数据契约是同一条纪律。</p>
+<p>最后一条设备边界：能耗模型要求设备声明板功耗与空闲功耗，缺一个就明确返回"不可用"（<code>UNAVAILABLE</code>）而不是拿零糊弄。目录里的 RTX 5080 没有实测空闲功耗（官方只给 TGP 360 W，细则标为“待确认”），Ryzen AI MAX+ 395 没有声明板功耗——这两块设备在能耗接线完成前都给不出净焦耳口径。未知观测用 <code>null</code> 加原因、不用零值冒充，这与模拟器数据契约是同一条纪律。</p>
 <h2 id="96">9.6 预测对实测：真机核对与证据等级</h2>
 <p>前面所有模拟器数字都站在一块"名义显卡"上。9.6 节把它们拿到真机旁边对一对——这一步的目的不是宣布模拟器对错，而是练习第 2 篇的核心纪律：<strong>预测先留存，实测再验收，差距要归因，结论标等级</strong>。</p>
 <h3 id="_20">真机结果</h3>
@@ -523,7 +524,7 @@
 </table>
 <p>逐项读：</p>
 <p><strong>TTFT 量级一致，机制成立</strong>。两组数字都随输入长度近似线性上涨，4096 token 的预填充在真机上 226 ms、模拟器 157 ms——预填充"计算受限、随输入成正比"的机制被两边共同确认，绝对值的 1.4–1.6 倍差距来自名义算力与真机有效算力之差（第 2 章的 <code>η</code> 本来就只有 0.5–0.7），外加设备不同。</p>
-<p><strong>解码约 2 倍乐观，且不能直接归因</strong>。模拟器按 640 GB/s 名义带宽算出 ~90 tok/s；真机 TPOT ~23 ms 折合有效带宽只有 ~147 GB/s，不到 7900 XTX 名义 960 GB/s 的 16%。候选解释至少有三个：名义带宽≠有效带宽；真机走的是 HF eager 路径，每步几十次内核派发、CPU 发射空档大量存在（第 1 章 1.5 节诊断过的瓶颈，第 8 章 8.5 节的发射密度对照也是它）；两块卡本身速率不同。<strong>三个变量同时动了，这就是第 8 章 8.6 节讲的混淆变量</strong>——把 2 倍差距整体记在"模拟器不准"头上，和记在"7900 XTX 慢"头上同样没有根据。拆开它们需要同一块卡、同一条推理路径的对照实验；9070 XT 主线复测是课程的后续补齐项。可以确认的是方向：课程此前的冻结对照研究里，模拟器解码侧延迟系统性偏低约 2 倍，但在 9.1 这种余量充足的约束下（42 tok/s 对 20 tok/s 红线）不足以翻转判定——若约束贴近红线（9.2 章的在线 SLA 就是），同样的偏差会变成"预测安全、实测违约"的假安全格。</p>
+<p><strong>解码约 2 倍乐观，且不能直接归因</strong>。模拟器默认把 640 GB/s 名义带宽按 <code>bandwidth_efficiency = 0.5</code> 打五折、实际以 320 GB/s 为访存口径，再叠加固定开销和 KV 读取，算出 80–90 tok/s；真机 TPOT ~23 ms 折合有效带宽只有 ~147 GB/s，不到 7900 XTX 名义 960 GB/s 的 16%。候选解释至少有三个：名义带宽≠有效带宽；真机走的是 HF eager 路径，每步几十次内核派发、CPU 发射空档大量存在（第 1 章 1.5 节诊断过的瓶颈，第 8 章 8.5 节的发射密度对照也是它）；两块卡本身速率不同。<strong>三个变量同时动了，这就是第 8 章 8.6 节讲的混淆变量</strong>——把 2 倍差距整体记在"模拟器不准"头上，和记在"7900 XTX 慢"头上同样没有根据。拆开它们需要同一块卡、同一条推理路径的对照实验；9070 XT 主线复测是课程的后续补齐项。可以确认的是方向：课程此前的冻结对照研究里，模拟器解码侧延迟系统性偏低约 2 倍，但在 9.1 这种仍有明确余量的约束下（真机 42 tok/s 对 20 tok/s 红线，余量 2.1 倍）不足以翻转判定——若约束贴近红线（9.2 章的在线 SLO 就是），同样的偏差会变成"预测安全、实测违约"的假安全格。</p>
 <p><strong>显存是两本不同的账</strong>。模拟器的 12.49 GiB 里含着按 util 0.8 预留的 9.09 GiB KV 池——"先圈地再分配"；真机的 4.89 GiB 是实际分配的权重加激活。任务约束 <code>vram_peak_gib</code> 判定走模拟器口径（含预留），真机验收看 allocated/reserved。两个数都"对"，回答的是不同问题：<strong>预留口径回答"预算划多少才够"，分配口径回答"实际占了多少"</strong>。混用两者会同时犯两个错——拿 4.89 去对 14 GiB 红线会高估余量，拿 12.49 去解释真机占用会低估实际压力。</p>
 <section class="lab" id="scene-evidence" data-scene="evidence"></section>
 
@@ -563,6 +564,8 @@
 <p>三条使用纪律：<strong>模拟成功 ≠ 校准</strong>（<code>succeeded</code> 与 <code>uncalibrated</code> 同时成立是常态）；<strong>单点实测 ≠ 全空间覆盖</strong>（真机六条只验证了基准候选，不能外推到 INT4 或 4B）；<strong>差距 ≠ 错误</strong>（混淆变量没拆开之前，"2 倍"只是待归因的观察）。</p>
 <h3 id="_23">真机预算花在哪</h3>
 <p>8 次真机预算不可能重测全部候选。派发原则与评分标准一致：<strong>花在模拟器最没把握的地方</strong>——绝对速度值（解码、贴近红线的 TTFT）、显存接近上限的临界候选、以及留出提示词集上"最紧约束是否改变"的复核。机制已经两边互证的环节（静态显存、TTFT 随输入线性）不必再烧预算。</p>
+<div class="notice"><b>395 单机实测</b> 在 Ryzen AI MAX+ 395 上，用 Qwen3-1.7B BF16 和 Transformers eager 按相同长度回放 6 条请求，独立运行三轮。按请求取中位数，48 token 输入的首 token 延迟为 37.57 ms，4096 token 时为 783.86 ms，解码速度从 41.58 降至 29.23 tok/s。相同长度下，catalog v3 的 395 预设对最后一条给出 1178.37 ms，比实测高 50.33%。这是事后对照，预设来自另一台机器（117.19 GiB GTT，本机 96 GiB）。长度回放使用合成 token，不评价回答质量或能耗。</div>
+
 <h2 id="97-ai">9.7 决策日志：与 AI 一起设计的闭环</h2>
 <p>本章的工作方式从这一节起定型，之后两章沿用：你和 AI 智能体在课程 lab 工作区里协作（<code>mlab init --task 9.1</code> 起步，模拟器轨默认接课程模拟器），AI 负责提候选、跑实验、整理证据，你负责提问、否决和拍板。<strong>产出不是"跑完了"，而是一份决策日志</strong>——每个采纳或否决都能追溯到具体运行记录。</p>
 <h3 id="_24">一条决策日志的五个字段</h3>
@@ -581,7 +584,7 @@
 <strong>假设</strong>：三约束全过，最紧为显存（静态账本 ~4 GiB 公式口径，模拟器预留口径 12.49 GiB 对 14 GiB 红线用量 89%）；若成立，性能优先候选应在本档与 4B 之间按能耗与质量证据二选一。反驳条件：任一约束不过，或最紧约束不是显存。
 <strong>预测（留存）</strong>：模拟运行 6/6 完成；TTFT p50 28.4 ms、解码 ≥ 80 tok/s、vram_peak 12.49 GiB。等级 <code>simulated / uncalibrated</code>。
 <strong>实测</strong>：7900 XTX 代理验证（HF 路径）：TTFT p50 46.8 ms、解码 42–44 tok/s、allocated 4.89 GiB。等级 <code>hardware</code>，注意设备与模拟名义档不同。
-<strong>归因</strong>：TTFT 量级一致（机制确认）；解码 ~2 倍乐观，候选解释为名义速率、发射空档、设备差三个混淆变量，未拆前不归因；判定不受影响（红线 20 tok/s，余量 2 倍以上）。
+<strong>归因</strong>：TTFT 量级一致（机制确认）；解码 ~2 倍乐观，候选解释为名义速率、发射空档、设备差三个混淆变量，未拆前不归因；判定不受影响（真机 42 tok/s 对 20 tok/s 红线，余量 2.1 倍）。
 <strong>决策</strong>：采纳为性能优先候选。剩余风险三条：质量 <code>not_evaluated</code>（质量表待实测数据，采纳不等于可上线）；能耗为手算一阶估计（~440 J/请求，解码主导；接口接线后以运行值替换）；9070 XT 主线真机复测未做。
 <strong>对比项</strong>：4B BF16 ctx 32768 静态账本 ~12.0 GiB 临界（运行时未计入、util 0.8 预算顶格），按"不值得冒险"暂否决，若质量证据指向 4B 则重新入圈送模拟。</p>
 </blockquote>
@@ -603,12 +606,49 @@
 </code></pre>
 <p>默认接入课程模拟器（in-tree 1.24，<code>protocol-v1.20</code> 档案：受支持的 Qwen3 BF16 配置 × RX 9070 XT 名义档）。跑完基准一轮后，对照 9.3 节的表核对三件事：TTFT 中位数在 ~30 ms 量级、解码速度在 80–90 tok/s 量级、<code>vram_peak_gib</code> 在 ~12.5 GiB 量级（数值随模拟器版本可能小幅漂移，以留存运行记录为准，核对量级与约束判定即可）。没有智能体环境时可用 <code>mlab demo --task 9.1 --out workspaces/offline91</code> 走一遍离线演示流程。注意真机轨当前是 stand-in（AMD 沙箱接入前），lab 内的"测量"数字不是硬件实测。</p>
 <h3 id="3">步骤 3：统计口径与能耗手算</h3>
-<p>三个复算练习，全部只用纸算器和 9.5 节的费率（<code>e<sub>byte</sub> ≈ 0.452 nJ/B</code>，<code>e<sub>flop</sub> ≈ 1.48 pJ/FLOP</code>）：</p>
+<p>三个复算练习，全部只用计算器和 9.5 节的费率（<code>e<sub>byte</sub> ≈ 0.452 nJ/B</code>，<code>e<sub>flop</sub> ≈ 1.48 pJ/FLOP</code>）：</p>
 <ol>
 <li>把 9.3 节六条 TTFT 排序，复算中位数 28.4 ms；把 p01 的解码耗时复算为 tok/s：<code>(1419.7 - 11.4)/127 = 11.1 ms/token → 90 tok/s</code>。</li>
 <li>复算 p03 的请求能耗：预填充 <code>512 × 2 × 1.7×10<sup>9</sup> × 1.48 pJ ≈ 2.6 J</code>；解码 <code>256 × 3.4×10<sup>9</sup> × 0.452 nJ/B ≈ 394 J</code>；加空闲地板后 ~440 J。</li>
 <li>复算六条总账（练习 5 的完整推导）。</li>
 </ol>
+<h3 id="4">步骤 4：只测一次，怎样选点？</h3>
+<p>同一台设备上，服务启动时可以多留一些显存给 KV 缓存。多留的空间只有在请求需要时才会派上用场。对照同一组六条顺序请求，怎样判断增加预留是否值得？</p>
+<p>在已安装 hello-mlsys-agent v0.1.9 的环境中运行下列命令。两次都用基准模型，只改变服务可用的显存比例。</p>
+<pre><code class="language-bash">for u in 0.80 0.90; do
+  printf '{&quot;task&quot;:&quot;9.1&quot;,&quot;profile&quot;:&quot;protocol-v1.20&quot;,&quot;base&quot;:&quot;baseline&quot;,&quot;overrides&quot;:{&quot;serving.gpu_memory_utilization&quot;:%s}}' &quot;$u&quot; |
+    python -m mlab.service design &gt; &quot;edge-$u.json&quot;
+done
+</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">显存比例</th>
+<th style="text-align: right;">峰值显存（GiB）</th>
+<th style="text-align: right;">KV 使用峰值（GiB）</th>
+<th style="text-align: right;">TTFT 中位数（ms）</th>
+<th style="text-align: right;">解码速度（tok/s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">12.49</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">28.4</td>
+<td style="text-align: right;">88.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">14.09</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">28.4</td>
+<td style="text-align: right;">88.0</td>
+</tr>
+</tbody>
+</table>
+<p>这是模拟器 1.24.0 在种子 42 下的预测。两行的 KV 使用峰值相同，说明这组请求用不到新增的空间。按 14 GiB 预算，0.80 还剩 1.51 GiB，0.90 已超出约 0.09 GiB。若目标是验证准备采用的配置，优先测 0.80，实测峰值一旦超过 14 GiB 就要重新选型。若目标是查清模拟器在显存边界附近会不会误判，0.90 更有信息价值。即使实测把它改判为达标，也还需要说明多留的空间能改善哪类请求。</p>
+<p>写一份选型记录，列出三项性能判定、每请求能耗的来源和质量评测状态。用步骤 3 的总能耗除以六得到每请求均值，注明估算时省略的开销。缺少质量评测时，结论只写到性能筛选。若有真机记录，先核对设备、模型精度、运行时、六条请求及计时起止点，再逐项比较预测与实测，并说明哪项差异会改变选择。只有本章的跨卡数据时，标出不能归因的差异，保留待验证的判断。</p>
 <h2 id="_26">练习</h2>
 <ol>
 <li><strong>KV 量化救长上下文</strong>：Qwen3-4B、ctx 32768、BF16 权重，KV 改用 FP8。计算每 token 的 KV 字节数、32K 上下文的 KV 总量与静态合计，判断能否进入 14 GiB 红线，并给出相对 BF16 KV 版本（~12.0 GiB）多出的余量。</li>
@@ -627,7 +667,7 @@
 <li><code>3.4×10<sup>9</sup> B / 23.2×10<sup>-3</sup> s ≈ 147 GB/s</code>，约占名义 960 GB/s 的 <strong>15%</strong>。候选机制：HF eager 路径每步大量细碎内核派发、CPU 发射空档（第 1 章 1.5 节的发射瓶颈、第 8 章 8.5 节的发射密度对照）；名义带宽本身是峰值规格，流式单遍读取的有效利用率达不到 100%；此外还可能叠加功耗/频率状态。三个变量（卡、路径、口径）未分离前，不能把 15% 整体记因于任何一项。</li>
 <li><strong>TTFT 最可能先收紧</strong>：它是三条约束中唯一随输入长度线性增长的项目（9.3 节：48→4096 token 对应 11→157 ms），输入中位数拉长后用量占比会从 5.7% 快速上移。<code>vram_peak_gib</code> 对 ctx 不敏感，是因为峰值由"权重 + 按 util 预算预留的 KV 池 + 工作区"主导：预留池在启动时就按 util 0.8 圈定（~9.09 GiB），ctx 只影响池内实际用到的 <code>kv_peak</code>（4K 上下文 ~0.45 GiB，8K 也只在 GiB 级摆动），不改预留盘子。解码速度随 ctx 缓慢下降（KV 读取字节占比上升）但离 20 tok/s 红线很远。</li>
 <li>解码：<code>1024 × 3.4×10<sup>9</sup> × 0.452 nJ/B ≈ 1572 J</code>。预填充：<code>7848 × 2 × 1.7×10<sup>9</sup> ≈ 2.7×10<sup>13</sup></code> FLOPs，<code>× 1.48 pJ ≈ 40 J</code>。合计 <strong>~1.6 kJ ≈ 0.45 Wh</strong>；<code>15 / 0.45 ≈ 33</code>，一块手机电池约支撑 30 余组六轮对话——注意这是 304 W 独显平台的账，真端侧 APU 的绝对功率低得多，量级感可迁移、数字不可迁移。</li>
-<li>解码每 token 扫的权重字节与参数量成正比：4B/1.7B ≈ 2.36 倍，能耗同为 ~2.36 倍（3.63 J/token 对 1.54 J/token；1024 token 即 ~3.7 kJ 对 ~1.6 kJ）。质量与能耗都随模型规模单调上升，所以"选大模型换质量"的真实代价是显存、速度与电费三条线同时收紧——决策日志里它表现为一次显式的多目标取舍，而不是单指标优化。</li>
-<li>两个问题：① <strong>混淆变量</strong>——"2 倍"来自两块不同的卡、两条不同的推理路径、名义速率对实测速率三组变量同时不同（9.6 节），把它整体记为"模拟器误差"没有根据；② <strong>过度声称</strong>——即使存在 2 倍偏差，本候选判定余量在 2 倍以上，"不可信"抹掉了"该等级证据能支持什么结论"的区分。符合纪律的改写："模拟器（9070 XT 名义档，uncalibrated）预测解码 80–90 tok/s；真机（7900 XTX，HF 路径）实测 42–44 tok/s。两者设备、路径与校准状态不同，差距暂不归因；对本题判定（红线 20 tok/s）不构成翻转风险。同卡对照实验完成前，绝对速度值以真机口径为准。"</li>
+<li>解码每 token 扫的权重字节与参数量成正比：4B/1.7B ≈ 2.36 倍，能耗同为 ~2.36 倍（3.63 J/token 对 1.54 J/token；1024 token 即 ~3.7 kJ 对 ~1.6 kJ）。在这些假设下，解码能耗随参数量增加，质量变化还需独立评测，所以"选大模型换质量"的真实代价是显存、速度与电费三条线同时收紧——决策日志里它表现为一次显式的多目标取舍，而不是单指标优化。</li>
+<li>两个问题：① <strong>混淆变量</strong>——"2 倍"来自两块不同的卡、两条不同的推理路径、名义速率对实测速率三组变量同时不同（9.6 节），把它整体记为"模拟器误差"没有根据；② <strong>过度声称</strong>——即使存在 2 倍偏差，本候选判定仍有 2.1 倍余量（真机 42 tok/s 对 20 tok/s 红线），"不可信"抹掉了"该等级证据能支持什么结论"的区分。符合纪律的改写："模拟器（9070 XT 名义档，uncalibrated）预测解码 80–90 tok/s；真机（7900 XTX，HF 路径）实测 42–44 tok/s。两者设备、路径与校准状态不同，差距暂不归因；对本题判定（红线 20 tok/s）不构成翻转风险。同卡对照实验完成前，绝对速度值以真机口径为准。"</li>
 </ol>
 </details><footer>交互设计参考：<a href="https://datawhalechina.github.io/hello-gpu/atlas/amd/">GPU Atlas</a> · <a href="https://datawhalechina.github.io/dive-into-embodied-ai/cs123/pd-playground">PD Playground</a> · <a href="https://datawhalechina.github.io/hello-rocm/zh/">hello-rocm</a>。图形和代码为本课件独立实现。</footer></article></div><a href="#top" class="backtop">回到顶部 ↑</a></body></html>
