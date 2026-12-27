@@ -99,7 +99,7 @@
 | [Ch 7](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter7/) | 服务性能与服务质量：延迟、有效吞吐与 SLO 容量 | ✅ | ✅ | 🚧 | 🚧 | 🚧 |
 | [Ch 8](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter8/) | 推理框架的系统取舍、Profile 方式与性能分析 | ✅ | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Ch 9.1](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-1/) | 与 AI 一起实战：端侧部署助手 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
-| [Ch 9.2](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-2/) | 与 AI 一起实战：单机服务满足 SLA | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
+| [Ch 9.2](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-2/) | 与 AI 一起实战：单机服务满足 SLO | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
 | [Ch 9.3](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-3/) | 与 AI 一起实战：多卡长上下文、多 Subagent 请求处理 | ✅ | | ✅（替代模型重放） | | 🚧 |
 | [Part 3](https://datawhalechina.github.io/hello-mlsys/part3-electives/) | 选修与案例库：优先选修实验与扩展案例卡 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
 | [附录](https://datawhalechina.github.io/hello-mlsys/curriculum/) | 硬件参数、模型卡、术语表、参考资源、社区共建、常见失败模式与排查清单 | | | | | 🚧 |
