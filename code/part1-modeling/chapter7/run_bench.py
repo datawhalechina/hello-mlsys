@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import shlex
 import subprocess
@@ -24,6 +25,12 @@ from common import (INPUT_LEN, OUTPUT_LEN, RESULTS, now_iso, percentile,
 HOST = "http://127.0.0.1:18000"
 CONTAINER = "ch7-vllm"
 CONTAINER_RESULTS = "/tmp/ch7-vllm"
+
+
+LOCAL = os.environ.get("MLSYS_IN_CONTAINER") == "1"
+if LOCAL:
+    HOST = "http://127.0.0.1:8000"
+    CONTAINER_RESULTS = "/results"
 
 
 def _fetch_metrics() -> str:
@@ -124,7 +131,7 @@ def _run_bench(*, mode: str, point: float, num_prompts: int, input_len: int,
         common += ["--max-concurrency", str(int(point)), "--request-rate", "inf"]
     else:
         common += ["--request-rate", str(point), "--burstiness", "1"]
-    cmd = ["docker", "exec", CONTAINER, "bash", "-lc", " ".join(shlex.quote(x) for x in common)]
+    cmd = common if LOCAL else ["docker", "exec", CONTAINER, "bash", "-lc", " ".join(shlex.quote(x) for x in common)]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     stdout, stderr = proc.stdout, proc.stderr
     return {"returncode": proc.returncode, "stdout": stdout, "stderr": stderr}, filename

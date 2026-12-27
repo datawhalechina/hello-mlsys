@@ -444,6 +444,10 @@ HIP_VISIBLE_DEVICES=1 python3 profile_e2e.py
 2. 对比 `profile.gap_wall_minus_self_ms`（剖析态膨胀后的差值）与上述干净发射空档，体会为何不能用开启 profiler 后的墙钟时间直接估算发射开销。
 3. 打开 `results/cpu_refline_9070xt.json`，读取 `summary.tg128_tok_s` 与 `summary.pp512_tok_s`，验证硬件加速比（9.45× / 8.97×）与同卡引擎差异（4.75×）。
 
+::: tip 395 单机实测
+Ryzen AI MAX+ 395 上，用 catalog v3 的 24 TFLOPS（FP16）和 210 GB/s（复制）作参考，按本章 BF16 算子协议拟合出 40.33 TFLOPS 与 221.34 GB/s。系数 1.6806、1.0540 表示相对另一组实测速率的倍数，不能解释为理论峰值利用率。留出的 GEMM、LayerNorm、Softmax 误差绝对值均不超过 5.2%，但 S=512 的注意力预测为 0.0532 ms，实测 0.1858 ms。简单 Roofline 对这个算子仍明显低估。
+:::
+
 ## 练习
 
 1. 某 GPU 的 BF16 标称峰值为 200 TFLOPS，标称显存带宽为 800 GB/s。经代表区间校准后测得计算效率 $\eta = 0.60$、访存效率 $\beta = 0.85$。分别求该卡的标称拐点 $\mathrm{AI}^*$ 和校准后的有效拐点 $\mathrm{AI}^*_{\mathrm{eff}}$。一个算术强度为 200 FLOP/byte 的算子，在标称模型与校准模型下分别被判定为计算受限还是访存受限？

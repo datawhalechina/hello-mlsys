@@ -10,6 +10,7 @@
 """
 import datetime
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -100,7 +101,10 @@ def kv_per_token_bytes(c: dict, bytes_elem: float) -> float:
 
 def env_block(host: bool = True) -> dict:
     """环境与硬件快照（与 Ch2/Ch3 同 schema；宿主侧 rocm-smi，容器侧 amdsmi）。"""
-    if host:
+    if os.getenv("MLSYS_DEVICE") == "395":
+        gpu, gpu_arch, driver = "AMD Radeon 8060S Graphics", "gfx1151", "unknown"
+        vram = int(Path("/sys/class/drm/card0/device/mem_info_vram_total").read_text()) / 2**30
+    elif host:
         gpu_arch, vram = _host_arch_vram()
         driver = _host_driver()
         gpu = _host_gpu1_name()

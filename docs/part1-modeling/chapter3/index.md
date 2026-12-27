@@ -360,6 +360,10 @@ HIP_VISIBLE_DEVICES=1 python3 residual_check.py
 1. 在 `engines` 中对比 `qwen3_4b_u090_s4096`、`qwen3_4b_u090_s8192` 与 `qwen3_4b_u090_s16384` 的 `kv_tokens`（均为 40,928）与 `max_concurrency`（9.99 / 5.00 / 2.50），验证 `max_model_len` 不改变 KV 池大小。
 2. 在 `stress` 中读取 `n_req` 为 2、4、8、16 时的 `wall_s`、`preemptions` 与 `tok_s_agg`，结合每条请求 4,352 token 的缓存需求，解释为何并发 16 时总耗时几乎翻倍而抢占次数仍为 0。
 
+::: tip 395 单机实测
+Ryzen AI MAX+ 395 上，Qwen3-1.7B BF16 权重按参数量计算为 3.2048 GiB，框架分配 3.2053 GiB，却保留了 4.3262 GiB。把专用 VRAM 作为唯一读数会漏掉共享内存。对照 `mem_real_395.json` 的 GTT 变化、allocated 和 reserved 三列，并注意 GTT 是全设备计数。
+:::
+
 ## 练习
 
 1. 某模型共 $L = 32$ 层，隐藏维 $d = 4096$，采用 GQA（查询头 $H_q = 32$，键值头 $H_{\mathrm{kv}} = 8$，单头维度 $D_{\mathrm{head}} = 128$）。求 BF16 口径下每 token 的 KV 缓存字节数（单位 KiB）。如果改回 MHA（$H_{\mathrm{kv}} = 32$），每 token 占用会变为多少？

@@ -1,0 +1,11 @@
+{
+  "device": "Ryzen AI MAX+ 395 / Radeon 8060S gfx1151",
+  "image_metadata": "scripts/395/environment.json",
+  "model": "Qwen3-4B BF16",
+  "server": "vllm serve /models/Qwen3-4B --served-model-name qwen3-4b --host 127.0.0.1 --port 8000 --max-model-len 4096 --max-num-seqs 64 --gpu-memory-utilization 0.35 --no-enable-prefix-caching --enforce-eager",
+  "protocol": "ISL=256 OSL=128, temperature=0, ignore_eos, seed=42, 2 warmups",
+  "closed": "C=1/8/32/64, 200 requests per point",
+  "open": "R=8/24 requests/s, 120 requests per point",
+  "low": "R=1/2 requests/s, 120 requests per point",
+  "date_utc": "2026-12-27"
+}

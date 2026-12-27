@@ -557,6 +557,10 @@ HIP_VISIBLE_DEVICES=1 python3 diag_launch.py
 - 对照 `A_per_step_sync_median_ms`（28.92 ms）、`B_burst_one_sync_ms`（28.67 ms）和 `C_cpu_enqueue_ms`（29.54 ms），说明为何三者相近即可排除同步等待并锁定 CPU 发射受限。
 - 读取 `d_kernels_per_step`（1591）和 `d_gpu_self_ms`（12.29 ms），验证单核平均 CPU 发射耗时（18.6 微秒）、GPU 执行耗时（7.7 微秒）以及 GPU 忙碌比例（约 43%）。
 
+::: tip 395 单机实测
+Ryzen AI MAX+ 395 上，BF16 的 4096³ GEMM 用时 3.704 ms，折合 37.11 TFLOPS。2048 × 1024 的 LayerNorm 按读写张量字节数折算为 297 GB/s。这个小张量可以受益于缓存，不能把它当作持续 DRAM 带宽。第 2 章另用更大的张量拟合访存速率。
+:::
+
 ## 练习
 
 1. 某 GPU 的 BF16 矩阵峰值为 312 TFLOPS，FP32 向量峰值为 19.5 TFLOPS，标称显存带宽为 2,000 GB/s。分别计算该卡在两条管线上的 Roofline 拐点 $\mathrm{AI}^*$。若一个 BF16 矩阵乘的算术强度为 120 FLOP/byte，它属于计算受限还是访存受限？

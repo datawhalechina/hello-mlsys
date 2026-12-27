@@ -1,0 +1,74 @@
+{
+  "model": "Qwen3-1.7B BF16 (eager HF)",
+  "device": "AMD Radeon 8060S Graphics",
+  "torch": "2.13.0+rocm10.1.0",
+  "load_s": 1.65,
+  "memory_bytes": {
+    "before": {
+      "mem_info_vram_used": 191856640,
+      "mem_info_gtt_used": 41795584,
+      "mem_info_vram_total": 536870912,
+      "mem_info_gtt_total": 103079215104,
+      "MemAvailable": 128936251392,
+      "VmRSS": 854487040
+    },
+    "loaded": {
+      "mem_info_vram_used": 196698112,
+      "mem_info_gtt_used": 4602576896,
+      "mem_info_vram_total": 536870912,
+      "mem_info_gtt_total": 103079215104,
+      "MemAvailable": 123670687744,
+      "VmRSS": 1127931904
+    },
+    "end": {
+      "mem_info_vram_used": 196579328,
+      "mem_info_gtt_used": 4814028800,
+      "mem_info_vram_total": 536870912,
+      "mem_info_gtt_total": 103079215104,
+      "MemAvailable": 123141750784,
+      "VmRSS": 1469677568
+    }
+  },
+  "vram_before": {},
+  "vram_after_load": {},
+  "load_delta_bytes": {},
+  "peak_allocated_gib": 3.4856,
+  "peak_reserved_gib": 4.1543,
+  "requests": [
+    {
+      "request_id": "0",
+      "input_tokens": 512,
+      "output_tokens": 32,
+      "ttft_ms": 109.413,
+      "tpot_ms": 24.931,
+      "decode_tok_s": 40.11,
+      "e2e_ms": 882.259
+    },
+    {
+      "request_id": "1",
+      "input_tokens": 512,
+      "output_tokens": 32,
+      "ttft_ms": 104.542,
+      "tpot_ms": 24.844,
+      "decode_tok_s": 40.25,
+      "e2e_ms": 874.703
+    },
+    {
+      "request_id": "2",
+      "input_tokens": 512,
+      "output_tokens": 32,
+      "ttft_ms": 104.721,
+      "tpot_ms": 25.018,
+      "decode_tok_s": 39.97,
+      "e2e_ms": 880.28
+    }
+  ],
+  "hardware_validated": true,
+  "command": "HIP_VISIBLE_DEVICES=0 python3 code/part2-ai-design/chapter9-1/hw_replay.py --tag 395 --model /work/models/Qwen3-1.7B --workload results/e2e.requests.jsonl --out code/part1-modeling/chapter2/results/e2e_qwen1.7b_395.json",
+  "ttft_ms_p50": 104.721,
+  "ttft_ms_p99": 109.31916,
+  "tpot_ms_p50": 24.931,
+  "tpot_ms_p99": 25.01626,
+  "decode_tok_s_p50": 40.11,
+  "decode_tok_s_p99": 40.2472
+}

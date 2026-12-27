@@ -1,0 +1,15 @@
+{
+  "model": "models/qwen3-4b-q4_k_m.gguf",
+  "corpus": "code/part1-modeling/chapter4/eval/wikitext-2-test.txt",
+  "source": "code/part1-modeling/chapter4/results/395/built-ppl-q4_k_m",
+  "engine": "llama.cpp b7782 gfx1151, 37/37 layers on GPU",
+  "protocol": {
+    "chunk_tokens": 1024,
+    "batch": 512,
+    "first_logit_index": 512
+  },
+  "ppl": 13.6411,
+  "std": 0.12366,
+  "n_chunks": 291,
+  "n_tokens": 148701
+}

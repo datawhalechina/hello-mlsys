@@ -1,0 +1,15 @@
+{
+  "device": "Ryzen AI MAX+ 395 / Radeon 8060S gfx1151",
+  "date_utc": "2026-12-27",
+  "kernel": "7.0.0-44-generic",
+  "image": "rocm/vllm:rocm10.1.0_ubuntu24.04_py3.14-pytorch_2.13.0_vllm-0.29.0",
+  "digest": "sha256:e0ea9a10b729573ea8598bdc073bda0ea382fe1037eec7c0761b6fa7f46baaf4",
+  "torch": "2.13.0+rocm10.1.0",
+  "transformers": "5.18.0",
+  "vllm": "0.29.1.dev0+g98dff2a81.d20261002.rocm101",
+  "llama_cpp": "b7782, gfx1151 source build for inference, HIP bundle for quantization",
+  "vram_bytes": 536870912,
+  "gtt_bytes": 103079215104,
+  "energy_j_per_request": null,
+  "energy_note": "No calibrated board power for UMA"
+}

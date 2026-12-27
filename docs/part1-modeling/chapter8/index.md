@@ -342,6 +342,10 @@ python3 summarize_profiles.py \
   --vllm-trace /path/to/vllm-torch-trace.json
 ```
 
+::: tip 395 单机实测
+在 395 上沿用每点 200 条、256 入和 128 出的协议。并发 8 时，vLLM BF16 与 llama.cpp F16 的输出吞吐分别为 179.1 和 84.8 tok/s，首 token 延迟 P99 分别为 520 和 949 ms。并发 64 时，二者吞吐均继续上升，首 token 延迟 P99 均超过 4 秒。llama.cpp 的 800 条请求中有 35 条提前停止，吞吐按实际输出统计。详见 `framework-395` 的请求记录。
+:::
+
 ## 练习
 
 1. **FP8 KV 缓存与 128K 上下文容量**：在 Qwen3-4B（36 层，8 个 KV 头，单头维度 128）上，若改用 FP8 存储 KV 缓存（每元素 1 字节），128K（131,072 token）的单请求 KV 缓存占用会从 `18.00 GiB` 降到多少？加上 `7.49 GiB` 的 BF16 权重和 `5.05 GiB` 的 vLLM 运行时开销，能否装进 `23.98 GiB` 的 RX 7900 XTX？

@@ -1,0 +1,95 @@
+{
+  "model": "Qwen3-1.7B BF16 (eager HF)",
+  "device": "AMD Radeon 8060S Graphics",
+  "torch": "2.13.0+rocm10.1.0",
+  "load_s": 1.675,
+  "memory_bytes": {
+    "before": {
+      "mem_info_vram_used": 191856640,
+      "mem_info_gtt_used": 41795584,
+      "mem_info_vram_total": 536870912,
+      "mem_info_gtt_total": 103079215104,
+      "MemAvailable": 128736309248,
+      "VmRSS": 854433792
+    },
+    "loaded": {
+      "mem_info_vram_used": 195637248,
+      "mem_info_gtt_used": 4602576896,
+      "mem_info_vram_total": 536870912,
+      "mem_info_gtt_total": 103079215104,
+      "MemAvailable": 123678752768,
+      "VmRSS": 1128067072
+    },
+    "end": {
+      "mem_info_vram_used": 195362816,
+      "mem_info_gtt_used": 6718087168,
+      "mem_info_vram_total": 536870912,
+      "mem_info_gtt_total": 103079215104,
+      "MemAvailable": 121463566336,
+      "VmRSS": 1469865984
+    }
+  },
+  "vram_before": {},
+  "vram_after_load": {},
+  "load_delta_bytes": {},
+  "peak_allocated_gib": 4.8963,
+  "peak_reserved_gib": 5.8945,
+  "requests": [
+    {
+      "request_id": "p01",
+      "input_tokens": 48,
+      "output_tokens": 128,
+      "ttft_ms": 37.613,
+      "tpot_ms": 24.061,
+      "decode_tok_s": 41.56,
+      "e2e_ms": 3093.369
+    },
+    {
+      "request_id": "p02",
+      "input_tokens": 120,
+      "output_tokens": 128,
+      "ttft_ms": 51.732,
+      "tpot_ms": 24.18,
+      "decode_tok_s": 41.36,
+      "e2e_ms": 3122.606
+    },
+    {
+      "request_id": "p03",
+      "input_tokens": 512,
+      "output_tokens": 256,
+      "ttft_ms": 108.134,
+      "tpot_ms": 25.229,
+      "decode_tok_s": 39.64,
+      "e2e_ms": 6541.648
+    },
+    {
+      "request_id": "p04",
+      "input_tokens": 1024,
+      "output_tokens": 256,
+      "ttft_ms": 160.033,
+      "tpot_ms": 26.531,
+      "decode_tok_s": 37.69,
+      "e2e_ms": 6925.489
+    },
+    {
+      "request_id": "p05",
+      "input_tokens": 2048,
+      "output_tokens": 128,
+      "ttft_ms": 356.712,
+      "tpot_ms": 28.901,
+      "decode_tok_s": 34.6,
+      "e2e_ms": 4027.14
+    },
+    {
+      "request_id": "p06",
+      "input_tokens": 4096,
+      "output_tokens": 128,
+      "ttft_ms": 783.858,
+      "tpot_ms": 34.277,
+      "decode_tok_s": 29.17,
+      "e2e_ms": 5137.087
+    }
+  ],
+  "hardware_validated": true,
+  "command": "HIP_VISIBLE_DEVICES=0 python3 code/part2-ai-design/chapter9-1/hw_replay.py --model /work/models/Qwen3-1.7B --workload workloads/assistant_prompts.requests.jsonl --tag 395 --out results/91-3.json"
+}

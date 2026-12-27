@@ -581,6 +581,10 @@ python3 reconcile.py
 3. **核对速度差距与融合反量化（`results/reconciliation.json` + `results/kernel_trace_rx_9070_xt.json`）**：在 `reconciliation.json` 的 `speed` 字段下比较 `latency_vllm_fp8_e4m3_9070xt.json`（`meas_over_pred = 0.235`）与 `latency_llamacpp_q4_k_m_9070xt.json`（`meas_over_pred = 0.842`）；再查看 `dequant_decode_9070` 下的 `gpu_ms_per_step`、`standalone_dequant_pct`（均为 `0.0`）与 `exposed_over_t_mem_ms_per_step`，最后在 `kernel_trace_rx_9070_xt.json` 中对比 `rx_9070_xt_q8_0_prefill.gpu_total_ms`（`91.44`）与 `rx_9070_xt_q4_k_m_prefill.gpu_total_ms`（`99.94`）。
 4. **核对同引擎困惑度预算（`results/reconciliation.json`）**：查看 `ppl` 与 `ppl_summary` 字段，核对 `rel_vs_engine_base`、`within_budget_1.10` 以及 `cross_engine_offset`（`1.1534`），体会为何跨引擎基线不能混比。
 
+::: tip 395 单机实测
+固定 Qwen3-4B、512 入、128 出，预热 5 次后取 10 次中位数。llama.cpp 的 F16、Q8_0、Q4_K_M 分别达到 25.8、45.3、68.0 tok/s，WikiText-2 PPL 分别为 13.3486、13.3570、13.6411。Q4 加快解码，但首 token 从 211 ms 增至 241 ms。vLLM 的 BF16 和 FP8 分别为 26.9、2.4 tok/s，PPL 分别为 15.3492、15.4640。此次 FP8 走默认内核配置，不能外推至其他实现。两框架对窗口内的计分位置处理不同，PPL 仅在各自框架内比较。
+:::
+
 ## 练习
 
 1. 有一组 4 个浮点数 $x = [-0.40,\; 0.10,\; 0.60,\; 1.20]$，要求量化为 4 比特整数。

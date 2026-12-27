@@ -31,9 +31,16 @@
   HIP_VISIBLE_DEVICES=1 python3 bench_cal.py
 输出：results/cal_9070xt.json（含 stored_at 预测留痕）
 """
+import os
 import torch
 
 from common import (AI_RIDGE, BW, PEAK, env_block, now_iso, save_json, time_op)
+
+RYZEN = os.getenv("MLSYS_DEVICE") == "395"
+if RYZEN:
+    # Catalog v3 phase-0 sustained rates, not theoretical peaks.
+    PEAK, BW = 24e12, 210e9
+    AI_RIDGE = PEAK / BW
 
 CAL_GEMM = [2048, 4096, 5120, 8192]
 GEMM_FIT = {4096, 5120}          # 计算甜区（η 拟合点）
@@ -196,7 +203,9 @@ def main():
 
     # ---------- 5) 汇总 ----------
     res["holdout_err_pct"] = {k: v["pred_err_pct"] for k, v in hold.items()}
-    p = save_json("cal_9070xt.json", res)
+    if RYZEN:
+        res["baseline"] = "catalog v3 ryzen-ai-max-395 phase0 FP16 and copy rates, BF16 experiment"
+    p = save_json("cal_395.json" if RYZEN else "cal_9070xt.json", res)
     print(f"fit: eta={fit['eta']}  beta={fit['beta']}  (stored {fit['stored_at']})")
     print(f"  eta fit pts {fit['fit_points']['eta']} : { {k:v for k,v in fit['eta_points'].items()} }")
     print(f"  beta fit pts {fit['fit_points']['beta']}")

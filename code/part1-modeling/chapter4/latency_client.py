@@ -19,6 +19,7 @@
 """
 import argparse
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -80,7 +81,7 @@ def one_run(base_url, model, prompt, max_tokens, t_ref=None):
     return {"ttft_ms": round(ttft, 2),
             "tpot_ms": round(tpot, 3) if tpot else None,
             "n_out": len(arrivals),
-            "wall_s": round((arrivals[-1] - t_start), 3),
+            "wall_s": round(arrivals[-1], 3),
             "prompt_tokens": prompt_tokens,
             "intervals_ms": [round(x, 3) for x in intervals]}
 
@@ -97,6 +98,8 @@ class VramSampler(threading.Thread):
         self.samples = []
 
     def _read(self):
+        if os.getenv("MLSYS_DEVICE") == "395":
+            return int(Path("/sys/class/drm/card0/device/mem_info_vram_used").read_text()) / 2**30
         try:
             out = subprocess.run(["rocm-smi", "--showmeminfo", "vram"],
                                  capture_output=True, text=True, timeout=5).stdout
@@ -189,7 +192,7 @@ def main():
             "inter_request_gap_s": 1.0,
             "ttft_def": "请求发出 → 首 token 到达（ms）",
             "tpot_def": "后续 token 到达间隔的中位数（ms）",
-            "vram_sample": f"rocm-smi GPU[{args.vram_gpu}] @4Hz 峰值（设备口径）",
+            "vram_sample": "sysfs dedicated VRAM only (UMA excluded)" if args.tag.endswith("_395") else f"rocm-smi GPU[{args.vram_gpu}] @4Hz 峰值（设备口径）",
         },
         "runs": runs,
         "aggregate": {

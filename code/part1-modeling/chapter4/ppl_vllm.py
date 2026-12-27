@@ -20,6 +20,7 @@ import sys
 import time
 from pathlib import Path
 
+import os
 import torch
 from transformers import AutoTokenizer
 from vllm import LLM, SamplingParams
@@ -46,7 +47,7 @@ def main():
 
     t0 = time.time()
     llm = LLM(model=MODEL, dtype="bfloat16", enforce_eager=True,
-              max_model_len=CHUNK + 8, gpu_memory_utilization=0.9, seed=42,
+              max_model_len=CHUNK + 8, gpu_memory_utilization=float(os.getenv("MLSYS_PPL_UTIL", "0.9")), seed=42,
               max_logprobs=n_vocab)  # 0.29 默认上限 20；补算路径要拉全词表
     init_s = round(time.time() - t0, 1)
 
@@ -110,7 +111,7 @@ def main():
             "torch": torch.__version__,
             "gpu": torch.cuda.get_device_name(0),
             "vram_gib": round(torch.cuda.get_device_properties(0).total_memory / 2**30, 2),
-            "note": "HIP_VISIBLE_DEVICES=1 → 宿主 9070 XT",
+            "note": f"HIP_VISIBLE_DEVICES={os.getenv('HIP_VISIBLE_DEVICES')}",
         },
         "engine_init_s": init_s,
         "wall_s": round(time.time() - t0, 1),
