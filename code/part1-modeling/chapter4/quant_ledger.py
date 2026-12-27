@@ -22,13 +22,14 @@
 量化档案（bpw = data + scale 开销，B/element，仅量化张量）：
   bf16      2.0     vLLM（HF bf16 checkpoint）；llama.cpp F16 GGUF 作引擎对照
   int8_w8a16 1.125  llama.cpp Q8_0（32 元素块：32B q8 + 4B scale）
-  int4_w4a16 0.625  llama.cpp Q4_K_M（混合 2/3 Q4_K 0.59375 + 1/3 Q5_K 0.6875）
-  fp8_e4m3   1.0625 e4m3 + per-128 块 fp8 scale（0.0625）——not_covered：本机无 FP8 样本/路径
+  int4_w4a16 0.625  llama.cpp Q4_K_M（实测 Q4_K+Q6_K 混合；账本保守取 0.625 B/param）
+  fp8_e4m3   1.0625 e4m3 + per-128 块 fp8 scale（0.0625）——账本按 W8A16 建模；官方 FP8 checkpoint 实际走 W8A8 路径
   fp4_nvfp4  0.5625 fp4 + per-16 块 fp8 scale（0.0625）——not_covered：RDNA 无 FP4 路径
 
-GGUF 感知：llama.cpp 约定 1D 归一化张量与嵌入保持 f16，故
-  N_f16held = embed_tokens + lm_head(若 untied) + norms + final_norm
-朴素公式 W_naive 假设全部参数同 bpw —— 两口径差值即「嵌入占比」的账（正文用）。
+GGUF 感知：为突出「大量非矩阵参数未被整齐压到 4bit」的影响，账本保守假设
+  嵌入/lm_head/norms 保持 f16，N_f16held = embed_tokens + lm_head + norms + final_norm。
+  真实 GGUF 会更激进制：Q8_0 把嵌入也量化；Q4_K_M 将 token_embd 与部分层张量升到 Q6_K，
+  仅 norms 保持 F32。朴素公式 W_naive 假设全部参数同 bpw，用于量化差异量级（正文说明对照）。
 
 硬件常数：9070 XT 用 Ch2 校准（η=0.6243/β=0.9054，cal_9070xt.json）；
 7900 XTX 为辅助对照，名义常数 + 复用 9070 系数（未校准，仅方向性）。
@@ -61,12 +62,12 @@ PROFILES = {
     },
     "int4_w4a16": {
         "bpw": 0.625, "ops_dequant": 4,
-        "engine": "llama.cpp Q4_K_M（混合 4/5bit k-quant）",
+        "engine": "llama.cpp Q4_K_M（Q4_K/Q6_K 混合，norms 为 F32）",
         "covered": True,
     },
     "fp8_e4m3": {
         "bpw": 1.0625, "ops_dequant": 1,
-        "engine": "not_covered：本机无 FP8 样本/路径（9070 XT 有 ai_f8 但无预量化 checkpoint）",
+        "engine": "not_covered：账本按 W8A16 建模；官方 FP8 checkpoint 实际走 W8A8 路径",
         "covered": False,
     },
     "fp4_nvfp4": {
@@ -76,7 +77,7 @@ PROFILES = {
     },
 }
 
-# GGUF 保持 f16 的张量（llama.cpp 量化约定）
+# 账本为说明嵌入/归一化开销而保守假设保持 f16 的张量（非所有真实 GGUF 的固定规则）
 F16_HELD = ("embed_tokens", "lm_head", "norms_total", "final_norm")
 
 # --- 预算（写明、可调；Feishu CH4「哪个约束先被打破」判定用）---

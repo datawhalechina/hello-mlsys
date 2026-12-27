@@ -5,23 +5,30 @@
   1. 显存账本（推理口径）：三方案每 rank 水位（权重/KV/激活缓冲/运行时预留）
      × 在盘 Qwen3-4B 与公开 config Qwen3-8B/14B/32B × 9070 XT 15.9 GiB /
      W7900D 48 GB（TODO 占位）；含"显存冗余"指标（P 卡上权重总占用 vs 单份）；
-  2. 通信时间占比：每 step T_comm/(t_step+T_comm)
+  2. 通信占比保守上界：每 step T_comm/(t_step+T_comm)
      —— DP=0（推理口径，副本独立）；TP=逐层 2×Ring-AR（Megatron 口径）；
-     PP=激活 p2p + 流水线气泡 (P−1)/(m+P−1)（GPipe 稳态口径）；
+     PP=激活 p2p + 有限批 GPipe 气泡 (P−1)/(m+P−1)；
      计算时间 t_step = F(N)/(P·PEAK·η)（Ch2 常数）—— 三方案每 rank 同值，
      差异全在显存与通信；
-  3. 判定条件（"切分收益被通信吃掉"）：
-     —— TP：prefill 占比随 S 的曲线 + share≤10% 的最小 S（S_min）；
-        decode（N=B）占比 vs B；
-     —— PP：气泡比 (P−1)/(m+P−1) 表 + 气泡≤10% 所需 m_min = 9(P−1)；
-     —— 跨节点：节点内（PCIe/NVLink）vs 跨节点（RoCE 100G）占比对比，
-        "TP 组必须限制在同一节点内"判定；holdout = Qwen3-32B（用后即烧）；
+     **口径**：t_step 取理论峰值算力，是计算时间下界，因此 share 是通信占比的
+     保守上界。share≤10% 可由该上界证明达标；share>10% 只表示无法由该上界
+     证明达标，不能据此断言实际必然高于 10% 或方案不可行。仅显存容量超限时
+     才把方案标为不可行。
+  3. 判定条件（按保守上界筛选）：
+     —— TP：prefill 占比随 S 的曲线 + 网格内首次可由上界证明 ≤10% 的最小 S；
+        decode（N=B）占比上界 vs B；
+     —— PP：有限批 GPipe 在本轮结束前排空的气泡比 (P−1)/(m+P−1) +
+        气泡≤10% 所需 m_min = 9(P−1)；持续 Decode 稳态无需逐轮排空，
+        只需 m ≥ P 个在途微批；
+     —— 跨节点：节点内（PCIe/NVLink）vs 跨节点（RoCE 100G）占比上界对比，
+        按上界判据输出 verdict_basis；holdout = Qwen3-32B（用后即烧）；
   4. 边界场景（Feishu 实验项 ②）：8B 卡 16 GB 边界 / 14B 卡 2×16 GB 与 48 GB
      （TODO 占位）的可行性矩阵 → 切分决策输入；
-  5. 训练口径对照（Feishu 核心内容：DP 梯度同步 / FSDP）：16B/param 账本 +
-     每 step 梯度 AR / 逐层 all-gather 占比；
-  6. animation_data：动画演示数据源（每 rank 显存水位段 + TP 单层通信时序 +
-     PP 气泡 Gantt），供 docs 交互动画消费。
+  5. 训练口径对照（Feishu 核心内容：DP 梯度同步 / FSDP）：标准混合精度
+     16 B/param（FP32 梯度条件下 18 B/param）账本 + 每 step 梯度 AR /
+     逐层 all-gather 占比；
+  6. animation_data：交互动画尚未上线；数据暂存为每 rank 显存水位段 + TP 单层通信时序 +
+     PP 气泡 Gantt，当前正文以表格与静态图呈现。
 
 公式与 Ch5 同源（ring_ar_s/allgather_s/p2p_s + nominal 拓扑档案 + v100x2 实测档）；
 计算口径与 Ch1/Ch2 同源（PEAK_TFLOPS×η）。FLOPs 逐层精确分解（Ch5 32·N·D² 同族）。
@@ -34,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import common  # noqa: E402
 
 GIB = 2 ** 30
-COMMBUDGET_PCT = 10.0            # 工程预算：通信占比上限（正文注明为工程惯例，非标准）
+COMMBUDGET_PCT = 10.0            # 工程预算：通信占比上界不超过 10%（工程惯例，非标准）
 S_GRID = [2 ** k for k in range(0, 16)]          # 1 .. 32768 tokens
 B_GRID = [1, 2, 4, 8, 16, 32]
 M_GRID = [1, 2, 4, 8, 16, 32]                    # PP 微批数
@@ -141,7 +148,10 @@ def step_time(c: dict, n_tok: int, seq: int, p: int, scheme: str) -> dict:
 # ---------------- 通信时间占比 ----------------
 
 def tp_comm(c: dict, n_tok: int, seq: int, p: int, topo: str) -> dict:
-    """TP=P 每 step：逐层 2×Ring-AR（payload = N·d·bf16，Megatron 口径）。"""
+    """TP=P 每 step：逐层 2×Ring-AR（payload = N·d·bf16，Megatron 口径）。
+
+    share_pct 由理论峰值算力对应的计算时间下界得到，是通信占比的保守上界。
+    """
     prof = common.TOPOLOGY[topo]
     payload = n_tok * c["hidden"] * common.BYTES_ELEM
     t_ar = common.ring_ar_s(p, payload, prof["alpha_us"], prof["bw_gbps"])
@@ -161,8 +171,9 @@ def pp_comm(c: dict, n_tok: int, p: int, m: int, topo: str) -> dict:
 
     m=1（单流无重叠）：总时间 = P·t_step + (P−1)·T_p2p，
       占比 = (P−1)·T_p2p / 总时间（传输开销口径）；
-    m≥2（GPipe 稳态，m 微批）：气泡比 = (P−1)/(m+P−1)（计算侧空转口径，
-      与带宽无关——气泡只由级数与微批数决定）+ 摊薄后的 p2p 项。
+    m≥2（有限批 GPipe，本轮结束前排空）：气泡比 =
+      (P−1)/(m+P−1)（计算侧空转口径，与带宽无关）。
+    持续 Decode 稳态无需逐轮排空，只需至少 m≥P 个在途微批。
     """
     prof = common.TOPOLOGY[topo]
     payload = n_tok * c["hidden"] * common.BYTES_ELEM
@@ -174,19 +185,29 @@ def pp_comm(c: dict, n_tok: int, p: int, m: int, topo: str) -> dict:
     if m == 1:
         total = p * t_step + (p - 1) * t_p2p
         share = (p - 1) * t_p2p / total
+        scope = "single_stream_transfer"
+        caliber = "m=1（单流）：P2P 传输开销占比"
     else:
         bubble = (p - 1) / (m + p - 1)
-        # 稳态每 step 有效时间 = t_step·(m+P−1)/m 中占 t_step 的比例 = m/(m+P−1)
+        # 有限批 GPipe 在本轮结束前排空时，总拍数为 m+P−1。
         share = bubble
+        scope = "finite_batch_gpipe"
+        caliber = ("m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；"
+                   "持续 Decode 稳态只需 m≥P 个在途微批")
     return {"topo": topo, "m": m, "payload_mb": round(payload / 2 ** 20, 3),
             "t_p2p_ms": round(t_p2p * 1e3, 4),
             "t_step_ms": round(t_step * 1e3, 4),
             "bubble_or_transfer_share_pct": round(share * 100, 3),
-            "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"}
+            "scope": scope,
+            "steady_streaming_decode_min_inflight_m": p,
+            "caliber": caliber}
 
 
 def tp_smin(c: dict, p: int, topo: str, budget: float = COMMBUDGET_PCT) -> float | None:
-    """prefill（B=1）share≤budget 的最小序列长 S（网格内；带宽主导区近似单调）。"""
+    """在 S_GRID 内查找 prefill 通信占比上界首次 ≤ budget 的最小序列长 S。
+
+    该结果是“网格内可由保守上界证明达标”的最小 S，不表示实际通信必然达标。
+    """
     for s in S_GRID:
         r = tp_comm(c, s, s, p, topo)
         if r["share_pct"] <= budget:
@@ -196,15 +217,18 @@ def tp_smin(c: dict, p: int, topo: str, budget: float = COMMBUDGET_PCT) -> float
 
 def crossnode_verdict(c: dict, p: int, batch: int, seq_ctx: int = 4096,
                       budget: float = COMMBUDGET_PCT) -> dict:
-    """"TP 组必须限制在同一节点内"判定，双工作负载各判一次：
-      decode（N=B，ctx=seq_ctx）：share 对 B 平移不变（t_comm、t_comp 均 ∝N）；
-      prefill（B=1，N=S=seq_ctx）：计算含 S² 注意力项，share 随 S 下降——
-        "必须同节点"判定实际落在这个区间。
-    三档标签：
-      infeasible_even_innode：连最优节点内链路（NVLink）都 > 预算
-        → 该规模+负载下 TP 不可行，与拓扑无关，需降 P 或改 PP；
-      must_innode：最优节点内 ≤ 预算 < 跨节点 → TP 仅节点内可行；
-      crossnode_ok：两档都 ≤ 预算（本数据集未出现，如实留空）。
+    """按通信占比保守上界筛选 TP 的节点内 / 跨节点可达性，双工作负载各判一次。
+
+    decode（N=B，ctx=seq_ctx）：share 对 B 平移不变（t_comm、t_comp 均 ∝N）；
+    prefill（B=1，N=S=seq_ctx）：计算含 S² 注意力项，share 随 S 下降。
+
+    三档标签均为“该保守上界能否证明达标”的判据，而不是实测不可行判定：
+      cannot_prove_even_innode：最优节点内链路（NVLink）的上界也 > budget，
+        无法由该上界证明节点内达标；
+      innode_can_prove_from_upper_bound：最优节点内上界 ≤ budget < 跨节点上界，
+        可由该上界证明节点内达标，但无法证明跨节点达标；
+      crossnode_can_prove_from_upper_bound：节点内与跨节点上界都 ≤ budget，
+        可由该上界证明跨节点达标（本数据集未出现，如实留空）。
     """
     out = {"p": p, "batch": batch, "seq_ctx": seq_ctx}
     for wl, (n_tok, seq) in {"decode": (batch, seq_ctx),
@@ -215,14 +239,17 @@ def crossnode_verdict(c: dict, p: int, batch: int, seq_ctx: int = 4096,
         inn = min(r["share_pct"] for k, r in rows.items() if k.startswith("innode"))
         cross = rows["cross_roce100g"]["share_pct"]
         if inn > budget:
-            verdict = "infeasible_even_innode"
+            verdict = "cannot_prove_even_innode"
         elif cross > budget:
-            verdict = "must_innode"
+            verdict = "innode_can_prove_from_upper_bound"
         else:
-            verdict = "crossnode_ok"
+            verdict = "crossnode_can_prove_from_upper_bound"
         out[wl] = {"shares_pct": {k: r["share_pct"] for k, r in rows.items()},
                    "best_innode_pct": inn, "crossnode_pct": cross,
-                   "verdict": verdict, "detail": rows}
+                   "verdict": verdict,
+                   "verdict_basis":
+                       "comm_share_upper_bound_from_compute_lower_bound",
+                   "detail": rows}
     return out
 
 
@@ -230,7 +257,8 @@ def crossnode_verdict(c: dict, p: int, batch: int, seq_ctx: int = 4096,
 
 def training_caliber(c: dict, p: int, n_tok: int, seq: int) -> dict:
     """Feishu 核心内容：DP 显存冗余与梯度同步；FSDP 切分 + 逐层 all-gather。
-    混合精度 Adam：16 B/param（2 fp16 W + 2 fp16 grad + 4 fp32 master + 8 fp32 m/v）。"""
+    混合精度 Adam：16 B/param（2 fp16 W + 2 fp16 grad + 4 fp32 master + 8 fp32 m/v）；
+    若梯度用 FP32 存储，则为 18 B/param（2 + 4 + 4 + 8）。"""
     w = common.weight_params(c)["total"]
     hw = common.HARDWARE["9070xt"]
     peak_eta = hw["peak_tflops"] * 1e12 * hw["eta"]
@@ -254,6 +282,7 @@ def training_caliber(c: dict, p: int, n_tok: int, seq: int) -> dict:
     return {
         "n_tok": n_tok, "seq": seq, "p": p,
         "bytes_per_param_mixed_precision": 16,
+        "bytes_per_param_mixed_precision_fp32_grad": 18,
         "dp": {"per_rank_gib": round(dp_mem, 3),
                "grad_ar_payload_gib": round(grad_payload / GIB, 3),
                "t_ar_ms": round(t_ar * 1e3, 3),
@@ -297,15 +326,17 @@ def animation_data(mname: str, c: dict, vram_gib: float, p: int, batch: int, seq
                 "n_layers": c["n_layers"],
                 "payload_mb": round(payload / 2 ** 20, 2),
                 "topo": "pcie4_x16"}
-    # PP 气泡 Gantt：P=4（演示口径，真机仅 P=2）、m=8 微批，GPipe 稳态
+    # PP 气泡 Gantt：P=4（演示口径，真机仅 P=2）、m=8 微批，有限批 GPipe 本轮排空
     p_g, m_g = 4, 8
     t_stage = common.fwd_flops(c, seq, seq) / (
         p_g * common.HARDWARE["9070xt"]["peak_tflops"] * 1e12
         * common.HARDWARE["9070xt"]["eta"]) * 1e3
     pp_gantt = {"p": p_g, "m": m_g, "t_stage_ms": round(t_stage, 3),
                 "bubble_pct": round((p_g - 1) / (m_g + p_g - 1) * 100, 2),
-                "note": "GPipe 稳态：每 stage 先等 (P−1) 个微批进入（气泡区），"
-                        "之后连续流水；气泡比与带宽无关"}
+                "scope": "finite_batch_gpipe",
+                "steady_streaming_decode_min_inflight_m": p_g,
+                "note": "有限批 GPipe 本轮排空：每 stage 先等 (P−1) 个微批进入，"
+                        "本轮结束前排空；持续 Decode 稳态只需 m≥P 个在途微批"}
     return {"model": mname, "card_gib": vram_gib, "p": p,
             "workload": {"batch": batch, "seq": seq},
             "memory": {s: {"per_rank_gib": mem[s]["per_rank_gib"],
@@ -338,9 +369,10 @@ def main():
                      "note": "固定服务负载：batch B=8 × 上下文 S=4096，跨方案可比"},
         "comm_budget_pct": COMMBUDGET_PCT,
         "formulas": {
-            "t_step": "t_step = F(N)/(P·PEAK·η)（三方案每 rank 同值；PP 末 rank 多 lm_head）",
-            "tp_comm": "逐层 2×Ring-AR，payload = N·d·bf16（Megatron 口径）",
-            "pp_bubble": "GPipe 稳态气泡比 = (P−1)/(m+P−1)（与带宽无关）；m=1 单流：(P−1)·T_p2p 传输项",
+            "t_step": "t_step = F(N)/(P·PEAK·η)（三方案每 rank 同值；PP 末 rank 多 lm_head）；理论峰值算力给出计算时间下界",
+            "tp_comm": "逐层 2×Ring-AR，payload = N·d·bf16（Megatron 口径）；share_pct 是由计算下界得到的通信占比保守上界",
+            "comm_share": "share = T_comm/(T_comm+T_comp)；T_comp 为理论算力下界，故 share 为保守上界。share≤10% 可由该上界证明达标，share>10% 仅表示无法由该上界证明达标",
+            "pp_bubble": "有限批 GPipe（本轮结束前排空）气泡比 = (P−1)/(m+P−1)（与带宽无关）；持续 Decode 稳态无需排空，仅需 m≥P 个在途微批；m=1 单流为 (P−1)·T_p2p 传输项",
             "dp_inference": "副本独立，前向通信 = 0（训练口径见 training_caliber）",
             "flops": "逐层精确：2N(d·d_q+2d·d_kv+d_q·d)+6N·d·inter+4N·S·d_q，+2N·V·d（lm_head）",
         },
@@ -403,9 +435,13 @@ def main():
     j = {}
     for mname, c in models.items():
         j[mname] = {
+            "tp_smin_prefill_scope":
+                "网格内通信占比上界阈值结果，仅在结果≤10%时可证明达标",
             "tp_smin_prefill": {
                 f"p{p}_{t}": tp_smin(c, p, t) for p in P_GRID for t in common.TOPOLOGY},
             "pp_bubble": {f"p{p}": {"m_min_for_10pct": 9 * (p - 1),
+                                    "scope": "finite_batch_gpipe",
+                                    "steady_streaming_decode_min_inflight_m": p,
                                     "table": {m: round((p - 1) / (m + p - 1) * 100, 2)
                                               for m in M_GRID}} for p in P_GRID},
         }

@@ -1,6 +1,6 @@
 {
   "environment": {
-    "timestamp_utc": "2026-11-09T04:53:31Z",
+    "timestamp_utc": "2026-12-27T05:22:49Z",
     "container": "ch4-mlsys",
     "llama_cpp": "version: 0.9.0-dev (build 1, commit 3ed7284)",
     "host_cpu": {
@@ -23,7 +23,8 @@
     "threads": 12,
     "reps": 5,
     "warmup": "1（llama-bench 内置）",
-    "gpu_selection": "HIP_VISIBLE_DEVICES=1（容器内设备号 1 = 9070 XT）"
+    "gpu_selection": "HIP_VISIBLE_DEVICES=1（容器内设备号 1 = 9070 XT）",
+    "cpu_gpu_isolation": "HIP_VISIBLE_DEVICES=、ROCR_VISIBLE_DEVICES=（显式屏蔽全部 GPU）"
   },
   "runs": {
     "cpu": {
@@ -35,17 +36,17 @@
         "n_threads": 12,
         "flash_attn": -1,
         "cpu_info": "AMD Ryzen 9 3900X 12-Core Processor",
-        "gpu_info": "AMD Radeon RX 7900 XTX, AMD Radeon RX 9070 XT",
+        "gpu_info": "",
         "model_type": "qwen3 0.6B F16",
-        "avg_ts": 3015.198371,
-        "median_ts": 3344.53,
-        "stddev_ts": 780.102068,
+        "avg_ts": 453.032241,
+        "median_ts": 464.725,
+        "stddev_ts": 18.589725,
         "samples_ts": [
-          1624.62,
-          3344.53,
-          3416.38,
-          3426.74,
-          3263.72
+          467.382,
+          464.725,
+          430.045,
+          435.589,
+          467.42
         ]
       },
       "tg128": {
@@ -55,17 +56,17 @@
         "n_threads": 12,
         "flash_attn": -1,
         "cpu_info": "AMD Ryzen 9 3900X 12-Core Processor",
-        "gpu_info": "AMD Radeon RX 7900 XTX, AMD Radeon RX 9070 XT",
+        "gpu_info": "",
         "model_type": "qwen3 0.6B F16",
-        "avg_ts": 17.105389,
-        "median_ts": 17.1635,
-        "stddev_ts": 0.177921,
+        "avg_ts": 16.675314,
+        "median_ts": 16.6586,
+        "stddev_ts": 0.128101,
         "samples_ts": [
-          17.2498,
-          16.86,
-          17.2705,
-          16.9832,
-          17.1635
+          16.4901,
+          16.6379,
+          16.6586,
+          16.7723,
+          16.8176
         ]
       }
     },
@@ -80,15 +81,15 @@
         "cpu_info": "AMD Ryzen 9 3900X 12-Core Processor",
         "gpu_info": "AMD Radeon RX 9070 XT",
         "model_type": "qwen3 0.6B F16",
-        "avg_ts": 28052.661336,
-        "median_ts": 29984.5,
-        "stddev_ts": 3366.480594,
+        "avg_ts": 27970.725377,
+        "median_ts": 28852,
+        "stddev_ts": 3261.86142,
         "samples_ts": [
-          22308.6,
-          27741.3,
-          29984.5,
-          30053.7,
-          30175.2
+          22484.9,
+          27750.5,
+          28852,
+          30389.7,
+          30376.5
         ]
       },
       "tg128": {
@@ -100,31 +101,31 @@
         "cpu_info": "AMD Ryzen 9 3900X 12-Core Processor",
         "gpu_info": "AMD Radeon RX 9070 XT",
         "model_type": "qwen3 0.6B F16",
-        "avg_ts": 162.070575,
-        "median_ts": 162.28,
-        "stddev_ts": 1.379391,
+        "avg_ts": 170.206806,
+        "median_ts": 171.028,
+        "stddev_ts": 2.190403,
         "samples_ts": [
-          159.757,
-          162.072,
-          163.089,
-          163.154,
-          162.28
+          166.686,
+          169.542,
+          171.028,
+          171.785,
+          171.993
         ]
       }
     }
   },
   "summary": {
     "pp512_tok_s": {
-      "cpu": 3344.53,
-      "gpu_9070xt": 29984.5,
-      "gpu_over_cpu": 8.97
+      "cpu": 464.725,
+      "gpu_9070xt": 28852,
+      "gpu_over_cpu": 62.08
     },
     "tg128_tok_s": {
-      "cpu": 17.1635,
-      "gpu_9070xt": 162.28,
-      "gpu_over_cpu": 9.45,
+      "cpu": 16.6586,
+      "gpu_9070xt": 171.028,
+      "gpu_over_cpu": 10.27,
       "torch_eager_9070xt": 34.13239335921934,
-      "llamacpp_gpu_over_torch_gpu": 4.75
+      "llamacpp_gpu_over_torch_gpu": 5.01
     }
   },
   "cross_reference_torch_9070xt": {

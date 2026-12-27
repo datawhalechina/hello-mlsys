@@ -18,6 +18,7 @@
 输出：results/mem_real_9070xt.json
 """
 import argparse
+import gc
 import json
 import os
 import sys
@@ -61,9 +62,10 @@ def load_model(path: str):
                                                 attn_implementation="sdpa").cuda().eval()
 
 
-def free_model(m):
-    del m
+def release_model():
+    """在调用方已删除模型引用后，归还其显存块。"""
     torch.cuda.synchronize()
+    gc.collect()
     torch.cuda.empty_cache()
 
 
@@ -104,7 +106,8 @@ def sec_b(res):
         r = res["b_weights"][key]
         print(f"B {key}: formula {r['formula_gib']} GiB | torch alloc {r['torch_allocated_gib']} | "
               f"{COUNTER} Δ {r[DELTA]} GiB", flush=True)
-        free_model(m)
+        del m
+        release_model()
         base_used = device_memory()["used_gib"]
 
 
@@ -115,8 +118,7 @@ def sec_c(res):
                        ("4B", model_cfg(MODEL_4B), (4096, 8192))):
         if tensors:          # 上一个模型的池子必须先真正释放再读基线
             del tensors, k, v
-            torch.cuda.synchronize()
-            torch.cuda.empty_cache()
+            release_model()
         rows = []
         base = device_memory()["used_gib"]
         base_alloc = torch.cuda.memory_allocated()
@@ -142,8 +144,7 @@ def sec_c(res):
         res["c_kv_growth"][key] = rows
     if tensors:
         del tensors, k, v
-        torch.cuda.synchronize()
-        torch.cuda.empty_cache()
+        release_model()
 
 
 def sec_d(res):
@@ -175,7 +176,8 @@ def sec_d(res):
     print(f"D prefill S={s_prefill}: peak {res['d_prefill_peak']['peak_allocated_gib']} | "
           f"steady {res['d_prefill_peak']['steady_allocated_gib']} | "
           f"spike {res['d_prefill_peak']['activation_spike_gib']} GiB", flush=True)
-    free_model(m)
+    del m
+    release_model()
 
 
 def sec_e(res):

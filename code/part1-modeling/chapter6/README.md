@@ -17,3 +17,10 @@
 4. **云 GPU**：`04_cloud_gpu_tp_pp_vram_gpu.ipynb`（单卡真实显存降幅测量与可选双卡 NCCL/RCCL TP=2 实测）
 
 > 历史脚本与实验底稿已归档至 `runs/archive/chapter6/`。
+
+## 口径说明
+
+- `parallel_ledger.json` 中的通信占比以理论计算时间下界为分母基准，因此是**保守上界**：`share ≤ 10%` 可由该上界证明达标，`share > 10%` 只表示无法由该上界证明达标，不应当作实测超标或方案不可行。
+- 流水线气泡公式 $(P-1)/(m+P-1)$ 对应**有限批 GPipe、本轮结束前排空**；持续 Decode 稳态无需逐轮排空，只需至少 $m \ge P$ 个在途微批。
+- 训练态静态模型状态按标准混合精度 Adam 的 `16 B/param` 计；若梯度以 FP32 存储，则为 `18 B/param`。
+- 交互动画尚未上线，当前以正文表格和 `docs/part1-modeling/chapter6/images/` 下的静态图呈现同一口径的数据。

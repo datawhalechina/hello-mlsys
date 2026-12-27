@@ -7,7 +7,7 @@
   2 给"没有 GPU 的学员"一条可复现的 CPU 预测入口（飞书 C01 缺口"补 CPU 预测入口"的落点）。
 
 方法：llama-bench 默认双测（pp512 预填充 + tg128 逐 token 生成，batch=1），各 -r 5，
-  - CPU  ：-ngl 0（0 层上卡=纯 CPU），-t 12（物理核数；SMT 对 GEMM 帮助有限）
+  - CPU  ：-ngl 0（0 层上卡）并显式清空 HIP/ROCR 可见设备，-t 12（物理核数；SMT 对 GEMM 帮助有限）
   - 9070 XT：HIP_VISIBLE_DEVICES=1（容器内设备号 1）+ -ngl 999（全部层上卡）
 取每条的 avg_ts（tok/s）。再与 Ch1 的 torch sdpa eager 9070 XT B=1 decode 数字并表，
 交叉参考"引擎差异"（llama.cpp 与 torch eager 不是同一套 kernel）。
@@ -150,8 +150,9 @@ def main():
         "reps": REPS,
         "warmup": "1（llama-bench 内置）",
         "gpu_selection": f"HIP_VISIBLE_DEVICES={GPU_IDX}（容器内设备号 1 = 9070 XT）",
+        "cpu_gpu_isolation": "HIP_VISIBLE_DEVICES=、ROCR_VISIBLE_DEVICES=（显式屏蔽全部 GPU）",
     }
-    cpu = run_bench(0)
+    cpu = run_bench(0, env={"HIP_VISIBLE_DEVICES": "", "ROCR_VISIBLE_DEVICES": ""})
     gpu = run_bench(999, env={"HIP_VISIBLE_DEVICES": str(GPU_IDX)})
     ch1 = ch1_torch_ref()
 

@@ -9,9 +9,10 @@
   },
   "comm_budget_pct": 10.0,
   "formulas": {
-    "t_step": "t_step = F(N)/(P·PEAK·η)（三方案每 rank 同值；PP 末 rank 多 lm_head）",
-    "tp_comm": "逐层 2×Ring-AR，payload = N·d·bf16（Megatron 口径）",
-    "pp_bubble": "GPipe 稳态气泡比 = (P−1)/(m+P−1)（与带宽无关）；m=1 单流：(P−1)·T_p2p 传输项",
+    "t_step": "t_step = F(N)/(P·PEAK·η)（三方案每 rank 同值；PP 末 rank 多 lm_head）；理论峰值算力给出计算时间下界",
+    "tp_comm": "逐层 2×Ring-AR，payload = N·d·bf16（Megatron 口径）；share_pct 是由计算下界得到的通信占比保守上界",
+    "comm_share": "share = T_comm/(T_comm+T_comp)；T_comp 为理论算力下界，故 share 为保守上界。share≤10% 可由该上界证明达标，share>10% 仅表示无法由该上界证明达标",
+    "pp_bubble": "有限批 GPipe（本轮结束前排空）气泡比 = (P−1)/(m+P−1)（与带宽无关）；持续 Decode 稳态无需排空，仅需 m≥P 个在途微批；m=1 单流为 (P−1)·T_p2p 传输项",
     "dp_inference": "副本独立，前向通信 = 0（训练口径见 training_caliber）",
     "flops": "逐层精确：2N(d·d_q+2d·d_kv+d_q·d)+6N·d·inter+4N·S·d_q，+2N·V·d（lm_head）"
   },
@@ -1614,7 +1615,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.4975,
           "bubble_or_transfer_share_pct": 0.462,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p2_m2": {
           "topo": "pcie4_x16",
@@ -1623,7 +1626,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.4975,
           "bubble_or_transfer_share_pct": 33.333,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m4": {
           "topo": "pcie4_x16",
@@ -1632,7 +1637,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.4975,
           "bubble_or_transfer_share_pct": 20.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m8": {
           "topo": "pcie4_x16",
@@ -1641,7 +1648,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.4975,
           "bubble_or_transfer_share_pct": 11.111,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m16": {
           "topo": "pcie4_x16",
@@ -1650,7 +1659,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.4975,
           "bubble_or_transfer_share_pct": 5.882,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m32": {
           "topo": "pcie4_x16",
@@ -1659,7 +1670,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.4975,
           "bubble_or_transfer_share_pct": 3.03,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m1": {
           "topo": "pcie4_x16",
@@ -1668,7 +1681,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.2487,
           "bubble_or_transfer_share_pct": 1.374,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p4_m2": {
           "topo": "pcie4_x16",
@@ -1677,7 +1692,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.2487,
           "bubble_or_transfer_share_pct": 60.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m4": {
           "topo": "pcie4_x16",
@@ -1686,7 +1703,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.2487,
           "bubble_or_transfer_share_pct": 42.857,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m8": {
           "topo": "pcie4_x16",
@@ -1695,7 +1714,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.2487,
           "bubble_or_transfer_share_pct": 27.273,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m16": {
           "topo": "pcie4_x16",
@@ -1704,7 +1725,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.2487,
           "bubble_or_transfer_share_pct": 15.789,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m32": {
           "topo": "pcie4_x16",
@@ -1713,7 +1736,9 @@
           "t_p2p_ms": 0.0046,
           "t_step_ms": 0.2487,
           "bubble_or_transfer_share_pct": 8.571,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         }
       }
     },
@@ -2298,7 +2323,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.9196,
           "bubble_or_transfer_share_pct": 0.286,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p2_m2": {
           "topo": "pcie4_x16",
@@ -2307,7 +2334,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.9196,
           "bubble_or_transfer_share_pct": 33.333,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m4": {
           "topo": "pcie4_x16",
@@ -2316,7 +2345,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.9196,
           "bubble_or_transfer_share_pct": 20.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m8": {
           "topo": "pcie4_x16",
@@ -2325,7 +2356,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.9196,
           "bubble_or_transfer_share_pct": 11.111,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m16": {
           "topo": "pcie4_x16",
@@ -2334,7 +2367,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.9196,
           "bubble_or_transfer_share_pct": 5.882,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m32": {
           "topo": "pcie4_x16",
@@ -2343,7 +2378,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.9196,
           "bubble_or_transfer_share_pct": 3.03,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m1": {
           "topo": "pcie4_x16",
@@ -2352,7 +2389,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.4598,
           "bubble_or_transfer_share_pct": 0.853,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p4_m2": {
           "topo": "pcie4_x16",
@@ -2361,7 +2400,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.4598,
           "bubble_or_transfer_share_pct": 60.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m4": {
           "topo": "pcie4_x16",
@@ -2370,7 +2411,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.4598,
           "bubble_or_transfer_share_pct": 42.857,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m8": {
           "topo": "pcie4_x16",
@@ -2379,7 +2422,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.4598,
           "bubble_or_transfer_share_pct": 27.273,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m16": {
           "topo": "pcie4_x16",
@@ -2388,7 +2433,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.4598,
           "bubble_or_transfer_share_pct": 15.789,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m32": {
           "topo": "pcie4_x16",
@@ -2397,7 +2444,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 0.4598,
           "bubble_or_transfer_share_pct": 8.571,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         }
       }
     },
@@ -2982,7 +3031,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 2.1023,
           "bubble_or_transfer_share_pct": 0.125,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p2_m2": {
           "topo": "pcie4_x16",
@@ -2991,7 +3042,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 2.1023,
           "bubble_or_transfer_share_pct": 33.333,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m4": {
           "topo": "pcie4_x16",
@@ -3000,7 +3053,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 2.1023,
           "bubble_or_transfer_share_pct": 20.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m8": {
           "topo": "pcie4_x16",
@@ -3009,7 +3064,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 2.1023,
           "bubble_or_transfer_share_pct": 11.111,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m16": {
           "topo": "pcie4_x16",
@@ -3018,7 +3075,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 2.1023,
           "bubble_or_transfer_share_pct": 5.882,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m32": {
           "topo": "pcie4_x16",
@@ -3027,7 +3086,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 2.1023,
           "bubble_or_transfer_share_pct": 3.03,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m1": {
           "topo": "pcie4_x16",
@@ -3036,7 +3097,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 1.0512,
           "bubble_or_transfer_share_pct": 0.375,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p4_m2": {
           "topo": "pcie4_x16",
@@ -3045,7 +3108,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 1.0512,
           "bubble_or_transfer_share_pct": 60.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m4": {
           "topo": "pcie4_x16",
@@ -3054,7 +3119,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 1.0512,
           "bubble_or_transfer_share_pct": 42.857,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m8": {
           "topo": "pcie4_x16",
@@ -3063,7 +3130,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 1.0512,
           "bubble_or_transfer_share_pct": 27.273,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m16": {
           "topo": "pcie4_x16",
@@ -3072,7 +3141,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 1.0512,
           "bubble_or_transfer_share_pct": 15.789,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m32": {
           "topo": "pcie4_x16",
@@ -3081,7 +3152,9 @@
           "t_p2p_ms": 0.0053,
           "t_step_ms": 1.0512,
           "bubble_or_transfer_share_pct": 8.571,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         }
       }
     },
@@ -3666,7 +3739,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.2645,
           "bubble_or_transfer_share_pct": 0.683,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p2_m2": {
           "topo": "pcie4_x16",
@@ -3675,7 +3750,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.2645,
           "bubble_or_transfer_share_pct": 33.333,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m4": {
           "topo": "pcie4_x16",
@@ -3684,7 +3761,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.2645,
           "bubble_or_transfer_share_pct": 20.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m8": {
           "topo": "pcie4_x16",
@@ -3693,7 +3772,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.2645,
           "bubble_or_transfer_share_pct": 11.111,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m16": {
           "topo": "pcie4_x16",
@@ -3702,7 +3783,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.2645,
           "bubble_or_transfer_share_pct": 5.882,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p2_m32": {
           "topo": "pcie4_x16",
@@ -3711,7 +3794,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.2645,
           "bubble_or_transfer_share_pct": 3.03,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m1": {
           "topo": "pcie4_x16",
@@ -3720,7 +3805,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.1322,
           "bubble_or_transfer_share_pct": 2.022,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "single_stream_transfer",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m=1（单流）：P2P 传输开销占比"
         },
         "p4_m2": {
           "topo": "pcie4_x16",
@@ -3729,7 +3816,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.1322,
           "bubble_or_transfer_share_pct": 60.0,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m4": {
           "topo": "pcie4_x16",
@@ -3738,7 +3827,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.1322,
           "bubble_or_transfer_share_pct": 42.857,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m8": {
           "topo": "pcie4_x16",
@@ -3747,7 +3838,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.1322,
           "bubble_or_transfer_share_pct": 27.273,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m16": {
           "topo": "pcie4_x16",
@@ -3756,7 +3849,9 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.1322,
           "bubble_or_transfer_share_pct": 15.789,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         },
         "p4_m32": {
           "topo": "pcie4_x16",
@@ -3765,13 +3860,16 @@
           "t_p2p_ms": 0.0036,
           "t_step_ms": 0.1322,
           "bubble_or_transfer_share_pct": 8.571,
-          "caliber": "m=1: 传输开销占比；m≥2: GPipe 稳态气泡比 (P−1)/(m+P−1)"
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
+          "caliber": "m≥2：有限批 GPipe 本轮排空气泡比 (P−1)/(m+P−1)；持续 Decode 稳态只需 m≥P 个在途微批"
         }
       }
     }
   },
   "judgment": {
     "Qwen3-8B": {
+      "tp_smin_prefill_scope": "网格内通信占比上界阈值结果，仅在结果≤10%时可证明达标",
       "tp_smin_prefill": {
         "p2_pcie4_x16": null,
         "p2_nvlink300": 32,
@@ -3785,6 +3883,8 @@
       "pp_bubble": {
         "p2": {
           "m_min_for_10pct": 9,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
           "table": {
             "1": 50.0,
             "2": 33.33,
@@ -3796,6 +3896,8 @@
         },
         "p4": {
           "m_min_for_10pct": 27,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
           "table": {
             "1": 75.0,
             "2": 60.0,
@@ -3808,6 +3910,7 @@
       }
     },
     "Qwen3-14B": {
+      "tp_smin_prefill_scope": "网格内通信占比上界阈值结果，仅在结果≤10%时可证明达标",
       "tp_smin_prefill": {
         "p2_pcie4_x16": null,
         "p2_nvlink300": 16,
@@ -3821,6 +3924,8 @@
       "pp_bubble": {
         "p2": {
           "m_min_for_10pct": 9,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
           "table": {
             "1": 50.0,
             "2": 33.33,
@@ -3832,6 +3937,8 @@
         },
         "p4": {
           "m_min_for_10pct": 27,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
           "table": {
             "1": 75.0,
             "2": 60.0,
@@ -3844,6 +3951,7 @@
       }
     },
     "Qwen3-32B": {
+      "tp_smin_prefill_scope": "网格内通信占比上界阈值结果，仅在结果≤10%时可证明达标",
       "tp_smin_prefill": {
         "p2_pcie4_x16": 32768,
         "p2_nvlink300": 16,
@@ -3857,6 +3965,8 @@
       "pp_bubble": {
         "p2": {
           "m_min_for_10pct": 9,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
           "table": {
             "1": 50.0,
             "2": 33.33,
@@ -3868,6 +3978,8 @@
         },
         "p4": {
           "m_min_for_10pct": 27,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
           "table": {
             "1": 75.0,
             "2": 60.0,
@@ -3880,6 +3992,7 @@
       }
     },
     "Qwen3-4B": {
+      "tp_smin_prefill_scope": "网格内通信占比上界阈值结果，仅在结果≤10%时可证明达标",
       "tp_smin_prefill": {
         "p2_pcie4_x16": null,
         "p2_nvlink300": 64,
@@ -3893,6 +4006,8 @@
       "pp_bubble": {
         "p2": {
           "m_min_for_10pct": 9,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 2,
           "table": {
             "1": 50.0,
             "2": 33.33,
@@ -3904,6 +4019,8 @@
         },
         "p4": {
           "m_min_for_10pct": 27,
+          "scope": "finite_batch_gpipe",
+          "steady_streaming_decode_min_inflight_m": 4,
           "table": {
             "1": 75.0,
             "2": 60.0,
@@ -4090,6 +4207,7 @@
       "seq": 4096,
       "p": 2,
       "bytes_per_param_mixed_precision": 16,
+      "bytes_per_param_mixed_precision_fp32_grad": 18,
       "dp": {
         "per_rank_gib": 122.054,
         "grad_ar_payload_gib": 15.257,
@@ -4164,7 +4282,9 @@
       "m": 8,
       "t_stage_ms": 147.639,
       "bubble_pct": 27.27,
-      "note": "GPipe 稳态：每 stage 先等 (P−1) 个微批进入（气泡区），之后连续流水；气泡比与带宽无关"
+      "scope": "finite_batch_gpipe",
+      "steady_streaming_decode_min_inflight_m": 4,
+      "note": "有限批 GPipe 本轮排空：每 stage 先等 (P−1) 个微批进入，本轮结束前排空；持续 Decode 稳态只需 m≥P 个在途微批"
     }
   },
   "compute_equivalence": {
@@ -4322,7 +4442,8 @@
         },
         "best_innode_pct": 10.877,
         "crossnode_pct": 38.066,
-        "verdict": "infeasible_even_innode",
+        "verdict": "cannot_prove_even_innode",
+        "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
         "detail": {
           "innode_pcie4_x16": {
             "topo": "pcie4_x16",
@@ -4358,7 +4479,8 @@
         },
         "best_innode_pct": 1.465,
         "crossnode_pct": 28.585,
-        "verdict": "must_innode",
+        "verdict": "innode_can_prove_from_upper_bound",
+        "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
         "detail": {
           "innode_pcie4_x16": {
             "topo": "pcie4_x16",
@@ -4399,7 +4521,8 @@
         },
         "best_innode_pct": 40.768,
         "crossnode_pct": 71.331,
-        "verdict": "infeasible_even_innode",
+        "verdict": "cannot_prove_even_innode",
+        "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
         "detail": {
           "innode_pcie4_x16": {
             "topo": "pcie4_x16",
@@ -4435,7 +4558,8 @@
         },
         "best_innode_pct": 4.328,
         "crossnode_pct": 54.588,
-        "verdict": "must_innode",
+        "verdict": "innode_can_prove_from_upper_bound",
+        "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
         "detail": {
           "innode_pcie4_x16": {
             "topo": "pcie4_x16",
@@ -4477,7 +4601,8 @@
           },
           "best_innode_pct": 21.689,
           "crossnode_pct": 55.42,
-          "verdict": "infeasible_even_innode",
+          "verdict": "cannot_prove_even_innode",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4513,7 +4638,8 @@
           },
           "best_innode_pct": 2.701,
           "crossnode_pct": 42.686,
-          "verdict": "must_innode",
+          "verdict": "innode_can_prove_from_upper_bound",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4554,7 +4680,8 @@
           },
           "best_innode_pct": 61.24,
           "crossnode_pct": 83.943,
-          "verdict": "infeasible_even_innode",
+          "verdict": "cannot_prove_even_innode",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4590,7 +4717,8 @@
           },
           "best_innode_pct": 7.812,
           "crossnode_pct": 69.11,
-          "verdict": "must_innode",
+          "verdict": "innode_can_prove_from_upper_bound",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4633,7 +4761,8 @@
           },
           "best_innode_pct": 15.011,
           "crossnode_pct": 47.075,
-          "verdict": "infeasible_even_innode",
+          "verdict": "cannot_prove_even_innode",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4669,7 +4798,8 @@
           },
           "best_innode_pct": 2.107,
           "crossnode_pct": 36.679,
-          "verdict": "must_innode",
+          "verdict": "innode_can_prove_from_upper_bound",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4710,7 +4840,8 @@
           },
           "best_innode_pct": 49.901,
           "crossnode_pct": 78.265,
-          "verdict": "infeasible_even_innode",
+          "verdict": "cannot_prove_even_innode",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",
@@ -4746,7 +4877,8 @@
           },
           "best_innode_pct": 6.145,
           "crossnode_pct": 63.498,
-          "verdict": "must_innode",
+          "verdict": "innode_can_prove_from_upper_bound",
+          "verdict_basis": "comm_share_upper_bound_from_compute_lower_bound",
           "detail": {
             "innode_pcie4_x16": {
               "topo": "pcie4_x16",

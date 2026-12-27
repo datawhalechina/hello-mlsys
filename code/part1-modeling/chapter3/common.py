@@ -97,9 +97,15 @@ def save_json(name: str, payload: dict) -> Path:
 
 
 def model_cfg(path: str) -> dict:
-    """从 HF config.json 读结构参数（账本公式的输入）。"""
-    import json as _json
-    c = _json.loads(Path(path, "config.json").read_text())
+    """从 HF config.json 读结构参数（账本公式的输入）。
+
+    本机无 GPU、仅运行账本时，模型目录可能不存在；此时按目录名回退到仓库内
+    随章保存的 config.json，同时保留原始 path 供真机实验使用。
+    """
+    cfg_path = Path(path) / "config.json"
+    if not cfg_path.is_file():
+        cfg_path = Path(__file__).resolve().parents[1] / "configs" / Path(path).name / "config.json"
+    c = json.loads(cfg_path.read_text())
     return {
         "name": Path(path).name,
         "path": path,

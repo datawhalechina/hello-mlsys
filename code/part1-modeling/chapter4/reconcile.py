@@ -12,9 +12,10 @@
 
 输出：results/reconciliation.json + stdout 速览表
   1) vram 三口径表：公式 / 引擎 / 设备（峰值 − 空闲基线），残差逐项归因
-  2) 速度对账：ledger pred vs 实测 tok/s、TTFT；gap 分解（框架开销 vs 系数）
+  2) 速度对账：ledger pred vs 实测 tok/s、TTFT；墙钟/GPU 时间差只作对照，不单独归因
   3) PPL 对账：相对 bf16 退化 vs 预算 1.10
-  4) dequant：kernel trace 实测占比 vs ledger t_dequant 假设 → 回填 η_alu
+  4) dequant：kernel trace 实测占比 vs ledger t_dequant 假设 → 保留保守上界
+  5) prefill：llama-bench -p 512 -n 0 的评测结果 → 512-token Prefill 权威排序
 """
 import json
 import sys
@@ -40,6 +41,11 @@ PPL_FILES = [
     ("ppl_llamacpp_f16_9070xt.json", "bf16", "llamacpp_f16"),
     ("ppl_llamacpp_q8_0_9070xt.json", "int8_w8a16", "llamacpp_q8_0"),
     ("ppl_llamacpp_q4_k_m_9070xt.json", "int4_w4a16", "llamacpp_q4_k_m"),
+]
+PREFILL_FILES = [
+    ("f16", "llama_bench_f16_9070xt.json"),
+    ("q8_0", "llama_bench_q8_0_9070xt.json"),
+    ("q4_k_m", "llama_bench_q4_k_m_9070xt.json"),
 ]
 
 
@@ -167,20 +173,50 @@ def main():
         "cross_engine_offset": (round(base["vllm_bf16"] / base["llamacpp_f16"], 4)
                                 if "vllm_bf16" in base and "llamacpp_f16" in base else None),
         "cross_engine_note": ("vLLM bf16 / llama.cpp F16 之比；含协议差（292 窗/298,647 token "
-                              "vs 291 chunk/297,693 token，chunk 间无跨窗上下文）与 bf16→f16 GGUF "
+                              "vs 291 chunk/148,701 计分 token；llama.cpp 每块前 512 token 仅作 "
+                              "上下文并只统计后 511 token，chunk 间无跨窗上下文）与 bf16→f16 GGUF "
                               "表示差；只作记录，不进质量预算"),
+    }
+
+    # ---- 3b) Prefill（512-token，llama-bench；隔离旧 trace 的小批混入）----
+    prefill_rows = {}
+    for prof, fname in PREFILL_FILES:
+        d = load(fname)
+        if not d:
+            prefill_rows[prof] = {"status": "pending"}
+            continue
+        run = d[0] if isinstance(d, list) else d
+        prefill_rows[prof] = {
+            "source_file": fname,
+            "n_prompt": run["n_prompt"],
+            "n_gen": run["n_gen"],
+            "avg_ms": round(run["avg_ns"] / 1e6, 4),
+            "avg_toks_s": round(run["avg_ts"], 2),
+            "stddev_ms": round(run["stddev_ns"] / 1e6, 4),
+            "model_size_bytes": run.get("model_size"),
+        }
+    ready_prefill = [(prof, row["avg_ms"]) for prof, row in prefill_rows.items()
+                     if "avg_ms" in row]
+    prefill_summary = {
+        "measurements": prefill_rows,
+        "ranking_fastest_first": [p for p, _ in sorted(ready_prefill, key=lambda x: x[1])],
+        "protocol": "llama-bench -p 512 -n 0 -r 5（同一 9070 XT / ROCm）",
+        "note": ("旧 kernel_trace_rx_9070_xt.json 的 Prefill 段混入 2/7-token 小批，"
+                 "不能作为 512-token Prefill 排名；本汇总改以 llama_bench_* 为权威输入"),
     }
 
     # ---- 4) dequant kernel 归因（decode 相位，9070）----
     # 发现（kernel trace）：llama.cpp ROCm 没有独立 dequant kernel ——
     # dequant 融合进 mul_mat_vec_q<(ggml_type)N> GEMV kernel，trace 里 dequant 类 ≈ 0%，
     # 因此 η_alu 无法独立标定；ledger 的串行 t_dequant 项保留为保守上界。
-    # 改为：以「每步 GPU 时长 − 纯权重带宽下界 t_mem」反推暴露开销
-    # （含 attention/norm 的 GPU 时间，不是纯 dequant，正文如实标注）。
+    # 另以「每步 GPU 时长 − 真实 GGUF 文件字节对应的权重读取下界」给出余量，
+    # 但该余量包含 attention/norm 等 GPU 工作，不能解释为纯 dequant 耗时。
     dequant = None
     dequant_finding = None
     if ktrace:
         dq = {}
+        hw = ledger["hardware"]["rx_9070_xt"]
+        bw_eff = hw["bw_gbps"] * hw["beta"] * 1e9
         for tag, r in ktrace.items():
             if "error" in r or r.get("phase") != "decode":
                 continue
@@ -190,9 +226,13 @@ def main():
                                                       else "int4_w4a16"]
             cls_ms = r.get("class_ms", {})
             tot = r.get("gpu_total_ms", 0)
+            gpu_ms = round(tot / 128.0, 4) if tot else None
+            file_bytes = (gguf["files"].get(prof, {}).get("bytes") if gguf else None)
+            weight_floor_ms = (round(file_bytes / bw_eff * 1e3, 4)
+                               if file_bytes is not None else None)
             dq[prof] = {
                 "gpu_total_ms": tot,
-                "gpu_ms_per_step": round(tot / 128.0, 4) if tot else None,
+                "gpu_ms_per_step": gpu_ms,
                 "standalone_dequant_ms": cls_ms.get("dequant", 0.0),
                 "standalone_dequant_pct": (round(100.0 * cls_ms.get("dequant", 0.0) / tot, 3)
                                            if tot else None),
@@ -200,19 +240,35 @@ def main():
                 "top_kernels": [k["name"] for k in r.get("top", [])[:8]],
                 "ledger_t_mem_ms": ledger_prof["decode_b1_ctx512"]["t_mem_ms"],
                 "ledger_t_dequant_alu_ms": ledger_prof["decode_b1_ctx512"]["t_dequant_alu_ms"],
+                "gguf_file_bytes": file_bytes,
+                "gguf_weight_read_floor_ms": weight_floor_ms,
             }
         if dq:
             for row in dq.values():
                 row["exposed_over_t_mem_ms_per_step"] = (
                     round(row["gpu_ms_per_step"] - row["ledger_t_mem_ms"], 4)
                     if row["gpu_ms_per_step"] is not None else None)
+                row["exposed_over_weight_floor_ms_per_step"] = (
+                    round(row["gpu_ms_per_step"] - row["gguf_weight_read_floor_ms"], 4)
+                    if (row["gpu_ms_per_step"] is not None
+                        and row["gguf_weight_read_floor_ms"] is not None) else None)
             dequant = dq
+            q4 = dq.get("q4_k_m", {})
+            if q4.get("gpu_ms_per_step") is not None and q4.get("gguf_weight_read_floor_ms") is not None:
+                q4_detail = (
+                    f"Q4_K_M 每步 GPU 时长 {q4['gpu_ms_per_step']:.3f} ms，"
+                    f"减真实 GGUF 文件字节对应的权重读取下界 {q4['gguf_weight_read_floor_ms']:.3f} ms "
+                    f"后余 {q4['exposed_over_weight_floor_ms_per_step']:.3f} ms；"
+                    "该余量包含 attention、RMSNorm、RoPE、quantize_q8_1 等 GPU 工作，"
+                    "不是纯反量化耗时，也不能据此断言解包大部分被访存掩盖。"
+                )
+            else:
+                q4_detail = "余量包含 attention/norm 等 GPU 工作，不是纯反量化耗时。"
             dequant_finding = (
                 "无独立 dequant kernel：dequant 融合进 mul_mat_vec_q GEMV"
-                "（Q8_0=(ggml_type)8，Q4_K=(ggml_type)12，Q5_K=(ggml_type)14），"
-                "trace 中 dequant 类 ≈0%；η_alu 不可独立标定，ledger 串行 t_dequant 保留为保守上界；"
-                "exposed_over_t_mem_ms_per_step = 每步 GPU 时长 − 纯权重带宽下界"
-                "（含 attention/norm 的 GPU 时间，非纯 dequant）")
+                "（Q8_0=(ggml_type)8，Q4_K=(ggml_type)12，Q6_K=(ggml_type)14），"
+                "trace 中 dequant 类 ≈0%；η_alu 不可独立标定，ledger 串行 t_dequant 保留为保守上界。"
+                + q4_detail)
 
     out = {
         "timestamp_utc": now_iso(),
@@ -221,6 +277,7 @@ def main():
         "vram": vram,
         "ppl": ppl_rows,
         "ppl_summary": ppl_summary,
+        "prefill_summary": prefill_summary,
         "dequant_decode_9070": dequant,
         "dequant_finding": dequant_finding,
         "inputs": sorted(p.name for p in RESULTS.glob("*.json")
@@ -253,12 +310,19 @@ def main():
         print(f"  {k:<44} ppl {v['ppl']:>8.4f} | rel {rel if rel is not None else '—（基线自身）'}"
               + (f" | budget 1.10 {'OK' if budget else 'OVER'}" if budget is not None else ""))
     print(f"  cross_engine_offset = {ppl_summary['cross_engine_offset']}（仅记录，不进预算）")
+    print("\n=== Prefill 512-token（llama-bench，权威排序）===")
+    for prof, row in prefill_summary["measurements"].items():
+        if row.get("status") == "pending":
+            print(f"  {prof:<8} PENDING")
+        else:
+            print(f"  {prof:<8} {row['avg_ms']:>8.4f} ms | {row['avg_toks_s']:>8.1f} tok/s")
+    print(f"  ranking = {' < '.join(prefill_summary['ranking_fastest_first'])}")
     if dequant:
         print("\n=== dequant kernel 归因（decode, 9070；dequant 融合进 GEMV）===")
         for prof, v in dequant.items():
             print(f"  {prof:<8} GPU/step {v['gpu_ms_per_step']:>7.3f} ms | "
-                  f"t_mem {v['ledger_t_mem_ms']:>6.3f} ms | "
-                  f"exposed {v['exposed_over_t_mem_ms_per_step']:+7.3f} ms | "
+                  f"GGUF下界 {v['gguf_weight_read_floor_ms']:>6.3f} ms | "
+                  f"余量 {v['exposed_over_weight_floor_ms_per_step']:+7.3f} ms | "
                   f"独立 dequant 类 {v['standalone_dequant_pct']}% | "
                   f"ledger t_dequant {v['ledger_t_dequant_alu_ms']} ms（保守上界）")
     print(f"\n-> {p}")

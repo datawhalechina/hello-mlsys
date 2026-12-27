@@ -445,8 +445,8 @@ $$
 | --- | ---: | ---: | ---: | ---: | --- |
 | Matmul $4096^3$（BF16） | $1365.3$ | $0.70$（计算） | $1.06$ | $1.5\times$ | 实测 $130.2 / 195\;\text{TFLOPS}$，矩阵效率 $\eta_{\mathrm{gemm}} \approx 67\%$ |
 | LayerNorm $S=2048, d=1024$ | $1.0$ | $0.013$（访存） | $0.027$ | $2.1\times$ | 实测 $307.1 / 640\;\text{GB/s}$，小算子带宽利用率 $48\%$ |
-| Attention Fused（28 层，$S=512$） | $256.0$ | $0.31$（计算） | $1.63$ | $5.3\times$ | MHA 16/16 口径 + kernel 效率 + 发射开销 |
-| Attention Naive MATH（28 层，$S=512$） | $85.3$ | $1.0$（访存） | $15.31$ | $15.3\times$ | 物化 $S \times S$ 矩阵 + Softmax 多趟读写 |
+| Attention Fused（28 层，$S=512$） | $256.0$ | $0.37$（访存） | $1.63$ | $4.4\times$ | AI 低于 305，实测仅约 144/640 GB/s；MHA 16/16 口径 + kernel 效率 + 发射开销 |
+| Attention Naive MATH（28 层，$S=512$） | $85.3$ | $1.10$（访存） | $15.31$ | $13.9\times$ | 物化 $S \times S$ 矩阵 + Softmax 多趟 HBM 读写 + 实现开销 |
 
 把这些单算子的预测下界（空心点）和实测结果（实心点）画在同一张 RX 9070 XT 双屋顶图上：
 
@@ -454,7 +454,7 @@ $$
 
 所有实测点都落在对应屋顶之下，验证了标称模型的下界语义。大尺寸矩阵乘发挥出 67% 的标称矩阵算力，单个 LayerNorm 发挥出 48% 的标称显存带宽。在 28 层、$S = 512$ 的注意力对照中，强制禁用融合走 MATH 后端耗时 15.31 ms，默认 ROCm fused kernel 耗时 1.63 ms（提速 9.4 倍），直接印证了消除 $S \times S$ 中间矩阵 HBM 读写的收益。
 
-::: details 为什么图中 Attention 单算子的 AI 是 256 / 85，而非 1.2 节的 343 / 93？
+::: details 为什么图中 Attention 单算子的 AI 是 256 / 85，而非 1.2 节的 341 / 93？
 
 本环境的 ROCm fused SDPA kernel 要求查询头与键值头数量相等（MHA 16/16），单算子基准因此按 16/16 等头口径测量，每层读写 4 个等尺寸张量（$Q, K, V, O$），理想 $\mathrm{AI} = S / 2 = 256$、朴素版 $\mathrm{AI} = 85.3$。在全模型推理中，Qwen3-0.6B 采用 16q/8kv 的 GQA，框架会先执行 `repeat_kv` 将 K/V 展开为 16 头再调用 fused kernel。按 $B = 1, \mathrm{ctx} = 1024$ 估算，展开操作每步增加约 352 MB 的 HBM 读写（对应约 0.55 ms 标称带宽时间），属于框架实现引入的口径差。
 
@@ -512,18 +512,20 @@ $$
 
 本实验复现 1.5 节的三组测量：核对单算子下界与 FlashAttention 加速、观察全模型解码与预填充耗时，以及定位 eager 模式的 CPU 发射瓶颈。如果手边没有 RX 9070 XT 或 ROCm 环境，可直接读取仓库内置的离线存档完成同样的计算与判断。
 
+先运行单算子基准，后续步骤都从该产物开始核对：
+
+```bash
+cd code/part1-modeling/chapter1
+HIP_VISIBLE_DEVICES=1 python3 bench_ops.py
+```
+
 ### 环境与代码位置
 
 进入仓库的 `code/part1-modeling/chapter1` 目录。原实验在 Linux 宿主机上通过 `HIP_VISIBLE_DEVICES=1` 选中 RX 9070 XT，模型位于 `/mnt/public/models/`（含 Qwen3-0.6B、1.7B、4B）。复现时按本机情况调整设备编号与模型路径。
 
 ### 步骤 1：单算子下界与 FlashAttention 对照
 
-运行单算子基准脚本（预热 10 次，每轮采样 50 次，共 3 轮取中位数）：
-
-```bash
-cd code/part1-modeling/chapter1
-HIP_VISIBLE_DEVICES=1 python3 bench_ops.py
-```
+上面的单算子基准脚本预热 10 次，每轮采样 50 次，共 3 轮取中位数。
 
 打开输出文件 `results/ops_9070xt.json`（无 GPU 时读取仓库内置的同名存档），按以下步骤核对：
 

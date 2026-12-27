@@ -69,7 +69,7 @@ def main():
     # warmup：冷启动（图编译 / 缓存 / SMU 唤醒）不进任何窗口
     with torch.inference_mode():
         for _ in range(3):
-            model.generate(**inputs, max_new_tokens=16, do_sample=False)
+            model.generate(input_ids=inputs, max_new_tokens=16, do_sample=False)
         torch.cuda.synchronize()
 
     keep, meter = start_meter(gpu, DEVICE)
@@ -87,7 +87,7 @@ def main():
         t_wall = time.perf_counter()
         with torch.inference_mode():
             for _ in range(n_req):
-                model.generate(**inputs, max_new_tokens=max_new, do_sample=False)
+                model.generate(input_ids=inputs, max_new_tokens=max_new, do_sample=False)
                 torch.cuda.synchronize()
                 if time.monotonic() - c_t0 >= CROSSCHECK_EVERY_S:
                     cross.append({"t_off_s": round(time.monotonic() - w0, 2),

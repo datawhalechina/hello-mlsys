@@ -94,6 +94,11 @@ def nominal_attn(s):
     return flops, byts
 
 
+def calibrated_time_ms(flops, byts, eta, beta):
+    """双系数校准模型：始终取计算与访存两条校准下界中的较大者。"""
+    return max(flops / (PEAK * eta), byts / (BW * beta)) * 1000
+
+
 def measure(name, fn_factory, flops, byts, kind, fit=False):
     r = time_op(fn_factory(), warmup=10, samples=50, rounds=3)
     tc, tm = flops / PEAK * 1000, byts / BW * 1000
@@ -158,20 +163,20 @@ def main():
     hold_pred, hold_rows = {}, []
     for n in HOLD_GEMM:
         f, b = nominal_gemm(n)
-        hold_pred[f"gemm_{n}"] = round(f / PEAK * 1000 / fit["eta"], 5)
+        hold_pred[f"gemm_{n}"] = round(calibrated_time_ms(f, b, fit["eta"], fit["beta"]), 5)
         hold_rows.append(("gemm", n, f, b, "gemm"))
     for (r_, c_) in HOLD_LN:
         f, b = nominal_mem(r_ * c_)
-        hold_pred[f"ln_{r_}x{c_}"] = round(b / BW * 1000 / fit["beta"], 5)
+        hold_pred[f"ln_{r_}x{c_}"] = round(calibrated_time_ms(f, b, fit["eta"], fit["beta"]), 5)
         hold_rows.append(("ln", (r_, c_), f, b, "ln"))
     for (r_, c_) in HOLD_SOFTMAX:
         f, b = nominal_mem(r_ * c_)
-        hold_pred[f"softmax_{r_}x{c_}"] = round(b / BW * 1000 / fit["beta"], 5)
+        hold_pred[f"softmax_{r_}x{c_}"] = round(calibrated_time_ms(f, b, fit["eta"], fit["beta"]), 5)
         hold_rows.append(("softmax", (r_, c_), f, b, "softmax"))
     for s in HOLD_ATTN:
         f, b = nominal_attn(s)
         side = "compute" if f / PEAK >= b / BW else "memory"
-        t_cal = (f / PEAK * 1000) / fit["eta"] if side == "compute" else (b / BW * 1000) / fit["beta"]
+        t_cal = calibrated_time_ms(f, b, fit["eta"], fit["beta"])
         hold_pred[f"attn_mha16_s{s}"] = {"t_pred_cal_ms": round(t_cal, 5), "binding_by_ai": side,
                                           "ai": round(f / b, 1)}
         hold_rows.append(("attn", s, f, b, "attn"))
