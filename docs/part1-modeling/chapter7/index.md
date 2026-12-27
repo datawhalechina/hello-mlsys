@@ -414,8 +414,6 @@ python3 run_bench.py --mode open --rates 20,24 --num-prompts 120 \
 
 打开 `results/practice_open/summary.json`（离线存档见 `results/open_loop/summary_all.json` 的 20、24 两档），对照 `request_throughput`、`metrics.waiting_peak` 与 `ttft_p99_ms`，观察完成速率几乎见顶时，等待峰值与尾延迟为何急剧抬升。
 
-
-
 ## 练习
 
 1. 客户端在第 0 毫秒发出请求，分别在第 200、230、320 毫秒收到三个 token，收到最后一个 token 时响应结束。求 TTFT、两个 ITL、TPOT 和 E2E。哪个读数直接量出了最后一次停顿？

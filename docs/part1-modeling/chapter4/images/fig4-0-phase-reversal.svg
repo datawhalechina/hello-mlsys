@@ -53,6 +53,6 @@
   <!-- ==================== 底部 ==================== -->
   <rect x="20" y="348" width="880" height="80" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.3"/>
   <text x="460" y="372" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">量化选型必须按两笔账分别算：decode 看读带宽，prefill 看批量 GEMM 与解包/缩放开销</text>
-  <text x="460" y="394" text-anchor="middle" font-size="11.5" fill="#0f766e">Decode 来自 RX 9070 XT 的 rocprofv3 kernel trace；512-token Prefill 来自 llama-bench -p 512 -n 0 -r 5</text>
-  <text x="460" y="414" text-anchor="middle" font-size="11" fill="#0f766e">结论只适用于当前 RX 9070 XT / llama.cpp ROCm 软件栈，不能直接外推到其他后端或批量形状</text>
+  <text x="460" y="394" text-anchor="middle" font-size="11.5" fill="#0f766e">解码和 512-token 预填充分别测量；两组数据的执行阶段不同</text>
+  <text x="460" y="414" text-anchor="middle" font-size="11" fill="#0f766e">结果只说明本例设置下的排序，不代表其他设备或推理实现</text>
 </svg>
