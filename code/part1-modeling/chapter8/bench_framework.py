@@ -52,6 +52,8 @@ def percentile(values: Iterable[float], p: float) -> float | None:
 
 
 def _vram_used_bytes(gpu_index: int) -> int | None:
+    if os.getenv("MLSYS_DEVICE") == "395":
+        return int(Path("/sys/class/drm/card0/device/mem_info_vram_used").read_text())
     try:
         out = subprocess.run(
             ["rocm-smi", "--showmeminfo", "vram"],

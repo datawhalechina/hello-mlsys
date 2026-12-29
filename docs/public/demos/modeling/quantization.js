@@ -3,15 +3,15 @@
   const parameterCount = 4022.6e6;
   const gib = (value) => value.toFixed(3) + ' GiB';
   const outcomes = [
-    { name: 'llama.cpp F16', vram: 8.5820, speed: 55.3, ttft: 25, ppl: 13.3078, baseline: 13.3078 },
-    { name: 'llama.cpp Q8_0', vram: 4.9453, speed: 95.4, ttft: 17.3, ppl: 13.3643, baseline: 13.3078 },
-    { name: 'llama.cpp Q4_K_M', vram: 3.2805, speed: 131.5, ttft: 14.1, ppl: 13.5406, baseline: 13.3078 },
-    { name: 'vLLM FP8', vram: 14.7317, speed: 28, ttft: 85, ppl: 15.4620, baseline: 15.3487 },
+    { name: 'llama.cpp F16', vram: 8.5826, speed: 56.3, ttft: 66.26, ppl: 13.3078, baseline: 13.3078 },
+    { name: 'llama.cpp Q8_0', vram: 4.9458, speed: 99.7, ttft: 66.87, ppl: 13.3643, baseline: 13.3078 },
+    { name: 'llama.cpp Q4_K_M', vram: 3.2837, speed: 139.6, ttft: 78.9, ppl: 13.5406, baseline: 13.3078 },
+    { name: 'vLLM FP8', vram: 14.7317, speed: 28.5, ttft: 83.48, ppl: 15.4620, baseline: 15.3487 },
   ];
   const gguf = [
-    { name: 'F16', bits: 16, bytes: 8051285408, ledger: 7.493, decode: 16.884, prefill: 113.62 },
-    { name: 'Q8_0', bits: 8, bytes: 4280405408, ledger: 4.532, decode: 8.324, prefill: 91.44 },
-    { name: 'Q4_K_M', bits: 4, bytes: 2497280928, ledger: 2.840, decode: 6.123, prefill: 99.94 },
+    { name: 'F16', bits: 16, bytes: 8051285408, ledger: 7.493, decode: 16.884, prefill: 62.08 },
+    { name: 'Q8_0', bits: 8, bytes: 4280405408, ledger: 4.532, decode: 8.324, prefill: 66.44 },
+    { name: 'Q4_K_M', bits: 4, bytes: 2497280928, ledger: 2.840, decode: 6.123, prefill: 78.28 },
   ];
 
   function quantPlot(original, restored) {
@@ -92,18 +92,18 @@
       {
         id: 'kernel', tab: 'Decode 与 Prefill', title: '切换推理阶段，观察最快的量化档', basis: '实测回放',
         prompt: '切换负载阶段，查看同一卡、同一引擎下三个格式的排序。',
-        source: '第 4 章 §4.5 · RX 9070 XT / llama.cpp ROCm，rocprofv3 kernel trace。阶段之间的工作量不同。',
+        source: '第 4 章 §4.5 · RX 9070 XT / llama.cpp ROCm。Decode 为 rocprofv3 kernel trace，512-token Prefill 为 llama-bench -p 512 -n 0 -r 5。',
         playKey: 'phase', steps: [0, 1],
         controls: [{ id: 'phase', label: '负载阶段', initial: 0, options: [[0, '单步 Decode'], [1, '512-token Prefill']] }],
         render({ phase }) {
           const key = phase ? 'prefill' : 'decode';
           const rows = [...gguf].sort((a, b) => a[key] - b[key]);
           return {
-            chart: '<p>' + (phase ? 'Prefill 的 GPU 总时间（512 token）' : 'Decode 的 GPU 时间（每步）') + '</p>' +
+            chart: '<p>' + (phase ? 'Prefill 耗时（512 token，llama-bench）' : 'Decode 的 GPU 时间（每步，kernel trace）') + '</p>' +
               barRows(rows.map((row, i) => [row.name, row[key], row[key].toFixed(phase ? 2 : 3) + ' ms', i === 0 ? 'mint' : 'blue']), phase ? 120 : 18),
-            metrics: [['最快格式', rows[0].name], ['相对 F16 加速', (gguf[0][key] / rows[0][key]).toFixed(2) + '×'], ['主导路径', phase ? '批量 GEMM' : 'GEMV']],
+            metrics: [['最快格式', rows[0].name], ['相对 F16 加速', (gguf[0][key] / rows[0][key]).toFixed(2) + '×'], ['主导路径', phase ? '批量 GEMM + 解包/缩放' : 'GEMV']],
             insight: phase
-              ? '这组 512-token prefill 里 Q8_0 最快。Q4_K_M 的解包与子块缩放在批量 GEMM 中也占用时间。'
+              ? '这组 512-token prefill 里 F16 最快，Q8_0 次之，Q4_K_M 最慢。Q4_K/Q6_K 的混合解包与子块缩放在批量 GEMM 中占用时间。'
               : '单请求 decode 读权重流量更敏感，Q4_K_M 最快。权重反量化融合在 GEMV 内部。',
           };
         },

@@ -4,7 +4,9 @@
 对 vLLM serve 与 llama-server 同一套协议（两引擎同端点、同参数）：
   prefill 512 / decode ≤128，greedy（temperature=0），固定 prompt（eval/prompt.txt）
   每配置 warmup 5 + 计时 10 次；TTFT = 首 token 到达；TPOT = 后续 token
-  间隔中位数；全程 rocm-smi 4 Hz 采样 GPU[1] VRAM 峰值（设备口径读数）。
+  间隔中位数；全程 rocm-smi 4 Hz 采样指定 GPU 的 VRAM 峰值（设备口径读数）。
+  服务端必须关闭前缀缓存（vLLM: --no-enable-prefix-caching；
+  llama.cpp: --no-cache-prompt），否则重复 prompt 的 TTFT 会变成缓存命中。
 
 口径说明（正文表头用）：
   TTFT/TPOT 含网络往返（localhost，<1 ms）与服务端批处理（b=1，独占卡）
@@ -19,6 +21,7 @@
 """
 import argparse
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -80,7 +83,7 @@ def one_run(base_url, model, prompt, max_tokens, t_ref=None):
     return {"ttft_ms": round(ttft, 2),
             "tpot_ms": round(tpot, 3) if tpot else None,
             "n_out": len(arrivals),
-            "wall_s": round((arrivals[-1] - t_start), 3),
+            "wall_s": round(arrivals[-1], 3),
             "prompt_tokens": prompt_tokens,
             "intervals_ms": [round(x, 3) for x in intervals]}
 
@@ -97,6 +100,8 @@ class VramSampler(threading.Thread):
         self.samples = []
 
     def _read(self):
+        if os.getenv("MLSYS_DEVICE") == "395":
+            return int(Path("/sys/class/drm/card0/device/mem_info_vram_used").read_text()) / 2**30
         try:
             out = subprocess.run(["rocm-smi", "--showmeminfo", "vram"],
                                  capture_output=True, text=True, timeout=5).stdout
@@ -141,6 +146,8 @@ def main():
                     help="正式计时前静置（让服务端 KV/缓存稳态）")
     ap.add_argument("--vram-gpu", type=int, default=1,
                     help="rocm-smi 采样哪张卡（9070 XT=1，7900 XTX=0）")
+    ap.add_argument("--server-args", default="",
+                    help="可选：记录服务端启动参数摘要（尤其是缓存关闭标志）")
     args = ap.parse_args()
 
     prompt = Path(args.prompt_file).read_text()
@@ -176,9 +183,10 @@ def main():
     ttfts = [r["ttft_ms"] for r in ok]
     tpots = [r["tpot_ms"] for r in ok if r["tpot_ms"] is not None]
     res = {
-        "environment": common.env_block(host=True),
+        "environment": common.env_block(host=True, gpu_index=args.vram_gpu),
         "tag": args.tag,
-        "server": {"base_url": args.base_url, "model": args.model},
+        "server": {"base_url": args.base_url, "model": args.model,
+                   "launch_args": args.server_args or None},
         "protocol": {
             "prompt_chars": len(prompt),
             "prompt_file": str(Path(args.prompt_file).resolve()),
@@ -189,7 +197,7 @@ def main():
             "inter_request_gap_s": 1.0,
             "ttft_def": "请求发出 → 首 token 到达（ms）",
             "tpot_def": "后续 token 到达间隔的中位数（ms）",
-            "vram_sample": f"rocm-smi GPU[{args.vram_gpu}] @4Hz 峰值（设备口径）",
+            "vram_sample": "sysfs dedicated VRAM only (UMA excluded)" if args.tag.endswith("_395") else f"rocm-smi GPU[{args.vram_gpu}] @4Hz 峰值（设备口径）",
         },
         "runs": runs,
         "aggregate": {

@@ -29,7 +29,8 @@ from pathlib import Path
 import torch
 
 WARMUP, SAMPLES, ROUNDS = 10, 50, 3
-OUT = Path(__file__).parent / "results" / "ops_9070xt.json"
+RYZEN = os.getenv("MLSYS_DEVICE") == "395"
+OUT = Path(__file__).parent / "results" / ("ops_395.json" if RYZEN else "ops_9070xt.json")
 
 
 def shell(cmd):
@@ -109,7 +110,8 @@ def time_op(fn, warmup=WARMUP, samples=SAMPLES, rounds=ROUNDS):
 
 
 def main():
-    assert "9070" in torch.cuda.get_device_name(0), f"need 9070 XT, got {torch.cuda.get_device_name(0)}"
+    expected = "8060S" if RYZEN else "9070"
+    assert expected in torch.cuda.get_device_name(0), torch.cuda.get_device_name(0)
     torch.manual_seed(42)
     dev, dt = "cuda", torch.bfloat16
     env = env_snapshot()

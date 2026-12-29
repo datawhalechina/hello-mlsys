@@ -31,9 +31,16 @@
   HIP_VISIBLE_DEVICES=1 python3 bench_cal.py
 输出：results/cal_9070xt.json（含 stored_at 预测留痕）
 """
+import os
 import torch
 
 from common import (AI_RIDGE, BW, PEAK, env_block, now_iso, save_json, time_op)
+
+RYZEN = os.getenv("MLSYS_DEVICE") == "395"
+if RYZEN:
+    # Catalog v3 phase-0 sustained rates, not theoretical peaks.
+    PEAK, BW = 24e12, 210e9
+    AI_RIDGE = PEAK / BW
 
 CAL_GEMM = [2048, 4096, 5120, 8192]
 GEMM_FIT = {4096, 5120}          # 计算甜区（η 拟合点）
@@ -85,6 +92,11 @@ def nominal_attn(s):
     flops = 4 * s * s * d_q        # QK^T 与 ·V，各 2·s²·d_q
     byts = 4 * s * d_q * 2         # Q/K/V 读 + O 写（最小流量口径）
     return flops, byts
+
+
+def calibrated_time_ms(flops, byts, eta, beta):
+    """双系数校准模型：始终取计算与访存两条校准下界中的较大者。"""
+    return max(flops / (PEAK * eta), byts / (BW * beta)) * 1000
 
 
 def measure(name, fn_factory, flops, byts, kind, fit=False):
@@ -151,20 +163,20 @@ def main():
     hold_pred, hold_rows = {}, []
     for n in HOLD_GEMM:
         f, b = nominal_gemm(n)
-        hold_pred[f"gemm_{n}"] = round(f / PEAK * 1000 / fit["eta"], 5)
+        hold_pred[f"gemm_{n}"] = round(calibrated_time_ms(f, b, fit["eta"], fit["beta"]), 5)
         hold_rows.append(("gemm", n, f, b, "gemm"))
     for (r_, c_) in HOLD_LN:
         f, b = nominal_mem(r_ * c_)
-        hold_pred[f"ln_{r_}x{c_}"] = round(b / BW * 1000 / fit["beta"], 5)
+        hold_pred[f"ln_{r_}x{c_}"] = round(calibrated_time_ms(f, b, fit["eta"], fit["beta"]), 5)
         hold_rows.append(("ln", (r_, c_), f, b, "ln"))
     for (r_, c_) in HOLD_SOFTMAX:
         f, b = nominal_mem(r_ * c_)
-        hold_pred[f"softmax_{r_}x{c_}"] = round(b / BW * 1000 / fit["beta"], 5)
+        hold_pred[f"softmax_{r_}x{c_}"] = round(calibrated_time_ms(f, b, fit["eta"], fit["beta"]), 5)
         hold_rows.append(("softmax", (r_, c_), f, b, "softmax"))
     for s in HOLD_ATTN:
         f, b = nominal_attn(s)
         side = "compute" if f / PEAK >= b / BW else "memory"
-        t_cal = (f / PEAK * 1000) / fit["eta"] if side == "compute" else (b / BW * 1000) / fit["beta"]
+        t_cal = calibrated_time_ms(f, b, fit["eta"], fit["beta"])
         hold_pred[f"attn_mha16_s{s}"] = {"t_pred_cal_ms": round(t_cal, 5), "binding_by_ai": side,
                                           "ai": round(f / b, 1)}
         hold_rows.append(("attn", s, f, b, "attn"))
@@ -196,7 +208,9 @@ def main():
 
     # ---------- 5) 汇总 ----------
     res["holdout_err_pct"] = {k: v["pred_err_pct"] for k, v in hold.items()}
-    p = save_json("cal_9070xt.json", res)
+    if RYZEN:
+        res["baseline"] = "catalog v3 ryzen-ai-max-395 phase0 FP16 and copy rates, BF16 experiment"
+    p = save_json("cal_395.json" if RYZEN else "cal_9070xt.json", res)
     print(f"fit: eta={fit['eta']}  beta={fit['beta']}  (stored {fit['stored_at']})")
     print(f"  eta fit pts {fit['fit_points']['eta']} : { {k:v for k,v in fit['eta_points'].items()} }")
     print(f"  beta fit pts {fit['fit_points']['beta']}")

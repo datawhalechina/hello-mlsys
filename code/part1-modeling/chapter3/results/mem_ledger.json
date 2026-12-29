@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-05T04:48:10Z",
+  "generated_at": "2026-12-27T05:50:39Z",
   "usage": "python3 mem_ledger.py [--model 4B] [--card 9070xt] [--util 0.9] [--overhead 0.5] [--kv-dtype bf16]",
   "dt_bytes": {
     "bf16": 2,

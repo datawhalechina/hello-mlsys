@@ -6,11 +6,11 @@
     "batch": 512,
     "first_token_per_chunk_excluded": true,
     "ppl_def": "exp(sum(-log p(x_i|x_<i)) / n_tokens)",
-    "note": "chunk 间无跨窗上下文；尾部不足 1 chunk 的 token 丢弃"
+    "note": "每个 chunk 前 512 token 仅作上下文，只统计后 511 token；chunk 间无跨窗上下文；尾部不足 1 chunk 的 token 丢弃"
   },
   "ppl": 13.3078,
   "std": 0.12085,
-  "n_tokens": 297693,
+  "n_tokens": 148701,
   "n_chunks": 291,
   "n_corpus_tokens": 298939,
   "tokens_dropped_tail": 955,
@@ -24,5 +24,5 @@
   },
   "wall_s": 60.66,
   "log": "/app/ppl_f16_9070.log",
-  "timestamp_utc": "2026-11-06T10:34:40Z"
+  "timestamp_utc": "2026-12-27T06:07:34Z"
 }

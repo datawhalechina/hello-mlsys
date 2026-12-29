@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
-  <rect x="0" y="0" width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">解码与预填充的量化排名反转：4 bit 赢解码、8 bit 赢预填充（GPTQ 真机 kernel 计时）</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 450" width="920" height="450" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+  <rect x="0" y="0" width="920" height="450" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">解码与 512-token 预填充的量化排名反转：4 bit 赢解码、F16 赢预填充</text>
 
   <!-- ==================== 左：解码 ==================== -->
   <rect x="20" y="48" width="430" height="190" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
@@ -25,33 +25,34 @@
 
   <!-- ==================== 右：预填充 ==================== -->
   <rect x="470" y="48" width="430" height="190" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
-  <text x="486" y="74" font-size="13" font-weight="700" fill="#92400e">预填充（prefill，S=512，GPU 耗时 ms，越短越好）</text>
+  <text x="486" y="74" font-size="13" font-weight="700" fill="#92400e">预填充（prefill，S=512，llama-bench 耗时 ms，越短越好）</text>
 
-  <rect x="578" y="92" width="280" height="30" rx="4" fill="#2563eb"/>
-  <text x="586" y="111" font-size="11" font-weight="700" fill="#ffffff">F16  113.62 ms</text>
-  <circle cx="874" cy="107" r="11" fill="#94a3b8"/>
-  <text x="874" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">3</text>
+  <rect x="578" y="92" width="217" height="30" rx="4" fill="#2563eb"/>
+  <text x="586" y="111" font-size="11" font-weight="700" fill="#ffffff">F16  62.08 ms</text>
+  <circle cx="806" cy="107" r="11" fill="#2563eb"/>
+  <text x="806" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">1</text>
 
-  <rect x="578" y="130" width="246" height="30" rx="4" fill="#0d9488"/>
-  <text x="586" y="149" font-size="11" font-weight="700" fill="#ffffff">Q4_K_M  99.94 ms</text>
-  <circle cx="838" cy="145" r="11" fill="#d97706"/>
-  <text x="838" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2</text>
+  <rect x="578" y="130" width="233" height="30" rx="4" fill="#d97706"/>
+  <text x="586" y="149" font-size="11" font-weight="700" fill="#ffffff">Q8_0  66.44 ms</text>
+  <circle cx="822" cy="145" r="11" fill="#d97706"/>
+  <text x="822" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2</text>
 
-  <rect x="578" y="168" width="225" height="30" rx="4" fill="#d97706"/>
-  <text x="586" y="187" font-size="11" font-weight="700" fill="#ffffff">Q8_0  91.44 ms</text>
-  <circle cx="817" cy="183" r="11" fill="#0d9488"/>
-  <text x="817" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">1</text>
+  <rect x="578" y="168" width="274" height="30" rx="4" fill="#0d9488"/>
+  <text x="586" y="187" font-size="11" font-weight="700" fill="#ffffff">Q4_K_M  78.28 ms</text>
+  <circle cx="863" cy="183" r="11" fill="#0d9488"/>
+  <text x="863" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">3</text>
 
-  <text x="486" y="222" font-size="10.5" fill="#475569">带宽不再是瓶颈 + K-unpack 指令复杂度 —— 8 bit 规整格式反超</text>
+  <text x="486" y="222" font-size="10.5" fill="#475569">Q4_K/Q6_K 混合解包与子块缩放占用批量 GEMM 时间 —— F16 反而最快</text>
 
   <!-- ==================== 中部：反转机制 ==================== -->
   <rect x="20" y="248" width="880" height="88" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="460" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">排名反转：解码侧 Q4_K_M &lt; Q8_0 &lt; F16（带宽主导）→ 预填充侧 Q8_0 &lt; Q4_K_M &lt; F16（计算 + 指令开销主导）</text>
+  <text x="460" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">排名反转：解码侧 Q4_K_M &lt; Q8_0 &lt; F16（带宽主导）→ 预填充侧 F16 &lt; Q8_0 &lt; Q4_K_M（计算 + 解包/缩放开销主导）</text>
   <text x="460" y="298" text-anchor="middle" font-size="11.5" fill="#475569">解码：每步把全部权重读一遍，反量化已融进 GEMV 核（独立 dequant 仅占 0.0%），省下的读带宽直接变速度</text>
-  <text x="460" y="322" text-anchor="middle" font-size="11.5" fill="#475569">预填充：S=512 的大 GEMM 早已站在屋顶，4 bit 格式解包指令更碎更慢，省带宽无从兑现</text>
+  <text x="460" y="322" text-anchor="middle" font-size="11.5" fill="#475569">预填充：S=512 的大 GEMM 中，Q4_K/Q6_K 的混合解包与子块缩放让省下的读带宽无法转化为吞吐优势</text>
 
   <!-- ==================== 底部 ==================== -->
-  <rect x="20" y="348" width="880" height="62" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.3"/>
-  <text x="460" y="373" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">量化选型必须按两笔账分别算：decode 看读带宽（越窄越好），prefill 看计算与指令开销（越规整越好）</text>
-  <text x="460" y="395" text-anchor="middle" font-size="11.5" fill="#0f766e">这也解释了为何 8 bit 规整格式往往能在预填充吞吐上反超 4 bit</text>
+  <rect x="20" y="348" width="880" height="80" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.3"/>
+  <text x="460" y="372" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">量化选型必须按两笔账分别算：decode 看读带宽，prefill 看批量 GEMM 与解包/缩放开销</text>
+  <text x="460" y="394" text-anchor="middle" font-size="11.5" fill="#0f766e">解码和 512-token 预填充分别测量；两组数据的执行阶段不同</text>
+  <text x="460" y="414" text-anchor="middle" font-size="11" fill="#0f766e">结果只说明本例设置下的排序，不代表其他设备或推理实现</text>
 </svg>

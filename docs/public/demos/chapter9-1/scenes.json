@@ -8,8 +8,8 @@
   {
     "id": "twophase",
     "title": "两段式成本：预填充计算受限 × 解码访存受限",
-    "formula": "t_prefill = 2·P·S / (195 TFLOP/s × η)；t_decode = 字节 / (640 GB/s × β)",
-    "prompt": "切换六条冻结请求，拖动 η 与 β，把解析下界和模拟锚点对起来读。"
+    "formula": "t_prefill = 2·P·S / (195 TFLOP/s × η)；t_decode = 字节 / (640 GB/s × β)，默认 β=0.5 → 320 GB/s",
+    "prompt": "切换六条冻结请求，拖动 η 与 β；默认 β=0.5，即名义 640 GB/s 折半为 320 GB/s。"
   },
   {
     "id": "energy",

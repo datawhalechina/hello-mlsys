@@ -210,7 +210,7 @@
       "ln_16384x4096": 0.46325,
       "softmax_16384x4096": 0.46325,
       "attn_mha16_s512": {
-        "t_pred_cal_ms": 0.01448,
+        "t_pred_cal_ms": 0.01764,
         "binding_by_ai": "memory",
         "ai": 256.0
       },
@@ -219,7 +219,9 @@
         "binding_by_ai": "compute",
         "ai": 512.0
       }
-    }
+    },
+    "corrected_at": "2026-12-27T05:23:56Z",
+    "correction_note": "按双系数公式 max(FLOPs/(PEAK*eta), Bytes/(BW*beta)) 重算预测；实测样本未改。"
   },
   "holdout_measured": {
     "gemm_6144": {
@@ -300,8 +302,8 @@
       "fit": false,
       "achieved_tflops": 40.7,
       "achieved_bw_gbps": 159.1,
-      "t_pred_cal_ms": 0.01448,
-      "pred_err_pct": 264.1
+      "t_pred_cal_ms": 0.01764,
+      "pred_err_pct": 198.9
     },
     "attn_mha16_s1024": {
       "flops": 8589934592,
@@ -329,7 +331,7 @@
     "gemm_6144": 2.1,
     "ln_16384x4096": -2.2,
     "softmax_16384x4096": -3.4,
-    "attn_mha16_s512": 264.1,
+    "attn_mha16_s512": 198.9,
     "attn_mha16_s1024": 72.6
   }
 }

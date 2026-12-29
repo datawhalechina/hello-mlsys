@@ -1,0 +1,140 @@
+{
+  "environment": {
+    "python": "3.14.8",
+    "torch": "2.13.0+rocm10.1.0",
+    "rocm": "7.16.26385",
+    "os": "Linux 7.0.0-44-generic",
+    "gpu_name": "AMD Radeon 8060S Graphics",
+    "gpu_vram_gib": 96.0,
+    "driver": "see rocm-smi",
+    "clocks": "",
+    "sdpa_backends": {
+      "mha8_backends": {
+        "flash": "ok",
+        "efficient": "ok",
+        "cudnn": "unavailable: No available kernel. Aborting execution.",
+        "math": "ok"
+      },
+      "gqa16-8_backends": {
+        "flash": "ok",
+        "efficient": "ok",
+        "cudnn": "unavailable: No available kernel. Aborting execution.",
+        "math": "ok"
+      }
+    }
+  },
+  "protocol": {
+    "warmup": 10,
+    "samples": 50,
+    "rounds": 3
+  },
+  "ops": {
+    "matmul_4096": {
+      "shape": "BF16 4096x4096x4096",
+      "flops": 137438953472.0,
+      "bytes": 100663296,
+      "ai": 1365.3333333333333,
+      "rounds": [
+        {
+          "median_ms": 3.70361590385437,
+          "min_ms": 3.6140689849853516,
+          "p90_ms": 3.8114891052246094
+        },
+        {
+          "median_ms": 3.7100789546966553,
+          "min_ms": 3.62552809715271,
+          "p90_ms": 3.8081541061401367
+        },
+        {
+          "median_ms": 3.6650149822235107,
+          "min_ms": 3.5664689540863037,
+          "p90_ms": 3.771775960922241
+        }
+      ],
+      "median_ms": 3.70361590385437,
+      "gflops": 37109.39715129926
+    },
+    "layernorm_2048x1024": {
+      "shape": "BF16 S=2048 d=1024",
+      "flops_approx": 8388608,
+      "bytes": 8388608,
+      "rounds": [
+        {
+          "median_ms": 0.028212999925017357,
+          "min_ms": 0.026930000633001328,
+          "p90_ms": 0.02849400043487549
+        },
+        {
+          "median_ms": 0.028172999620437622,
+          "min_ms": 0.026851000264286995,
+          "p90_ms": 0.028373999521136284
+        },
+        {
+          "median_ms": 0.028212999925017357,
+          "min_ms": 0.02689100056886673,
+          "p90_ms": 0.028372999280691147
+        }
+      ],
+      "median_ms": 0.028212999925017357,
+      "gbps": 297.33130196344547
+    },
+    "attention_fused_mha16_s512": {
+      "shape": "BF16 MHA 16/16 heads, S=512, d=128, 单层",
+      "note": "默认 SDPA → ROCm 快速 fused kernel（tiling+重计算口径，FLOPs +13% 未计入本表 FLOPs 列）",
+      "flops_per_layer": 2147483648,
+      "bytes_per_layer": 8388608,
+      "ai": 256.0,
+      "layers": 28,
+      "flops_model": 60129542144,
+      "bytes_model": 234881024,
+      "rounds": [
+        {
+          "median_ms": 0.18059100210666656,
+          "min_ms": 0.17497099936008453,
+          "p90_ms": 0.18229399621486664
+        },
+        {
+          "median_ms": 0.18041099607944489,
+          "min_ms": 0.17282600700855255,
+          "p90_ms": 0.18242399394512177
+        },
+        {
+          "median_ms": 0.18012100458145142,
+          "min_ms": 0.17200499773025513,
+          "p90_ms": 0.18173299729824066
+        }
+      ],
+      "median_ms": 0.18041099607944489,
+      "model_median_ms": 5.051507890224457
+    },
+    "attention_math_mha16_s512": {
+      "shape": "BF16 MHA 16/16 heads, S=512, d=128, 单层",
+      "note": "强制 MATH 后端：物化 S×S 进 HBM（naive 口径，含 softmax 多趟读写的软件开销）",
+      "flops_per_layer": 2147483648,
+      "bytes_per_layer": 25165824,
+      "ai": 85.33333333333333,
+      "layers": 28,
+      "flops_model": 60129542144,
+      "bytes_model": 704643072,
+      "rounds": [
+        {
+          "median_ms": 0.8743420243263245,
+          "min_ms": 0.8599449992179871,
+          "p90_ms": 0.9009820222854614
+        },
+        {
+          "median_ms": 0.8733400106430054,
+          "min_ms": 0.8616380095481873,
+          "p90_ms": 0.8802629709243774
+        },
+        {
+          "median_ms": 0.8763059973716736,
+          "min_ms": 0.8557770252227783,
+          "p90_ms": 0.8912129998207092
+        }
+      ],
+      "median_ms": 0.8743420243263245,
+      "model_median_ms": 24.481576681137085
+    }
+  }
+}

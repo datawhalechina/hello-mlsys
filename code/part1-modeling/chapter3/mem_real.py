@@ -18,7 +18,9 @@
 输出：results/mem_real_9070xt.json
 """
 import argparse
+import gc
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -30,7 +32,19 @@ from mem_ledger import weight_components
 import torch
 
 DT = torch.bfloat16
-OUT = "mem_real_9070xt.json"
+RYZEN = os.getenv("MLSYS_DEVICE") == "395"
+COUNTER = "gtt" if RYZEN else "rocm_smi"
+USED = COUNTER + "_used_gib"
+DELTA = COUNTER + "_delta_gib"
+OUT = "mem_real_395.json" if RYZEN else "mem_real_9070xt.json"
+
+
+def device_memory():
+    if not RYZEN:
+        return rocm_smi_vram()
+    path = Path("/sys/class/drm/card0/device")
+    return {key + "_gib": round(int((path / ("mem_info_gtt_" + key)).read_text()) / 2**30, 5)
+            for key in ("used", "total")}
 
 
 def torch_mem() -> dict:
@@ -48,21 +62,22 @@ def load_model(path: str):
                                                 attn_implementation="sdpa").cuda().eval()
 
 
-def free_model(m):
-    del m
+def release_model():
+    """在调用方已删除模型引用后，归还其显存块。"""
     torch.cuda.synchronize()
+    gc.collect()
     torch.cuda.empty_cache()
 
 
 def sec_a(res):
     """A 基线：空闲 + torch 上下文底噪。"""
-    idle = rocm_smi_vram()
+    idle = device_memory()
     torch.cuda.init()
     x = torch.zeros(1, device="cuda")
     del x
-    ctx = {**rocm_smi_vram(), **torch_mem()}
+    ctx = {**device_memory(), **torch_mem()}
     res["a_baseline"] = {
-        "idle_rocm_smi": idle,
+        "idle_" + COUNTER: idle,
         "torch_context": ctx,
         "context_overhead_gib": round(ctx["used_gib"] - idle["used_gib"], 4),
     }
@@ -77,7 +92,7 @@ def sec_b(res):
         c = model_cfg(path)
         m = load_model(path)
         n_actual = sum(p.numel() for p in m.parameters())
-        after = {**rocm_smi_vram(), **torch_mem()}
+        after = {**device_memory(), **torch_mem()}
         res["b_weights"][key] = {
             "cfg": c,
             "params_formula_m": round(weight_components(c)["total"] / 1e6, 1),
@@ -85,14 +100,15 @@ def sec_b(res):
             "formula_gib": round(n_actual * DT.itemsize / 2**30, 4),
             "torch_allocated_gib": after["allocated_gib"],
             "torch_reserved_gib": after["reserved_gib"],
-            "rocm_smi_used_gib": after["used_gib"],
-            "rocm_smi_delta_gib": round(after["used_gib"] - base_used, 4),
+            USED: after["used_gib"],
+            DELTA: round(after["used_gib"] - base_used, 4),
         }
         r = res["b_weights"][key]
         print(f"B {key}: formula {r['formula_gib']} GiB | torch alloc {r['torch_allocated_gib']} | "
-              f"rocm-smi Δ {r['rocm_smi_delta_gib']} GiB", flush=True)
-        free_model(m)
-        base_used = rocm_smi_vram()["used_gib"]
+              f"{COUNTER} Δ {r[DELTA]} GiB", flush=True)
+        del m
+        release_model()
+        base_used = device_memory()["used_gib"]
 
 
 def sec_c(res):
@@ -102,10 +118,9 @@ def sec_c(res):
                        ("4B", model_cfg(MODEL_4B), (4096, 8192))):
         if tensors:          # 上一个模型的池子必须先真正释放再读基线
             del tensors, k, v
-            torch.cuda.synchronize()
-            torch.cuda.empty_cache()
+            release_model()
         rows = []
-        base = rocm_smi_vram()["used_gib"]
+        base = device_memory()["used_gib"]
         base_alloc = torch.cuda.memory_allocated()
         tensors = []
         expect_cum = 0
@@ -113,24 +128,23 @@ def sec_c(res):
             k = torch.empty(c["n_layers"], c["n_kv_heads"], s, c["head_dim"], dtype=DT, device="cuda")
             v = torch.empty_like(k)
             tensors.append((k, v))
-            after = rocm_smi_vram()
+            after = device_memory()
             expect_cum += kv_pool_bytes(c, s)   # 池是累计持有（tensors 不释放）
             rows.append({
                 "s": s,
                 "expect_cum_bytes": expect_cum,
                 "expect_cum_gib": round(expect_cum / 2**30, 4),
                 "torch_delta_gib": round((torch.cuda.memory_allocated() - base_alloc) / 2**30, 4),
-                "rocm_smi_delta_gib": round(after["used_gib"] - base, 4),
+                DELTA: round(after["used_gib"] - base, 4),
                 "kiB_per_token": round(kv_pool_bytes(c, s) / s / 1024, 2),
             })
             print(f"C {key} S={s}: expect_cum {rows[-1]['expect_cum_gib']} GiB | "
-                  f"torch Δ {rows[-1]['torch_delta_gib']} | rocm-smi Δ {rows[-1]['rocm_smi_delta_gib']}",
+                  f"torch Δ {rows[-1]['torch_delta_gib']} | {COUNTER} Δ {rows[-1][DELTA]}",
                   flush=True)
         res["c_kv_growth"][key] = rows
     if tensors:
         del tensors, k, v
-        torch.cuda.synchronize()
-        torch.cuda.empty_cache()
+        release_model()
 
 
 def sec_d(res):
@@ -162,7 +176,8 @@ def sec_d(res):
     print(f"D prefill S={s_prefill}: peak {res['d_prefill_peak']['peak_allocated_gib']} | "
           f"steady {res['d_prefill_peak']['steady_allocated_gib']} | "
           f"spike {res['d_prefill_peak']['activation_spike_gib']} GiB", flush=True)
-    free_model(m)
+    del m
+    release_model()
 
 
 def sec_e(res):
@@ -175,7 +190,7 @@ def sec_e(res):
     res["e_fragmentation"] = {
         **frag,
         "reserved_minus_allocated_gib": round(frag["reserved_gib"] - frag["allocated_gib"], 4),
-        "rocm_smi_used_gib": rocm_smi_vram()["used_gib"],
+        USED: device_memory()["used_gib"],
     }
     print(f"E fragmentation: reserved-alloc {res['e_fragmentation']['reserved_minus_allocated_gib']} GiB",
           flush=True)
@@ -201,6 +216,8 @@ def main():
     for fn in picks.values():
         fn(res)
     res["measured_at"] = now_iso()
+    if RYZEN:
+        res["memory_source"] = "card0 sysfs GTT used (device-wide); torch allocator separately"
     print(f"-> {save_json(OUT, res)}", flush=True)
 
 

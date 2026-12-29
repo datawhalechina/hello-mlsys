@@ -21,7 +21,7 @@ scenario:
 environment:                            # 测量前快照（2026-11-06T09:35Z，宿主 + 容器 ch4-mlsys）
   gpu_driver: "6.16.13"
   rocm_version: "rocm10.1.0"
-  framework: "vllm 0.29.1.dev0+g98dff2a81.d20261002 (torch 2.13.0+rocm10.1.0) + llama.cpp b12169 (HIP, gfx1201/gfx1100)"
+  framework: "vllm 0.29.1.dev0+g98dff2a81.d20261002 (torch 2.13.0+rocm10.1.0); 历史 PPL 与 kernel trace: llama.cpp b12169; 12 月 27 日延迟复测与 512-token Prefill: llama.cpp 0.9.0-dev (build 1, commit 3ed7284)，HIP / gfx1201 / gfx1100"
   os: "Linux 6.14.0-37-generic"
 
 prediction:
@@ -31,7 +31,7 @@ prediction:
     bf16:        {weight_gib: 7.493, vram_need_gib: 8.635, t_step_ms: 14.02, upper_bound_tok_s: 71.4,  ttft_ms: 31.8}
     int8_w8a16:  {weight_gib: 4.532, vram_need_gib: 5.674, t_step_ms: 9.03,  upper_bound_tok_s: 110.7, ttft_ms: 31.8}
     int4_w4a16:  {weight_gib: 2.840, vram_need_gib: 3.983, t_step_ms: 6.40,  upper_bound_tok_s: 156.2, ttft_ms: 31.8}
-    fp8_e4m3:    {weight_gib: 4.320, vram_need_gib: 5.463, t_step_ms: 8.39,  upper_bound_tok_s: 119.2, ttft_ms: 31.8, not_covered: "无 FP8 预量化样本"}
+    fp8_e4m3:    {weight_gib: 4.320, vram_need_gib: 5.463, t_step_ms: 8.39,  upper_bound_tok_s: 119.2, ttft_ms: 31.8, modeling_note: "账本按 W8A16 建模；官方 FP8 checkpoint 实际走 W8A8 路径"}
     fp4_nvfp4:   {weight_gib: 2.629, vram_need_gib: 3.771, t_step_ms: 5.51,  upper_bound_tok_s: 181.6, ttft_ms: 31.8, not_covered: "RDNA 无 FP4 硬件路径"}
   vram_break_line_b_params: {bf16: 7.8, int8_w8a16: 12.9, int4_w4a16: 20.6, fp8_e4m3: 13.6, fp4_nvfp4: 22.3}
   stored_at: "2026-11-06T09:35:23Z"    # 先于本章任何真机测量
@@ -42,6 +42,7 @@ measurement_plan:
   rounds: 1                            # 服务器式负载不重复整轮（方差由 10 次样本覆盖）
   timeout_s: 600
   round_budget_s: 3600
+  latency_cache_protocol: "延迟复测关闭 prompt cache：vLLM --no-enable-prefix-caching；llama-server --no-cache-prompt（11 月 6 日启动日志仅用于权重与 KV 池核算）"
   calibration_configs:                 # 拟合/归因用（dequant 系数、sim↔实测 gap 分解），9070 XT
     - vllm_bf16_9070xt                 # HF bf16 checkpoint，vLLM 0.29（enforce_eager，u=0.9，mml=4096）
     - llamacpp_f16_9070xt              # F16 GGUF，引擎对照（与 vllm_bf16 同名义格式）
@@ -52,7 +53,6 @@ measurement_plan:
     - llamacpp_q8_7900xtx
     - llamacpp_q4_7900xtx
   not_covered:
-    - fp8_e4m3                         # 本机无 FP8 预量化样本（9070 XT 有 ai_f8 指令但无 checkpoint）
     - fp4_nvfp4                        # RDNA 无 FP4 路径
     - vllm_dense_int8_int4             # vLLM 0.29 在线量化 shorthand 仅覆盖 MoE；dense 动态 INT8/INT4 走 llama.cpp
 
@@ -60,7 +60,7 @@ acceptance:
   thresholds:
     err_step_time: "<20%（dequant 系数经 kernel trace 校准后）"
     vram_three_caliber: "公式/引擎/设备三口径残差逐字节归因或标 unresolved"
-    ppl_rel_budget: "≤1.10（vs BF16）；FP8/FP4 无参考值"
+    ppl_rel_budget: "≤1.10（各自引擎内基线）；FP8 有 vLLM BF16 参考，FP4 无参考值"
   decision_rule: >
     校准集（9070 XT 四配置）拟合 dequant 系数与 gap 分解，分解必须合计闭合到总差；
     留出集（7900 XTX）只验证、不回头调参；INT4 若实测低于 BF16，按 kernel trace

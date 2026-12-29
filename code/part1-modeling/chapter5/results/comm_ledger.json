@@ -27,7 +27,7 @@
   },
   "topologies": {
     "pcie4_x16": "PCIe 4.0 x16：31.5 GB/s 单向 raw（16 GT/s×16 lane，128b/130b），取 ~79% 有效；α 取 PCIe doorbell+传输启动典型 2 µs/跳",
-    "xgmi_ring": "AMD xGMI 环网（MI300 类公开参数：8 链 × 64 GB/s 双向/链），α 取 1 µs/跳（片上网络级）",
+    "xgmi_ring": "AMD MI300 xGMI：7 条 × 128 GB/s 双向链路。本章曲线沿用 64 GB/s 作为简化名义单链对照建模参数，α 取 1 µs/跳；该 64 GB/s 不是某个单向集合通信原语的有效带宽。",
     "roce100g": "100 Gbps RoCEv2 跨节点：12.5 GB/s raw，取 ~88% 有效；α 含 RDMA 发送+确认+协议栈，取 2 µs/跳",
     "nvlink300": "NVLink（Feishu 指定 300 GB/s，对应 A100 单向口径）；α 取 1 µs/跳"
   },
@@ -1110,20 +1110,42 @@
         "t_comp_ms": 0.0353,
         "pcie4_x16": {
           "t_2ar_ms": 0.029,
-          "comm_share_pct": 82.12
+          "comm_share_pct": 82.12,
+          "comm_ratio_pct": 82.12,
+          "comm_total_share_pct": 45.09,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.0122,
-          "comm_share_pct": 34.56
+          "comm_share_pct": 34.56,
+          "comm_ratio_pct": 34.56,
+          "comm_total_share_pct": 25.68,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 0.0557,
-          "comm_share_pct": 157.77
+          "comm_share_pct": 157.77,
+          "comm_ratio_pct": 157.77,
+          "comm_total_share_pct": 61.21,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.0057,
-          "comm_share_pct": 16.29
-        }
+          "comm_share_pct": 16.29,
+          "comm_ratio_pct": 16.29,
+          "comm_total_share_pct": 14.01,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 100.0,
+        "breakeven_total_share_pct": 50.0
       },
       {
         "tokens": 64,
@@ -1132,20 +1154,42 @@
         "t_comp_ms": 0.0176,
         "pcie4_x16": {
           "t_2ar_ms": 0.0555,
-          "comm_share_pct": 314.38
+          "comm_share_pct": 314.38,
+          "comm_ratio_pct": 314.38,
+          "comm_total_share_pct": 75.87,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.0243,
-          "comm_share_pct": 137.69
+          "comm_share_pct": 137.69,
+          "comm_ratio_pct": 137.69,
+          "comm_total_share_pct": 57.93,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 0.0955,
-          "comm_share_pct": 541.34
+          "comm_share_pct": 541.34,
+          "comm_ratio_pct": 541.34,
+          "comm_total_share_pct": 84.41,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.0146,
-          "comm_share_pct": 82.89
-        }
+          "comm_share_pct": 82.89,
+          "comm_ratio_pct": 82.89,
+          "comm_total_share_pct": 45.32,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 300.0,
+        "breakeven_total_share_pct": 75.0
       },
       {
         "tokens": 256,
@@ -1154,20 +1198,42 @@
         "t_comp_ms": 0.1411,
         "pcie4_x16": {
           "t_2ar_ms": 0.0919,
-          "comm_share_pct": 65.11
+          "comm_share_pct": 65.11,
+          "comm_ratio_pct": 65.11,
+          "comm_total_share_pct": 39.43,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.0368,
-          "comm_share_pct": 26.05
+          "comm_share_pct": 26.05,
+          "comm_ratio_pct": 26.05,
+          "comm_total_share_pct": 20.67,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 0.1987,
-          "comm_share_pct": 140.77
+          "comm_share_pct": 140.77,
+          "comm_ratio_pct": 140.77,
+          "comm_total_share_pct": 58.47,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.011,
-          "comm_share_pct": 7.79
-        }
+          "comm_share_pct": 7.79,
+          "comm_ratio_pct": 7.79,
+          "comm_total_share_pct": 7.23,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 100.0,
+        "breakeven_total_share_pct": 50.0
       },
       {
         "tokens": 256,
@@ -1176,20 +1242,42 @@
         "t_comp_ms": 0.0706,
         "pcie4_x16": {
           "t_2ar_ms": 0.1498,
-          "comm_share_pct": 212.34
+          "comm_share_pct": 212.34,
+          "comm_ratio_pct": 212.34,
+          "comm_total_share_pct": 67.98,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.0612,
-          "comm_share_pct": 86.67
+          "comm_share_pct": 86.67,
+          "comm_ratio_pct": 86.67,
+          "comm_total_share_pct": 46.43,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 0.31,
-          "comm_share_pct": 439.3
+          "comm_share_pct": 439.3,
+          "comm_ratio_pct": 439.3,
+          "comm_total_share_pct": 81.46,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.0225,
-          "comm_share_pct": 31.87
-        }
+          "comm_share_pct": 31.87,
+          "comm_ratio_pct": 31.87,
+          "comm_total_share_pct": 24.17,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 300.0,
+        "breakeven_total_share_pct": 75.0
       },
       {
         "tokens": 1024,
@@ -1198,20 +1286,42 @@
         "t_comp_ms": 0.5645,
         "pcie4_x16": {
           "t_2ar_ms": 0.3435,
-          "comm_share_pct": 60.86
+          "comm_share_pct": 60.86,
+          "comm_ratio_pct": 60.86,
+          "comm_total_share_pct": 37.83,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.1351,
-          "comm_share_pct": 23.93
+          "comm_share_pct": 23.93,
+          "comm_ratio_pct": 23.93,
+          "comm_total_share_pct": 19.31,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 0.7706,
-          "comm_share_pct": 136.51
+          "comm_share_pct": 136.51,
+          "comm_ratio_pct": 136.51,
+          "comm_total_share_pct": 57.72,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.032,
-          "comm_share_pct": 5.66
-        }
+          "comm_share_pct": 5.66,
+          "comm_ratio_pct": 5.66,
+          "comm_total_share_pct": 5.36,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 100.0,
+        "breakeven_total_share_pct": 50.0
       },
       {
         "tokens": 1024,
@@ -1220,20 +1330,42 @@
         "t_comp_ms": 0.2822,
         "pcie4_x16": {
           "t_2ar_ms": 0.5273,
-          "comm_share_pct": 186.83
+          "comm_share_pct": 186.83,
+          "comm_ratio_pct": 186.83,
+          "comm_total_share_pct": 65.14,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.2086,
-          "comm_share_pct": 73.91
+          "comm_share_pct": 73.91,
+          "comm_ratio_pct": 73.91,
+          "comm_total_share_pct": 42.5,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 1.1679,
-          "comm_share_pct": 413.79
+          "comm_share_pct": 413.79,
+          "comm_ratio_pct": 413.79,
+          "comm_total_share_pct": 80.54,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.0539,
-          "comm_share_pct": 19.11
-        }
+          "comm_share_pct": 19.11,
+          "comm_ratio_pct": 19.11,
+          "comm_total_share_pct": 16.04,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 300.0,
+        "breakeven_total_share_pct": 75.0
       },
       {
         "tokens": 4096,
@@ -1242,20 +1374,42 @@
         "t_comp_ms": 2.2579,
         "pcie4_x16": {
           "t_2ar_ms": 1.3502,
-          "comm_share_pct": 59.8
+          "comm_share_pct": 59.8,
+          "comm_ratio_pct": 59.8,
+          "comm_total_share_pct": 37.42,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.5283,
-          "comm_share_pct": 23.4
+          "comm_share_pct": 23.4,
+          "comm_ratio_pct": 23.4,
+          "comm_total_share_pct": 18.96,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 3.0584,
-          "comm_share_pct": 135.45
+          "comm_share_pct": 135.45,
+          "comm_ratio_pct": 135.45,
+          "comm_total_share_pct": 57.53,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.1158,
-          "comm_share_pct": 5.13
-        }
+          "comm_share_pct": 5.13,
+          "comm_ratio_pct": 5.13,
+          "comm_total_share_pct": 4.88,
+          "breakeven_ratio_pct": 100.0,
+          "breakeven_total_share_pct": 50.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 100.0,
+        "breakeven_total_share_pct": 50.0
       },
       {
         "tokens": 4096,
@@ -1264,22 +1418,52 @@
         "t_comp_ms": 1.129,
         "pcie4_x16": {
           "t_2ar_ms": 2.0373,
-          "comm_share_pct": 180.45
+          "comm_share_pct": 180.45,
+          "comm_ratio_pct": 180.45,
+          "comm_total_share_pct": 64.34,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "xgmi_ring": {
           "t_2ar_ms": 0.7984,
-          "comm_share_pct": 70.72
+          "comm_share_pct": 70.72,
+          "comm_ratio_pct": 70.72,
+          "comm_total_share_pct": 41.42,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
         },
         "roce100g": {
           "t_2ar_ms": 4.5996,
-          "comm_share_pct": 407.42
+          "comm_share_pct": 407.42,
+          "comm_ratio_pct": 407.42,
+          "comm_total_share_pct": 80.29,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": false
         },
         "nvlink300": {
           "t_2ar_ms": 0.1798,
-          "comm_share_pct": 15.92
-        }
+          "comm_share_pct": 15.92,
+          "comm_ratio_pct": 15.92,
+          "comm_total_share_pct": 13.73,
+          "breakeven_ratio_pct": 300.0,
+          "breakeven_total_share_pct": 75.0,
+          "below_breakeven_at_compute_lower_bound": true
+        },
+        "breakeven_ratio_pct": 300.0,
+        "breakeven_total_share_pct": 75.0
       }
-    ]
+    ],
+    "metric_notes": {
+      "t_comp": "单卡理论计算下界（使用 195 TFLOPS × 0.6243，尚未加入实测软件开销）",
+      "comm_ratio_pct": "T_comm / T_comp × 100；旧字段 comm_share_pct 保留为等值兼容别名",
+      "comm_total_share_pct": "T_comm / (T_comm + T_comp) × 100，即通信在串行通信+计算总时间中的占比",
+      "breakeven_ratio_pct": "100 × (P - 1)；P=2 为 100%，P=4 为 300%",
+      "breakeven_total_share_pct": "100 × (P - 1) / P；P=2 为 50%，P=4 为 75%",
+      "legacy_alias": "comm_share_pct == comm_ratio_pct（它是通信/计算比，不是通信占总时间的比例）"
+    }
   },
   "nvlink_gain": {
     "tp": 2,

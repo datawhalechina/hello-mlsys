@@ -1,0 +1,335 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-27T06:21:01",
+    "python": "3.14.8",
+    "torch": "2.13.0+rocm10.1.0",
+    "rocm": "7.16.26385",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "gpu": "AMD Radeon 8060S Graphics",
+    "gpu_arch": {
+      "AMD Radeon 8060S Graphics": "gfx1151"
+    },
+    "vram_gib": 96.0,
+    "driver": "unknown"
+  },
+  "config": {
+    "seed": 42,
+    "protocol": "warmup10 x 50 x 3, event+sync"
+  },
+  "nominal_constants": {
+    "peak_tflops": 24.0,
+    "bw_gbps": 210.0,
+    "ridge": 114.3
+  },
+  "calibration": {
+    "gemm": {
+      "2048^3": {
+        "flops": 17179869184,
+        "bytes": 25165824,
+        "ai": 682.7,
+        "t_comp_ms": 0.71583,
+        "t_mem_ms": 0.11984,
+        "t_nom_ms": 0.71583,
+        "binding": "compute",
+        "median_ms": 0.53341,
+        "per_round_ms": [
+          0.52856,
+          0.53341,
+          0.53461
+        ],
+        "ratio_meas_over_nom": 0.745,
+        "fit": false,
+        "eta_point": 1.342
+      },
+      "4096^3": {
+        "flops": 137438953472,
+        "bytes": 100663296,
+        "ai": 1365.3,
+        "t_comp_ms": 5.72662,
+        "t_mem_ms": 0.47935,
+        "t_nom_ms": 5.72662,
+        "binding": "compute",
+        "median_ms": 3.65483,
+        "per_round_ms": [
+          3.64977,
+          3.65483,
+          3.71373
+        ],
+        "ratio_meas_over_nom": 0.638,
+        "fit": true,
+        "eta_point": 1.5669
+      },
+      "5120^3": {
+        "flops": 268435456000,
+        "bytes": 157286400,
+        "ai": 1706.7,
+        "t_comp_ms": 11.18481,
+        "t_mem_ms": 0.74898,
+        "t_nom_ms": 11.18481,
+        "binding": "compute",
+        "median_ms": 6.40798,
+        "per_round_ms": [
+          6.4034,
+          6.40798,
+          6.41179
+        ],
+        "ratio_meas_over_nom": 0.573,
+        "fit": true,
+        "eta_point": 1.7455
+      },
+      "8192^3": {
+        "flops": 1099511627776,
+        "bytes": 402653184,
+        "ai": 2730.7,
+        "t_comp_ms": 45.81298,
+        "t_mem_ms": 1.9174,
+        "t_nom_ms": 45.81298,
+        "binding": "compute",
+        "median_ms": 31.91812,
+        "per_round_ms": [
+          31.86594,
+          31.91812,
+          31.92656
+        ],
+        "ratio_meas_over_nom": 0.697,
+        "fit": false,
+        "eta_point": 1.4353
+      }
+    },
+    "ln": {
+      "2048x1024": {
+        "flops": 8388608,
+        "bytes": 8388608,
+        "ai": 1.0,
+        "t_comp_ms": 0.00035,
+        "t_mem_ms": 0.03995,
+        "t_nom_ms": 0.03995,
+        "binding": "memory",
+        "median_ms": 0.02797,
+        "per_round_ms": [
+          0.02789,
+          0.02797,
+          0.02805
+        ],
+        "ratio_meas_over_nom": 0.7,
+        "fit": false,
+        "beta_point": 1.4282
+      },
+      "8192x4096": {
+        "flops": 134217728,
+        "bytes": 134217728,
+        "ai": 1.0,
+        "t_comp_ms": 0.00559,
+        "t_mem_ms": 0.63913,
+        "t_nom_ms": 0.63913,
+        "binding": "memory",
+        "median_ms": 0.63067,
+        "per_round_ms": [
+          0.62987,
+          0.63067,
+          0.63107
+        ],
+        "ratio_meas_over_nom": 0.987,
+        "fit": true,
+        "beta_point": 1.0134
+      }
+    },
+    "softmax": {
+      "4096x4096": {
+        "flops": 67108864,
+        "bytes": 67108864,
+        "ai": 1.0,
+        "t_comp_ms": 0.0028,
+        "t_mem_ms": 0.31957,
+        "t_nom_ms": 0.31957,
+        "binding": "memory",
+        "median_ms": 0.29564,
+        "per_round_ms": [
+          0.2952,
+          0.29564,
+          0.29572
+        ],
+        "ratio_meas_over_nom": 0.925,
+        "fit": false,
+        "beta_point": 1.0809
+      },
+      "8192x4096": {
+        "flops": 134217728,
+        "bytes": 134217728,
+        "ai": 1.0,
+        "t_comp_ms": 0.00559,
+        "t_mem_ms": 0.63913,
+        "t_nom_ms": 0.63913,
+        "binding": "memory",
+        "median_ms": 0.58214,
+        "per_round_ms": [
+          0.58198,
+          0.58214,
+          0.58214
+        ],
+        "ratio_meas_over_nom": 0.911,
+        "fit": true,
+        "beta_point": 1.0979
+      }
+    }
+  },
+  "fit": {
+    "stored_at": "2026-12-27T06:21:08Z",
+    "eta": 1.6806,
+    "beta": 1.054,
+    "eta_formula": "eta = Σ t_comp / Σ t_meas（GEMM 4096³/5120，计算甜区两点）",
+    "beta_formula": "beta = Σ t_mem / Σ t_meas（LN 8192×4096 + Softmax 8192×4096，真流式两点）",
+    "fit_points": {
+      "eta": [
+        "4096^3",
+        "5120^3"
+      ],
+      "beta": [
+        "ln_8192x4096",
+        "softmax_8192x4096"
+      ]
+    },
+    "eta_points": {
+      "2048^3": 1.342,
+      "4096^3": 1.5669,
+      "5120^3": 1.7455,
+      "8192^3": 1.4353
+    },
+    "beta_points": {
+      "ln_2048x1024": 1.4282,
+      "ln_8192x4096": 1.0134,
+      "softmax_4096x4096": 1.0809,
+      "softmax_8192x4096": 1.0979
+    }
+  },
+  "holdout_prediction": {
+    "stored_at": "2026-12-27T06:21:08Z",
+    "predictions_ms": {
+      "gemm_6144": 11.50027,
+      "ln_16384x4096": 1.21277,
+      "softmax_16384x4096": 1.21277,
+      "attn_mha16_s512": {
+        "t_pred_cal_ms": 0.05324,
+        "binding_by_ai": "compute",
+        "ai": 256.0
+      },
+      "attn_mha16_s1024": {
+        "t_pred_cal_ms": 0.21297,
+        "binding_by_ai": "compute",
+        "ai": 512.0
+      }
+    }
+  },
+  "holdout_measured": {
+    "gemm_6144": {
+      "flops": 463856467968,
+      "bytes": 226492416,
+      "ai": 2048.0,
+      "t_comp_ms": 19.32735,
+      "t_mem_ms": 1.07854,
+      "t_nom_ms": 19.32735,
+      "binding": "compute",
+      "median_ms": 11.83571,
+      "per_round_ms": [
+        11.81517,
+        11.83571,
+        11.84663
+      ],
+      "ratio_meas_over_nom": 0.612,
+      "fit": false,
+      "eta_point": 1.633,
+      "t_pred_cal_ms": 11.50027,
+      "pred_err_pct": 2.9
+    },
+    "ln_16384x4096": {
+      "flops": 268435456,
+      "bytes": 268435456,
+      "ai": 1.0,
+      "t_comp_ms": 0.01118,
+      "t_mem_ms": 1.27826,
+      "t_nom_ms": 1.27826,
+      "binding": "memory",
+      "median_ms": 1.23341,
+      "per_round_ms": [
+        1.23297,
+        1.23341,
+        1.23385
+      ],
+      "ratio_meas_over_nom": 0.965,
+      "fit": false,
+      "beta_point": 1.0364,
+      "t_pred_cal_ms": 1.21277,
+      "pred_err_pct": 1.7
+    },
+    "softmax_16384x4096": {
+      "flops": 268435456,
+      "bytes": 268435456,
+      "ai": 1.0,
+      "t_comp_ms": 0.01118,
+      "t_mem_ms": 1.27826,
+      "t_nom_ms": 1.27826,
+      "binding": "memory",
+      "median_ms": 1.14913,
+      "per_round_ms": [
+        1.14901,
+        1.14913,
+        1.14977
+      ],
+      "ratio_meas_over_nom": 0.899,
+      "fit": false,
+      "beta_point": 1.1124,
+      "t_pred_cal_ms": 1.21277,
+      "pred_err_pct": -5.2
+    },
+    "attn_mha16_s512": {
+      "flops": 2147483648,
+      "bytes": 8388608,
+      "ai": 256.0,
+      "t_comp_ms": 0.08948,
+      "t_mem_ms": 0.03995,
+      "t_nom_ms": 0.08948,
+      "binding": "compute",
+      "median_ms": 0.18576,
+      "per_round_ms": [
+        0.18417,
+        0.18576,
+        0.18682
+      ],
+      "ratio_meas_over_nom": 2.076,
+      "fit": false,
+      "achieved_tflops": 11.6,
+      "achieved_bw_gbps": 45.2,
+      "t_pred_cal_ms": 0.05324,
+      "pred_err_pct": 248.9
+    },
+    "attn_mha16_s1024": {
+      "flops": 8589934592,
+      "bytes": 16777216,
+      "ai": 512.0,
+      "t_comp_ms": 0.35791,
+      "t_mem_ms": 0.07989,
+      "t_nom_ms": 0.35791,
+      "binding": "compute",
+      "median_ms": 0.60704,
+      "per_round_ms": [
+        0.6046,
+        0.60704,
+        0.60921
+      ],
+      "ratio_meas_over_nom": 1.696,
+      "fit": false,
+      "achieved_tflops": 14.2,
+      "achieved_bw_gbps": 27.6,
+      "t_pred_cal_ms": 0.21297,
+      "pred_err_pct": 185.0
+    }
+  },
+  "holdout_err_pct": {
+    "gemm_6144": 2.9,
+    "ln_16384x4096": 1.7,
+    "softmax_16384x4096": -5.2,
+    "attn_mha16_s512": 248.9,
+    "attn_mha16_s1024": 185.0
+  },
+  "baseline": "catalog v3 ryzen-ai-max-395 phase0 FP16 and copy rates, BF16 experiment"
+}

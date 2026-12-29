@@ -1,0 +1,170 @@
+ggml_cuda_init: found 1 ROCm devices:
+  Device 0: AMD Radeon 8060S Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32
+build: 0 (unknown) with GNU 13.3.0 for Linux x86_64
+llama_model_load_from_file_impl: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:f4:00.0) - 123388 MiB free
+llama_model_loader: direct I/O is enabled, disabling mmap
+llama_model_loader: loaded meta data with 37 key-value pairs and 398 tensors from models/qwen3-4b-f16.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen3
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 20
+llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+llama_model_loader: - kv   4:                      general.sampling.temp f32              = 0.600000
+llama_model_loader: - kv   5:                               general.name str              = Qwen3 4B
+llama_model_loader: - kv   6:                           general.basename str              = Qwen3
+llama_model_loader: - kv   7:                         general.size_label str              = 4B
+llama_model_loader: - kv   8:                            general.license str              = apache-2.0
+llama_model_loader: - kv   9:                       general.license.link str              = https://huggingface.co/Qwen/Qwen3-4B/...
+llama_model_loader: - kv  10:                   general.base_model.count u32              = 1
+llama_model_loader: - kv  11:                  general.base_model.0.name str              = Qwen3 4B Base
+llama_model_loader: - kv  12:          general.base_model.0.organization str              = Qwen
+llama_model_loader: - kv  13:              general.base_model.0.repo_url str              = https://huggingface.co/Qwen/Qwen3-4B-...
+llama_model_loader: - kv  14:                               general.tags arr[str,1]       = ["text-generation"]
+llama_model_loader: - kv  15:                          qwen3.block_count u32              = 36
+llama_model_loader: - kv  16:                       qwen3.context_length u32              = 40960
+llama_model_loader: - kv  17:                     qwen3.embedding_length u32              = 2560
+llama_model_loader: - kv  18:                  qwen3.feed_forward_length u32              = 9728
+llama_model_loader: - kv  19:                 qwen3.attention.head_count u32              = 32
+llama_model_loader: - kv  20:              qwen3.attention.head_count_kv u32              = 8
+llama_model_loader: - kv  21:                       qwen3.rope.freq_base f32              = 1000000.000000
+llama_model_loader: - kv  22:     qwen3.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  23:                 qwen3.attention.key_length u32              = 128
+llama_model_loader: - kv  24:               qwen3.attention.value_length u32              = 128
+llama_model_loader: - kv  25:                          general.file_type u32              = 1
+llama_model_loader: - kv  26:               general.quantization_version u32              = 2
+llama_model_loader: - kv  27:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  28:                         tokenizer.ggml.pre str              = qwen2
+llama_model_loader: - kv  29:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  30:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  31:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  32:                tokenizer.ggml.eos_token_id u32              = 151645
+llama_model_loader: - kv  33:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  34:                tokenizer.ggml.bos_token_id u32              = 151643
+llama_model_loader: - kv  35:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  36:                    tokenizer.chat_template str              = {%- if tools %}\n    {{- '<|im_start|>...
+llama_model_loader: - type  f32:  145 tensors
+llama_model_loader: - type  f16:  253 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = F16
+print_info: file size   = 7.49 GiB (16.00 BPW)
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 151643 ('<|endoftext|>')
+load:   - 151645 ('<|im_end|>')
+load:   - 151662 ('<|fim_pad|>')
+load:   - 151663 ('<|repo_name|>')
+load:   - 151664 ('<|file_sep|>')
+load: special tokens cache size = 26
+load: token to piece cache size = 0.9311 MB
+print_info: arch                  = qwen3
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 40960
+print_info: n_embd                = 2560
+print_info: n_embd_inp            = 2560
+print_info: n_layer               = 36
+print_info: n_head                = 32
+print_info: n_head_kv             = 8
+print_info: n_rot                 = 128
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: n_embd_head_k         = 128
+print_info: n_embd_head_v         = 128
+print_info: n_gqa                 = 4
+print_info: n_embd_k_gqa          = 1024
+print_info: n_embd_v_gqa          = 1024
+print_info: f_norm_eps            = 0.0e+00
+print_info: f_norm_rms_eps        = 1.0e-06
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: n_ff                  = 9728
+print_info: n_expert              = 0
+print_info: n_expert_used         = 0
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 2
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 1000000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 40960
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = 4B
+print_info: model params          = 4.02 B
+print_info: general.name          = Qwen3 4B
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+print_info: n_merges              = 151387
+print_info: BOS token             = 151643 '<|endoftext|>'
+print_info: EOS token             = 151645 '<|im_end|>'
+print_info: EOT token             = 151645 '<|im_end|>'
+print_info: PAD token             = 151643 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 151659 '<|fim_prefix|>'
+print_info: FIM SUF token         = 151661 '<|fim_suffix|>'
+print_info: FIM MID token         = 151660 '<|fim_middle|>'
+print_info: FIM PAD token         = 151662 '<|fim_pad|>'
+print_info: FIM REP token         = 151663 '<|repo_name|>'
+print_info: FIM SEP token         = 151664 '<|file_sep|>'
+print_info: EOG token             = 151643 '<|endoftext|>'
+print_info: EOG token             = 151645 '<|im_end|>'
+print_info: EOG token             = 151662 '<|fim_pad|>'
+print_info: EOG token             = 151663 '<|repo_name|>'
+print_info: EOG token             = 151664 '<|file_sep|>'
+print_info: max token length      = 256
+load_tensors: loading model tensors, this can take a while... (mmap = false, direct_io = true)
+load_tensors: offloading output layer to GPU
+load_tensors: offloading 35 repeating layers to GPU
+load_tensors: offloaded 37/37 layers to GPU
+load_tensors:        ROCm0 model buffer size =  7672.62 MiB
+load_tensors:    ROCm_Host model buffer size =   741.88 MiB
+.....................................................................................
+common_init_result: added <|endoftext|> logit bias = -inf
+common_init_result: added <|im_end|> logit bias = -inf
+common_init_result: added <|fim_pad|> logit bias = -inf
+common_init_result: added <|repo_name|> logit bias = -inf
+common_init_result: added <|file_sep|> logit bias = -inf
+llama_context: constructing llama_context
+llama_context: n_seq_max     = 1
+llama_context: n_ctx         = 1024
+llama_context: n_ctx_seq     = 1024
+llama_context: n_batch       = 512
+llama_context: n_ubatch      = 512
+llama_context: causal_attn   = 1
+llama_context: flash_attn    = auto
+llama_context: kv_unified    = false
+llama_context: freq_base     = 1000000.0
+llama_context: freq_scale    = 1
+llama_context: n_ctx_seq (1024) < n_ctx_train (40960) -- the full capacity of the model will not be utilized
+llama_context:  ROCm_Host  output buffer size =     0.58 MiB
+llama_kv_cache:      ROCm0 KV buffer size =   144.00 MiB
+llama_kv_cache: size =  144.00 MiB (  1024 cells,  36 layers,  1/1 seqs), K (f16):   72.00 MiB, V (f16):   72.00 MiB
+sched_reserve: reserving ...
+sched_reserve: Flash Attention was auto, set to enabled
+sched_reserve:      ROCm0 compute buffer size =   301.75 MiB
+sched_reserve:  ROCm_Host compute buffer size =     7.01 MiB
+sched_reserve: graph nodes  = 1267
+sched_reserve: graph splits = 2
+sched_reserve: reserve took 21.16 ms, sched copies = 1
+common_init_from_params: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+
+system_info: n_threads = 16 (n_threads_batch = 16) / 32 | ROCm : NO_VMM = 1 | PEER_MAX_BATCH_SIZE = 128 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |
+perplexity: tokenizing the input ..
+perplexity: tokenization took 386.046 ms
+perplexity: calculating perplexity over 291 chunks, n_ctx=1024, batch_size=512, n_seq=1
+perplexity: 0.58 seconds per pass - ETA 2.80 minutes
+[1]7.3442,[2]11.8427,[3]13.7236,[4]14.3672,[5]15.5387,[6]15.6754,[7]15.3899,[8]15.8850,[9]16.3238,[10]16.3000,[11]15.6269,[12]14.2219,[13]13.2869,[14]12.7269,[15]12.4880,[16]12.3341,[17]12.3704,[18]12.5029,[19]12.6714,[20]12.8111,[21]12.7197,[22]12.7164,[23]12.6539,[24]12.8714,[25]12.9701,[26]12.8750,[27]12.9448,[28]13.1050,[29]13.0775,[30]13.0205,[31]13.0128,[32]13.1116,[33]13.3791,[34]13.3345,[35]13.3058,[36]13.4299,[37]13.4903,[38]13.4280,[39]13.4039,[40]13.3349,[41]13.4184,[42]13.4207,[43]13.6366,[44]13.5768,[45]13.4322,[46]13.3932,[47]13.4437,[48]13.4214,[49]13.4927,[50]13.5753,[51]13.5858,[52]13.5511,[53]13.5183,[54]13.6626,[55]13.7600,[56]13.7724,[57]13.9286,[58]13.9283,[59]13.8985,[60]13.9043,[61]13.8561,[62]13.6814,[63]13.5985,[64]13.5148,[65]13.3595,[66]13.2366,[67]13.2019,[68]13.1948,[69]13.1008,[70]13.1033,[71]13.0987,[72]13.1283,[73]12.9827,[74]12.8333,[75]12.6795,[76]12.6280,[77]12.5304,[78]12.4417,[79]12.3346,[80]12.2249,[81]12.2201,[82]12.1686,[83]12.1906,[84]12.2576,[85]12.3619,[86]12.4354,[87]12.5358,[88]12.6218,[89]12.7289,[90]12.7279,[91]12.8327,[92]12.8831,[93]12.8905,[94]12.8979,[95]12.9794,[96]13.0068,[97]13.0506,[98]13.0885,[99]13.0840,[100]13.0366,[101]13.0306,[102]13.0842,[103]13.0103,[104]12.9648,[105]12.9452,[106]12.9059,[107]12.8640,[108]12.8182,[109]12.7699,[110]12.7118,[111]12.6775,[112]12.6927,[113]12.6634,[114]12.6198,[115]12.5442,[116]12.5000,[117]12.5119,[118]12.4833,[119]12.4352,[120]12.4279,[121]12.4169,[122]12.4475,[123]12.5111,[124]12.5308,[125]12.5608,[126]12.5821,[127]12.6579,[128]12.7006,[129]12.6863,[130]12.6364,[131]12.6001,[132]12.6154,[133]12.6483,[134]12.6234,[135]12.6379,[136]12.6252,[137]12.6070,[138]12.5805,[139]12.5909,[140]12.6010,[141]12.6320,[142]12.5560,[143]12.5420,[144]12.5310,[145]12.5773,[146]12.6154,[147]12.6736,[148]12.7142,[149]12.7096,[150]12.7017,[151]12.7037,[152]12.7192,[153]12.7186,[154]12.7128,[155]12.7150,[156]12.6988,[157]12.6981,[158]12.6928,[159]12.7308,[160]12.7697,[161]12.7731,[162]12.8167,[163]12.8312,[164]12.8035,[165]12.7812,[166]12.7505,[167]12.7298,[168]12.7104,[169]12.7258,[170]12.7038,[171]12.6750,[172]12.6888,[173]12.6822,[174]12.6516,[175]12.6398,[176]12.6564,[177]12.6352,[178]12.6712,[179]12.6641,[180]12.6643,[181]12.6870,[182]12.7372,[183]12.8130,[184]12.8876,[185]12.9447,[186]13.0051,[187]13.0164,[188]13.0452,[189]13.0997,[190]13.1482,[191]13.1903,[192]13.2430,[193]13.2805,[194]13.2549,[195]13.3209,[196]13.3372,[197]13.3220,[198]13.3381,[199]13.3512,[200]13.3843,[201]13.3862,[202]13.3480,[203]13.3390,[204]13.3593,[205]13.3700,[206]13.3660,[207]13.3725,[208]13.3669,[209]13.3769,[210]13.3820,[211]13.3594,[212]13.3688,[213]13.3536,[214]13.3974,[215]13.4020,[216]13.4104,[217]13.3979,[218]13.3782,[219]13.3981,[220]13.4204,[221]13.4237,[222]13.4250,[223]13.4094,[224]13.3964,[225]13.3871,[226]13.3681,[227]13.3480,[228]13.3532,[229]13.3958,[230]13.3900,[231]13.4052,[232]13.4125,[233]13.4214,[234]13.4400,[235]13.4463,[236]13.4377,[237]13.4361,[238]13.4375,[239]13.4025,[240]13.4267,[241]13.4139,[242]13.4260,[243]13.4080,[244]13.3877,[245]13.3887,[246]13.3687,[247]13.3493,[248]13.3270,[249]13.3311,[250]13.3203,[251]13.3252,[252]13.3621,[253]13.3593,[254]13.3585,[255]13.3721,[256]13.3663,[257]13.3567,[258]13.3453,[259]13.3333,[260]13.3257,[261]13.3011,[262]13.3141,[263]13.3296,[264]13.3319,[265]13.3166,[266]13.3105,[267]13.3127,[268]13.3092,[269]13.3288,[270]13.3553,[271]13.3152,[272]13.3350,[273]13.3247,[274]13.2674,[275]13.2414,[276]13.2032,[277]13.1829,[278]13.1968,[279]13.1939,[280]13.2110,[281]13.2466,[282]13.2491,[283]13.2576,[284]13.2392,[285]13.2485,[286]13.2697,[287]13.2641,[288]13.2743,[289]13.2987,[290]13.3316,[291]13.3486,
+Final estimate: PPL = 13.3486 +/- 0.12114
+
+llama_perf_context_print:        load time =    5362.25 ms
+llama_perf_context_print: prompt eval time =  125733.45 ms / 297984 tokens (    0.42 ms per token,  2369.97 tokens per second)
+llama_perf_context_print:        eval time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)
+llama_perf_context_print:       total time =  135877.64 ms / 297985 tokens
+llama_perf_context_print:    graphs reused =          0
+llama_memory_breakdown_print: | memory breakdown [MiB]     | total     free    self   model   context   compute       unaccounted |
+llama_memory_breakdown_print: |   - ROCm0 (8060S Graphics) | 98304 = 113534 + (8118 =  7672 +     144 +     301) + 17592186021067 |
+llama_memory_breakdown_print: |   - Host                   |                    748 =   741 +       0 +       7                   |

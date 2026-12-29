@@ -1,0 +1,29 @@
+{
+  "model": "/models/Qwen3-4B-FP8",
+  "corpus": "code/part1-modeling/chapter4/eval/wikitext-2-test.txt",
+  "protocol": {
+    "chunk_tokens": 1024,
+    "overlap": 0,
+    "first_token_per_chunk_excluded": true,
+    "ppl_def": "exp(sum(-log p(x_i|x_<i)) / n_tokens)",
+    "topk": 50,
+    "miss_correction": "prompt_logprobs=vocab_size 单点补算"
+  },
+  "ppl": 15.464,
+  "nll": 817849.24,
+  "n_tokens": 298647,
+  "n_windows": 292,
+  "n_corpus_tokens": 298939,
+  "misses": 0,
+  "misses_fixed": 0,
+  "engine": {
+    "vllm": "0.29.1.dev0+g98dff2a81.d20261002",
+    "torch": "2.13.0+rocm10.1.0",
+    "gpu": "AMD Radeon 8060S Graphics",
+    "vram_gib": 96.0,
+    "note": "HIP_VISIBLE_DEVICES=0"
+  },
+  "engine_init_s": 38.0,
+  "wall_s": 918.9,
+  "timestamp_utc": "2026-12-27T07:47:25Z"
+}

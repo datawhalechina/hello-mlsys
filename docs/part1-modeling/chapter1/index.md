@@ -445,8 +445,8 @@ $$
 | --- | ---: | ---: | ---: | ---: | --- |
 | Matmul $4096^3$（BF16） | $1365.3$ | $0.70$（计算） | $1.06$ | $1.5\times$ | 实测 $130.2 / 195\;\text{TFLOPS}$，矩阵效率 $\eta_{\mathrm{gemm}} \approx 67\%$ |
 | LayerNorm $S=2048, d=1024$ | $1.0$ | $0.013$（访存） | $0.027$ | $2.1\times$ | 实测 $307.1 / 640\;\text{GB/s}$，小算子带宽利用率 $48\%$ |
-| Attention Fused（28 层，$S=512$） | $256.0$ | $0.31$（计算） | $1.63$ | $5.3\times$ | MHA 16/16 口径 + kernel 效率 + 发射开销 |
-| Attention Naive MATH（28 层，$S=512$） | $85.3$ | $1.0$（访存） | $15.31$ | $15.3\times$ | 物化 $S \times S$ 矩阵 + Softmax 多趟读写 |
+| Attention Fused（28 层，$S=512$） | $256.0$ | $0.37$（访存） | $1.63$ | $4.4\times$ | AI 低于 305，实测仅约 144/640 GB/s；MHA 16/16 口径 + kernel 效率 + 发射开销 |
+| Attention Naive MATH（28 层，$S=512$） | $85.3$ | $1.10$（访存） | $15.31$ | $13.9\times$ | 物化 $S \times S$ 矩阵 + Softmax 多趟 HBM 读写 + 实现开销 |
 
 把这些单算子的预测下界（空心点）和实测结果（实心点）画在同一张 RX 9070 XT 双屋顶图上：
 
@@ -454,7 +454,7 @@ $$
 
 所有实测点都落在对应屋顶之下，验证了标称模型的下界语义。大尺寸矩阵乘发挥出 67% 的标称矩阵算力，单个 LayerNorm 发挥出 48% 的标称显存带宽。在 28 层、$S = 512$ 的注意力对照中，强制禁用融合走 MATH 后端耗时 15.31 ms，默认 ROCm fused kernel 耗时 1.63 ms（提速 9.4 倍），直接印证了消除 $S \times S$ 中间矩阵 HBM 读写的收益。
 
-::: details 为什么图中 Attention 单算子的 AI 是 256 / 85，而非 1.2 节的 343 / 93？
+::: details 为什么图中 Attention 单算子的 AI 是 256 / 85，而非 1.2 节的 341 / 93？
 
 本环境的 ROCm fused SDPA kernel 要求查询头与键值头数量相等（MHA 16/16），单算子基准因此按 16/16 等头口径测量，每层读写 4 个等尺寸张量（$Q, K, V, O$），理想 $\mathrm{AI} = S / 2 = 256$、朴素版 $\mathrm{AI} = 85.3$。在全模型推理中，Qwen3-0.6B 采用 16q/8kv 的 GQA，框架会先执行 `repeat_kv` 将 K/V 展开为 16 头再调用 fused kernel。按 $B = 1, \mathrm{ctx} = 1024$ 估算，展开操作每步增加约 352 MB 的 HBM 读写（对应约 0.55 ms 标称带宽时间），属于框架实现引入的口径差。
 
@@ -508,54 +508,13 @@ $$
 
 这组诊断划清了性能建模的边界：上述 29 ms 的发射地板属于 PyTorch eager 执行协议下的现象，不能直接推广到所有推理框架。如果在未剥离发射开销的前提下，直接拿 29.30 ms 的端到端耗时去除 2.0 ms 的理论下界，会把 CPU 发射瓶颈误算成“GPU 显存带宽利用率只有 7%”。生产级推理引擎通过 CUDA Graphs / HIP Graphs 和算子融合将上千个小 kernel 合并为极少数发射调用，从而压低 $T_{\mathrm{fixed}}$。到了[第 2 章](/part1-modeling/chapter2/)，我们将先通过性能剖析分离出真实的 GPU 执行时间，再在此基础上拟合效率参数 $\eta$ 并做留出验证。
 
-## 实验：算子基准、全模型锚定与发射瓶颈诊断
+## 实验：从单个算子到整步解码
 
-本实验复现 1.5 节的三组测量：核对单算子下界与 FlashAttention 加速、观察全模型解码与预填充耗时，以及定位 eager 模式的 CPU 发射瓶颈。如果手边没有 RX 9070 XT 或 ROCm 环境，可直接读取仓库内置的离线存档完成同样的计算与判断。
+只看矩阵乘法的速度，能预测一次解码要多久吗？用 1.5 节的三组数据检验你的判断。
 
-### 环境与代码位置
-
-进入仓库的 `code/part1-modeling/chapter1` 目录。原实验在 Linux 宿主机上通过 `HIP_VISIBLE_DEVICES=1` 选中 RX 9070 XT，模型位于 `/mnt/public/models/`（含 Qwen3-0.6B、1.7B、4B）。复现时按本机情况调整设备编号与模型路径。
-
-### 步骤 1：单算子下界与 FlashAttention 对照
-
-运行单算子基准脚本（预热 10 次，每轮采样 50 次，共 3 轮取中位数）：
-
-```bash
-cd code/part1-modeling/chapter1
-HIP_VISIBLE_DEVICES=1 python3 bench_ops.py
-```
-
-打开输出文件 `results/ops_9070xt.json`（无 GPU 时读取仓库内置的同名存档），按以下步骤核对：
-
-1. 读取 `ops.matmul_4096.median_ms` 和 `ops.matmul_4096.gflops`，用 `gflops / 195000` 计算矩阵管线的实际效率 $\eta_{\mathrm{gemm}}$，确认 `median_ms` 大于 0.70 ms 的标称下界。
-2. 读取 `ops.layernorm_2048x1024.median_ms` 和 `ops.layernorm_2048x1024.gbps`，计算小算子占 640 GB/s 标称带宽的比例。
-3. 比较 `ops.attention_fused_mha16_s512.model_median_ms`（1.63 ms）与 `ops.attention_math_mha16_s512.model_median_ms`（15.31 ms），计算加速比并检查两者是否都高于各自的标称下界。
-
-### 步骤 2：全模型解码与预填充锚定
-
-运行全模型基准脚本，测量 Qwen3-0.6B、1.7B 和 4B 在解码与预填充配置下的单步耗时：
-
-```bash
-HIP_VISIBLE_DEVICES=1 python3 bench_qwen.py
-```
-
-打开 `results/qwen_9070xt.json`（或内置存档），完成两项核对：
-
-1. 读取三个模型在 `decode-B1-ctx1024` 下的 `median_ms`，分别计算 1.7B/0.6B 和 4B/0.6B 的耗时比值，并与权重比（2.9× 和 6.7×）以及层数比（28/28 和 36/28）对照。
-2. 计算 `Qwen3-0.6B` 从 `prefill-S128-b1` 到 `prefill-S2048-b1` 的实测耗时增量，并与 1.3 节标称下界增量（12.5 ms）求比值。
-
-### 步骤 3：诊断 CPU 发射瓶颈
-
-运行发射诊断脚本，获取四组隔离测量：
-
-```bash
-HIP_VISIBLE_DEVICES=1 python3 diag_launch.py
-```
-
-打开 `results/launch_diag_9070xt.json`（或内置存档），读取 `measurements` 中的字段：
-
-- 对照 `A_per_step_sync_median_ms`（28.92 ms）、`B_burst_one_sync_ms`（28.67 ms）和 `C_cpu_enqueue_ms`（29.54 ms），说明为何三者相近即可排除同步等待并锁定 CPU 发射受限。
-- 读取 `d_kernels_per_step`（1591）和 `d_gpu_self_ms`（12.29 ms），验证单核平均 CPU 发射耗时（18.6 微秒）、GPU 执行耗时（7.7 微秒）以及 GPU 忙碌比例（约 43%）。
+1. 用矩阵乘法的运算量除以实测时间，算出它达到了峰值算力的百分之几。再用同样的思路求 LayerNorm 的带宽利用率。
+2. 把模型从 0.6B 换到 1.7B，权重增加到约 2.9 倍。若每步耗时完全由读取权重决定，解码时间应该怎样变化？对照实测值，找出这个假设解释不了的现象。
+3. 查出每步 GPU 实际工作的时间和整步耗时，算出 GPU 忙碌比例。结合连续提交多步的结果，判断减少同步等待能否显著加快解码。
 
 ## 练习
 

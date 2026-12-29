@@ -1,0 +1,15 @@
+{
+  "source": "vllm_startup_395.log",
+  "model": "Qwen3-4B BF16",
+  "device": "Radeon 8060S gfx1151",
+  "memory_utilization": 0.35,
+  "gpu_visible_gib": 96,
+  "model_load_gib": 7.56,
+  "model_load_s": 3.112717,
+  "weights_and_non_torch_gib": 7.92,
+  "peak_activation_gib": 0.15,
+  "kv_cache_gib": 25.53,
+  "kv_tokens": 185856,
+  "max_model_len": 4096,
+  "hardware_validated": true
+}

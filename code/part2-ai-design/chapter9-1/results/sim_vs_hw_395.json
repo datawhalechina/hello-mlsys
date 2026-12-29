@@ -1,0 +1,215 @@
+{
+  "trace_sha256": "c572d1617b82ed5628a7112546b85fc4ea3d088ad3e1e3ec6245a5855e407319",
+  "spec": {
+    "schema": "mlab.simulator.v1",
+    "task": "9.1",
+    "candidate_id": "protocol-qwen-bf16-not-course-baseline",
+    "workload": {
+      "mode": "sequential",
+      "requests": [
+        {
+          "request_id": "p01",
+          "input_tokens": 48,
+          "output_tokens_target": 128,
+          "category": "chat"
+        },
+        {
+          "request_id": "p02",
+          "input_tokens": 120,
+          "output_tokens_target": 128,
+          "category": "chat"
+        },
+        {
+          "request_id": "p03",
+          "input_tokens": 512,
+          "output_tokens_target": 256,
+          "category": "summarize"
+        },
+        {
+          "request_id": "p04",
+          "input_tokens": 1024,
+          "output_tokens_target": 256,
+          "category": "summarize"
+        },
+        {
+          "request_id": "p05",
+          "input_tokens": 2048,
+          "output_tokens_target": 128,
+          "category": "qa_with_context"
+        },
+        {
+          "request_id": "p06",
+          "input_tokens": 4096,
+          "output_tokens_target": 128,
+          "category": "qa_with_context"
+        }
+      ],
+      "source_sha256": "sha256:c572d1617b82ed5628a7112546b85fc4ea3d088ad3e1e3ec6245a5855e407319"
+    },
+    "infra": {
+      "id": "395-x1",
+      "nodes": [
+        {
+          "id": "node0",
+          "devices": [
+            {
+              "id": "gpu0",
+              "hardware": "ryzen-ai-max-395"
+            }
+          ]
+        }
+      ]
+    },
+    "strategy": {
+      "deployments": [
+        {
+          "model": "qwen3-1.7b",
+          "weight_precision": "BF16",
+          "kv_precision": "BF16",
+          "context_tokens": 8192,
+          "devices": [
+            "gpu0"
+          ],
+          "replicas": 1,
+          "parallel": {
+            "kind": "none",
+            "degree": 1
+          }
+        }
+      ],
+      "serving": {
+        "max_concurrency": 1,
+        "gpu_memory_utilization": 0.8,
+        "kv_fraction": null,
+        "kv_budget_gib": null,
+        "chunked_prefill_tokens": null,
+        "continuous_batching": false
+      },
+      "cache": {},
+      "scheduling": {},
+      "speculative": false
+    },
+    "evaluation": {
+      "constraints": [
+        {
+          "metric": "vram_peak_gib",
+          "op": "<=",
+          "value": 14,
+          "status": "draft",
+          "source": "Project plan Ch 9.1",
+          "note": "The document says \"14 GB\"; treated as GiB for now"
+        },
+        {
+          "metric": "ttft_ms.p50",
+          "op": "<=",
+          "value": 500,
+          "status": "draft",
+          "source": "Project plan Ch 9.1",
+          "note": "The document names no percentile; Ch 4 takes the median of repeated runs, so p50 for now"
+        },
+        {
+          "metric": "decode_tok_s",
+          "op": ">=",
+          "value": 20,
+          "status": "draft",
+          "source": "Project plan Ch 9.1"
+        }
+      ],
+      "duration_s": 300,
+      "timeout_s": 1800,
+      "goodput_policy": "both_thresholds_required"
+    },
+    "execution": {
+      "seed": 42,
+      "repeat": 0,
+      "split": "development",
+      "holdout": null,
+      "initial_state": "empty",
+      "warmup": null,
+      "max_simulated_ms": 300000
+    },
+    "catalog_version": "mlsys-agent-catalog-v3",
+    "client_request_id": "protocol-qwen-9.1"
+  },
+  "comparison": "post-hoc, median of three hardware runs",
+  "requests": [
+    {
+      "request_id": "p01",
+      "ttft_ms": {
+        "sim": 34.012,
+        "hw": 37.566,
+        "sim_minus_hw_pct": -9.46
+      },
+      "tpot_ms": {
+        "sim": 33.204,
+        "hw": 24.049,
+        "sim_minus_hw_pct": 38.07
+      }
+    },
+    {
+      "request_id": "p02",
+      "ttft_ms": {
+        "sim": 36.254,
+        "hw": 51.732,
+        "sim_minus_hw_pct": -29.92
+      },
+      "tpot_ms": {
+        "sim": 33.282,
+        "hw": 24.18,
+        "sim_minus_hw_pct": 37.64
+      }
+    },
+    {
+      "request_id": "p03",
+      "ttft_ms": {
+        "sim": 135.2,
+        "hw": 108.134,
+        "sim_minus_hw_pct": 25.03
+      },
+      "tpot_ms": {
+        "sim": 33.78,
+        "hw": 25.277,
+        "sim_minus_hw_pct": 33.64
+      }
+    },
+    {
+      "request_id": "p04",
+      "ttft_ms": {
+        "sim": 269.192,
+        "hw": 160.158,
+        "sim_minus_hw_pct": 68.08
+      },
+      "tpot_ms": {
+        "sim": 34.34,
+        "hw": 26.519,
+        "sim_minus_hw_pct": 29.49
+      }
+    },
+    {
+      "request_id": "p05",
+      "ttft_ms": {
+        "sim": 552.208,
+        "hw": 357.211,
+        "sim_minus_hw_pct": 54.59
+      },
+      "tpot_ms": {
+        "sim": 35.388,
+        "hw": 28.873,
+        "sim_minus_hw_pct": 22.56
+      }
+    },
+    {
+      "request_id": "p06",
+      "ttft_ms": {
+        "sim": 1178.369,
+        "hw": 783.858,
+        "sim_minus_hw_pct": 50.33
+      },
+      "tpot_ms": {
+        "sim": 37.625,
+        "hw": 34.217,
+        "sim_minus_hw_pct": 9.96
+      }
+    }
+  ]
+}

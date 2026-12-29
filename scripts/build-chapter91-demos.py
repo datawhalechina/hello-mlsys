@@ -54,6 +54,7 @@ def build():
  source=re.sub(r'\$(?!\$)([^$\n]+?)\$',lambda m:'<code>'+tex2html(m.group(1))+'</code>',source)
  source=re.sub(r'::: warning (.*?)\n(.*?)\n:::',lambda m:'<div class="notice warn"><b>'+m[1]+'</b> '+m[2].replace('\n','<br>')+'</div>',source,flags=re.S)
  source=re.sub(r'::: info (.*?)\n(.*?)\n:::',lambda m:'<div class="notice"><b>'+m[1]+'</b> '+m[2]+'</div>',source,flags=re.S)
+ source=re.sub(r'::: tip (.*?)\n(.*?)\n:::',lambda m:'<div class="notice"><b>'+m[1]+'</b> '+m[2].replace('\n','<br>')+'</div>',source,flags=re.S)
  source=re.sub(r'::: details (.*?)\n(.*?)\n:::',lambda m:'<details><summary>'+m[1]+'</summary>\n\n'+renderer.convert(m[2])+'\n</details>',source,flags=re.S)
  content=renderer.convert(source)
  content=re.sub(r'href="/(?!/)([^"]*)"',lambda m:'href="https://datawhalechina.github.io/hello-mlsys/'+m[1]+'"',content)

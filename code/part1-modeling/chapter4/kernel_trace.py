@@ -4,9 +4,10 @@
 负载（每 profile 两组，decode-only 与 prefill-only 分开）：
   decode:  -p "a"  -n 128  → 1-token prefill + 128 步 decode（GEMV 主导，KV 很小）
   prefill: -p <eval/prompt.txt 全文> -n 1 → 512-token prefill + 1 步 decode
-引擎同一（llama.cpp b12169），profile 间差异全部来自量化格式 → dequant 归因干净。
-vLLM 整进程包裹 rocprofv3 会 SIGABRT（Ch2 已验证 LLVM 冲突），BF16 侧不做 kernel 级，
-用引擎级（llama.cpp F16 vs vLLM BF16 的 TTFT/TPOT 差）对照框架开销。
+引擎同一（llama.cpp b12169），profile 间差异可用于观察量化格式的 kernel 分布；
+但 GPU 时长与权重读取下界的余量混有非权重工作，不能解释为纯反量化。
+vLLM 整进程包裹 rocprofv3 会 SIGABRT（Ch2 已验证 LLVM 冲突），因此 vLLM 侧不做 kernel 级；
+即使比较引擎级 TTFT/TPOT，也只能作整体对照，不能单独归因框架开销。
 
 产物：宿主 results/_rocprof_<tag>/（.db 拷回，gitignore）+
       results/kernel_trace_<gpu>.json（top kernels + 分类占比 + 每 kernel 调用数）

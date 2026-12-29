@@ -3,7 +3,7 @@
 
 数据来源（全部来自 results/comm_ledger.json，与正文数字同源）：
   fig1  results/comm_ledger.json   curves          四档拓扑 Ring-AR 曲线 + 拐点 D*（P=2/4）
-  fig2  results/comm_ledger.json   tp_layer_share  TP=2/4 单层通信占比（Qwen3-1.7B）
+  fig2  results/comm_ledger.json   tp_layer_share  TP=2/4 通信占总时间比例（Qwen3-1.7B）
   fig3  results/comm_ledger.json   nvlink_gain     NVLink 300GB/s 收益区间（P=2）
 
 配色（dataviz 中性浅色板，light 模式，与第 2/3/4 章一致）：
@@ -51,7 +51,7 @@ TOPO_COLOR = {
 }
 TOPO_CN = {
     "pcie4_x16": "PCIe 4.0 ×16（25 GB/s）",
-    "xgmi_ring": "xGMI 单链（64 GB/s）",
+    "xgmi_ring": "xGMI 名义对照（64 GB/s 单链建模）",
     "roce100g": "100G RoCEv2（11 GB/s）",
     "nvlink300": "NVLink 300（300 GB/s）",
 }
@@ -139,7 +139,7 @@ def g(kb):
 
 
 def fig2_tp_share(ledger):
-    """TP=2/4 单层 Transformer 通信占比（Qwen3-1.7B），100% 平衡线。"""
+    """TP=2/4 单层通信占串行总时间比例（Qwen3-1.7B），按 P 使用 50%/75% 盈亏线。"""
     t = ledger["tp_layer_share"]
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.4))
     for ax, p in zip(axes, (2, 4)):
@@ -148,25 +148,26 @@ def fig2_tp_share(ledger):
         w = 0.19
         x = np.arange(len(toks))
         for i, name in enumerate(TOPO_COLOR):
-            vals = [r[name]["comm_share_pct"] for r in rows]
+            vals = [r[name]["comm_total_share_pct"] for r in rows]
             bars = ax.bar(x + (i - 1.5) * w, vals, w,
                           color=TOPO_COLOR[name], label=TOPO_CN[name],
                           edgecolor="white", linewidth=0.5)
             for b, v in zip(bars, vals):
-                ax.text(b.get_x() + b.get_width() / 2, v + 3, f"{v:.0f}",
-                        ha="center", va="bottom", color=INK, fontsize=7.6)
-        ax.axhline(100, color=RED, linewidth=1.0, linestyle="--")
-        ax.text(len(toks) - 0.45, 105, "100%：通信=计算（盈亏线）",
+                ax.text(b.get_x() + b.get_width() / 2, v + 1.6, f"{v:.1f}",
+                        ha="center", va="bottom", color=INK, fontsize=7.2)
+        limit = (p - 1) / p * 100.0
+        ax.axhline(limit, color=RED, linewidth=1.0, linestyle="--")
+        ax.text(len(toks) - 0.45, limit + 1.8,
+                f"{limit:.0f}%：P={p} 盈亏线（T_comm=(P−1)T_comp）",
                 color=RED, fontsize=8.8, ha="right")
         ax.set_xticks(x, [f"{v}" for v in toks])
-        ax.set_ylim(0, max(max(r[name]["comm_share_pct"] for r in rows
-                               for name in TOPO_COLOR) * 1.12, 115))
-        style_ax(ax, title=f"TP={p}：单层 fwd 两次 All-Reduce 占计算时间比",
-                 xlabel="批内 token 数 B·S", ylabel="通信占比（%）")
+        ax.set_ylim(0, 100)
+        style_ax(ax, title=f"TP={p}：通信占 T_comp+T_comm 的比例",
+                 xlabel="批内 token 数 B·S", ylabel="通信占总时间比例（%）")
     axes[0].legend(frameon=False, fontsize=8.2, labelcolor=INK2, loc="upper left")
-    fig.suptitle(f"{t['model']}（hidden={t['hidden']}）：Megatron 口径每层 2 次 AR，"
-                 "payload=B·S·D·bf16；计算=32·N·D²/(P·195TFLOPS·0.6243)",
-                 color=INK, fontsize=12.5, fontweight="bold", y=0.995)
+    fig.suptitle(f"{t['model']}（hidden={t['hidden']}）：每层 2 次 AR；"
+                 "T_comm/(T_comp+T_comm)，盈亏线 P=2 为 50%、P=4 为 75%",
+                 color=INK, fontsize=12.2, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     save_fig(fig, "fig2-tp-comm-share.png")
 

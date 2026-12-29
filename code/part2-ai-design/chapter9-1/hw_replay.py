@@ -7,6 +7,10 @@ per-request TTFT, TPOT, decode speed and peak allocator VRAM.  Example:
 import argparse
 import json
 import statistics
+import os
+import shlex
+import shutil
+import sys
 import subprocess
 import time
 from pathlib import Path
@@ -19,7 +23,21 @@ WORKLOAD = Path("/mnt/luyuzhou/hello-mlsys/hello-mlsys-agent/packages/lab/tasks/
 MODEL = "/mnt/public/models/Qwen3-1.7B"
 
 
+def memory_snapshot():
+    stats = {}
+    for f in Path("/sys/class/drm").glob("card*/device/mem_info_*"):
+        if f.name.startswith(("mem_info_vram_", "mem_info_gtt_")):
+            stats[f.name] = int(f.read_text())
+    for path, field in [("/proc/meminfo", "MemAvailable"), ("/proc/self/status", "VmRSS")]:
+        for line in Path(path).read_text().splitlines():
+            if line.startswith(field + ":"):
+                stats[field] = int(line.split()[1]) * 1024
+    return stats
+
+
 def vram():
+    if not shutil.which("rocm-smi"):
+        return {}
     s = subprocess.run(["rocm-smi", "--showmeminfo", "vram"], capture_output=True, text=True).stdout
     rows = {}
     for line in s.splitlines():
@@ -41,12 +59,14 @@ def main():
     out = args.out or (ROOT / "results" / f"hw_{args.tag}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     reqs = [json.loads(l) for l in args.workload.read_text().splitlines() if l.strip()]
+    initial = memory_snapshot() if args.tag == "395" else None
     before = vram()
     t0 = time.time()
     model = AutoModelForCausalLM.from_pretrained(
         args.model, dtype=torch.bfloat16, device_map={"": "cuda:0"}, low_cpu_mem_usage=True
     ).eval()
     load = time.time() - t0
+    loaded = memory_snapshot() if initial else None
     after = vram()
     rows = []
     torch.cuda.reset_peak_memory_stats()
@@ -106,8 +126,10 @@ def main():
         "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / 2**30, 4),
         "requests": rows,
         "hardware_validated": True,
-        "command": f"HIP_VISIBLE_DEVICES={__import__('os').environ.get('HIP_VISIBLE_DEVICES')} python3 code/part2-ai-design/chapter9-1/hw_replay.py --tag {args.tag}",
+        "command": f"HIP_VISIBLE_DEVICES={os.environ.get('HIP_VISIBLE_DEVICES')} python3 {shlex.join(sys.argv)}",
     }
+    if initial:
+        res["memory_bytes"] = {"before": initial, "loaded": loaded, "end": memory_snapshot()}
     out.write_text(json.dumps(res, ensure_ascii=False, indent=2))
     print(json.dumps(res, ensure_ascii=False, indent=2))
 

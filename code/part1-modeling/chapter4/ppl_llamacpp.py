@@ -3,8 +3,9 @@
 
 协议（与 ppl_vllm.py 同语料、同口径，差异如实记录）：
   容器内 `llama-perplexity -m <gguf> -f /app/eval/wikitext-2-test.txt -c 1024 -b 512`
-  每个 1024-token chunk 只评 1023 个 token（首 token 除外），chunk 间无跨窗上下文；
-  语料 298,939 token → 291 chunks，尾部 955 token 丢弃（< 1 chunk，如实记录）。
+  每个 1024-token chunk 只统计后半段 511 个 token（前 512 个作上下文，首 token 不计入损失），
+  chunk 间无跨窗上下文；语料 298,939 token → 291 chunks，有效计分 148,701 token，
+  尾部 955 token 丢弃（< 1 chunk，如实记录）。
   vLLM 侧为 292 窗 / 298,647 token（ppl_vllm.py），两引擎 token 数差 = 协议差，非模型差。
 
 用法：
@@ -67,7 +68,7 @@ def parse_log(profile: str, log_c: str, wall_s: float | None) -> dict:
             return int(mi) * 60 + int(ss) + int(ms) / 1e3 + int(us) / 1e6
 
         wall = round(t(t1) - t(t0), 2)
-    n_tokens = n_chunks * (n_ctx - 1)
+    n_tokens = n_chunks * (n_ctx - 1 - n_ctx // 2)
     dropped = N_CORPUS_TOKENS - n_chunks * n_ctx
     return {
         "model": GGUF[profile],
@@ -77,7 +78,7 @@ def parse_log(profile: str, log_c: str, wall_s: float | None) -> dict:
             "batch": n_batch,
             "first_token_per_chunk_excluded": True,
             "ppl_def": "exp(sum(-log p(x_i|x_<i)) / n_tokens)",
-            "note": "chunk 间无跨窗上下文；尾部不足 1 chunk 的 token 丢弃",
+            "note": "每个 chunk 前 512 token 仅作上下文，只统计后 511 token；chunk 间无跨窗上下文；尾部不足 1 chunk 的 token 丢弃",
         },
         "ppl": ppl,
         "std": std,

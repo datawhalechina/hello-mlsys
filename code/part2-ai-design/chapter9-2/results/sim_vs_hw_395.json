@@ -1,0 +1,360 @@
+{
+  "trace_sha256": "b65174341b89c1afec09c09f47a6a15ab0cac1e315d37e3a4722094b02a1e964",
+  "spec": {
+    "schema": "mlab.simulator.v1",
+    "task": "9.2",
+    "candidate_id": "protocol-qwen-bf16-not-course-baseline",
+    "workload": {
+      "mode": "open_loop",
+      "requests": [
+        {
+          "request_id": "r001",
+          "arrival_ms": 0,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r002",
+          "arrival_ms": 200,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r003",
+          "arrival_ms": 400,
+          "input_tokens": 6144,
+          "output_tokens_target": 256,
+          "category": "long",
+          "prefix_group": "sys-b"
+        },
+        {
+          "request_id": "r004",
+          "arrival_ms": 600,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r005",
+          "arrival_ms": 1000,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r006",
+          "arrival_ms": 1010,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r007",
+          "arrival_ms": 1020,
+          "input_tokens": 8192,
+          "output_tokens_target": 256,
+          "category": "long",
+          "prefix_group": "sys-b"
+        },
+        {
+          "request_id": "r008",
+          "arrival_ms": 1030,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r009",
+          "arrival_ms": 1040,
+          "input_tokens": 8192,
+          "output_tokens_target": 256,
+          "category": "long",
+          "prefix_group": "sys-b"
+        },
+        {
+          "request_id": "r010",
+          "arrival_ms": 1050,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r011",
+          "arrival_ms": 2000,
+          "input_tokens": 256,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        },
+        {
+          "request_id": "r012",
+          "arrival_ms": 2200,
+          "input_tokens": 512,
+          "output_tokens_target": 64,
+          "category": "short",
+          "prefix_group": "sys-a"
+        }
+      ],
+      "source_sha256": "sha256:b65174341b89c1afec09c09f47a6a15ab0cac1e315d37e3a4722094b02a1e964"
+    },
+    "infra": {
+      "id": "395-x1",
+      "nodes": [
+        {
+          "id": "node0",
+          "devices": [
+            {
+              "id": "gpu0",
+              "hardware": "ryzen-ai-max-395"
+            }
+          ]
+        }
+      ]
+    },
+    "strategy": {
+      "deployments": [
+        {
+          "model": "qwen3-1.7b",
+          "weight_precision": "BF16",
+          "kv_precision": "BF16",
+          "context_tokens": 16384,
+          "devices": [
+            "gpu0"
+          ],
+          "replicas": 1,
+          "parallel": {
+            "kind": "none",
+            "degree": 1
+          }
+        }
+      ],
+      "serving": {
+        "max_concurrency": 32,
+        "gpu_memory_utilization": 0.35,
+        "kv_fraction": null,
+        "kv_budget_gib": null,
+        "chunked_prefill_tokens": null,
+        "continuous_batching": true
+      },
+      "cache": {},
+      "scheduling": {},
+      "speculative": false
+    },
+    "evaluation": {
+      "constraints": [
+        {
+          "metric": "ttft_ms.p99",
+          "op": "<",
+          "value": 2000,
+          "status": "draft",
+          "source": "Project plan Ch 9.2",
+          "note": "The document says \"P99 < 2 s\" without naming the latency; end-to-end latency depends on output length, so TTFT for now"
+        },
+        {
+          "metric": "tpot_ms.p99",
+          "op": "<",
+          "value": null,
+          "status": "tbd",
+          "source": "README week 7"
+        },
+        {
+          "metric": "throughput_tok_s",
+          "op": ">=",
+          "value": null,
+          "status": "tbd",
+          "source": "Project plan Ch 9.2 (throughput \u2265 X)"
+        },
+        {
+          "metric": "completion_rate",
+          "op": ">=",
+          "value": 0.99,
+          "status": "draft",
+          "source": "Proposed in the lab plan",
+          "note": "Prevents pushing p99 down by rejecting or truncating requests"
+        }
+      ],
+      "duration_s": 60,
+      "timeout_s": 1800,
+      "goodput_policy": "ttft_only_if_tpot_tbd"
+    },
+    "execution": {
+      "seed": 42,
+      "repeat": 0,
+      "split": "development",
+      "holdout": null,
+      "initial_state": "empty",
+      "warmup": null,
+      "max_simulated_ms": 60000
+    },
+    "catalog_version": "mlsys-agent-catalog-v3",
+    "client_request_id": "protocol-qwen-9.2"
+  },
+  "comparison": "post-hoc, median of three hardware runs",
+  "requests": [
+    {
+      "request_id": "r001",
+      "ttft_ms": {
+        "sim": 70.293,
+        "hw": 58.302,
+        "sim_minus_hw_pct": 20.57
+      },
+      "tpot_ms": {
+        "sim": 181.462,
+        "hw": 107.304,
+        "sim_minus_hw_pct": 69.11
+      }
+    },
+    {
+      "request_id": "r002",
+      "ttft_ms": {
+        "sim": 74.041,
+        "hw": 82.531,
+        "sim_minus_hw_pct": -10.29
+      },
+      "tpot_ms": {
+        "sim": 182.108,
+        "hw": 110.485,
+        "sim_minus_hw_pct": 64.83
+      }
+    },
+    {
+      "request_id": "r003",
+      "ttft_ms": {
+        "sim": 1893.431,
+        "hw": 1499.79,
+        "sim_minus_hw_pct": 26.25
+      },
+      "tpot_ms": {
+        "sim": 81.887,
+        "hw": 52.306,
+        "sim_minus_hw_pct": 56.55
+      }
+    },
+    {
+      "request_id": "r004",
+      "ttft_ms": {
+        "sim": 7541.82,
+        "hw": 1299.892,
+        "sim_minus_hw_pct": 480.19
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 93.945,
+        "sim_minus_hw_pct": -34.98
+      }
+    },
+    {
+      "request_id": "r005",
+      "ttft_ms": {
+        "sim": 7141.82,
+        "hw": 900.096,
+        "sim_minus_hw_pct": 693.45
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 93.945,
+        "sim_minus_hw_pct": -34.98
+      }
+    },
+    {
+      "request_id": "r006",
+      "ttft_ms": {
+        "sim": 7131.82,
+        "hw": 889.988,
+        "sim_minus_hw_pct": 701.34
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 93.95,
+        "sim_minus_hw_pct": -34.98
+      }
+    },
+    {
+      "request_id": "r007",
+      "ttft_ms": {
+        "sim": 7121.82,
+        "hw": 2635.267,
+        "sim_minus_hw_pct": 170.25
+      },
+      "tpot_ms": {
+        "sim": 58.953,
+        "hw": 45.989,
+        "sim_minus_hw_pct": 28.19
+      }
+    },
+    {
+      "request_id": "r008",
+      "ttft_ms": {
+        "sim": 7111.82,
+        "hw": 2625.164,
+        "sim_minus_hw_pct": 170.91
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 68.658,
+        "sim_minus_hw_pct": -11.03
+      }
+    },
+    {
+      "request_id": "r009",
+      "ttft_ms": {
+        "sim": 7101.82,
+        "hw": 4301.85,
+        "sim_minus_hw_pct": 65.09
+      },
+      "tpot_ms": {
+        "sim": 58.953,
+        "hw": 39.923,
+        "sim_minus_hw_pct": 47.67
+      }
+    },
+    {
+      "request_id": "r010",
+      "ttft_ms": {
+        "sim": 7091.82,
+        "hw": 4292.187,
+        "sim_minus_hw_pct": 65.23
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 44.447,
+        "sim_minus_hw_pct": 37.43
+      }
+    },
+    {
+      "request_id": "r011",
+      "ttft_ms": {
+        "sim": 6141.82,
+        "hw": 3341.91,
+        "sim_minus_hw_pct": 83.78
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 44.448,
+        "sim_minus_hw_pct": 37.43
+      }
+    },
+    {
+      "request_id": "r012",
+      "ttft_ms": {
+        "sim": 5941.82,
+        "hw": 3198.617,
+        "sim_minus_hw_pct": 85.76
+      },
+      "tpot_ms": {
+        "sim": 61.083,
+        "hw": 44.15,
+        "sim_minus_hw_pct": 38.35
+      }
+    }
+  ]
+}

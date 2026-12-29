@@ -1,0 +1,4 @@
+e9cab8583beae73cb6348af9b958fe7cbf27704c73ea59f2e7c04344b72141c8  models/qwen3-4b-q4_k_m.gguf
+d6ba41aabeb8da64b51c394de5a426be7db1646aba6cc4ee83c2e30967bfde92  models/qwen3-4b-q8_0.gguf
+3bab74b3616c3f5554f40c4eeb2075176de32f823497da34f88a0cfa11c24e2c  llama.cpp-b7782/build/bin/llama-server
+7fc84577ab62d608a394818a8a928872cde5696d1de6d8c5f2f683d177ef6227  llama.cpp-b7782/build/bin/llama-perplexity

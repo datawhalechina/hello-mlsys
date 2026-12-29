@@ -3,9 +3,9 @@
 
 数据来源（全部来自 results/，机器产物，正文数字同源）：
   fig6-1 results/parallel_ledger.json  memory          四模型 × 两卡档 × 三方案（P=2/4）每卡显存水位
-  fig6-2 results/parallel_ledger.json  comm_share.tp_* TP 通信占比 vs S（prefill，TP=2/4 × 三档标称拓扑）+ 10% 预算线
-  fig6-3 results/parallel_ledger.json  comm_share.pp   PP 气泡比 vs m（P=2/4）+ P=4/m=8 GPipe 稳态甘特
-  fig6-4 results/parallel_ledger.json  holdout_32b     32B 留出验证：三档拓扑 prefill/decode 占比 + 判定
+  fig6-2 results/parallel_ledger.json  comm_share.tp_* TP 通信占比上界 vs S（prefill，TP=2/4 × 三档标称拓扑）+ 10% 预算线
+  fig6-3 results/parallel_ledger.json  comm_share.pp   有限批 GPipe 气泡比 vs m（P=2/4）+ P=4/m=8 本轮排空甘特
+  fig6-4 results/parallel_ledger.json  holdout_32b     32B 留出验证：三档拓扑 prefill/decode 上界 + 上界判定
 
 配色（dataviz 中性浅色板，light 模式，与第 2/3/4/5 章一致）：
   蓝 #2a78d6 / 橙 #eb6834 / 青 #1baf7a / 红 #e34948；
@@ -231,11 +231,11 @@ def fig6_2_tp_share(ledger):
         ax.set_xticks(S_GRID[::2], [f"{v}" for v in S_GRID[::2]], rotation=0)
         ax.set_xlim(1, 32768)
         ax.set_ylim(1, 105)   # log 轴下界必须为正（0 会被静默忽略并告警）
-        style_ax(ax, title=f"TP={p}：Prefill 通信占比 vs 序列长度 S（B=1）",
-                 xlabel="序列长度 S（token）", ylabel="通信占比（%）")
+        style_ax(ax, title=f"TP={p}：Prefill 通信占比上界 vs 序列长度 S（B=1）",
+                 xlabel="序列长度 S（token）", ylabel="通信占比上界（%，计算下界口径）")
     axes[0].legend(frameon=False, fontsize=8.2, labelcolor=INK2, loc="lower left")
     fig.suptitle("Qwen3-8B：TP 每层 2 次 All-Reduce（标称互联口径），"
-                 "仅节点内高速 NVLink 可在常规序列长度下压进 10% 预算",
+                 "部分高速互联可由计算下界对应的通信占比上界证明 ≤10%",
                  color=INK, fontsize=12.0, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     # 三件套②：采样 TP=2 面板 NVLink 的 smin 标记点（32, 10%）—— 先采样后保存
@@ -276,10 +276,10 @@ def fig6_3_pp_bubble(ledger):
     ax.set_xlim(0.75, 44)
     ax.set_ylim(0, 86)
     ax.legend(frameon=False, fontsize=8.4, labelcolor=INK2, loc="upper right")
-    style_ax(ax, title="PP 气泡比例随微批数 m 单调下降",
-             xlabel="微批数 m（对数坐标）", ylabel="GPipe 气泡比例（%）")
+    style_ax(ax, title="有限批 GPipe 本轮排空气泡比 vs 微批数 m",
+             xlabel="微批数 m（对数坐标）", ylabel="有限批 GPipe 气泡比例（%）")
 
-    # 右：P=4、m=8 GPipe 稳态甘特（同时标出前导填充气泡与尾部排空气泡）
+    # 右：P=4、m=8 有限批 GPipe 本轮排空甘特（同时标出前导填充与尾部排空气泡）
     ax = axes[1]
     P, m, ts = g["p"], g["m"], g["t_stage_ms"]
     makespan = (m + P - 1) * ts
@@ -311,7 +311,7 @@ def fig6_3_pp_bubble(ledger):
     ax.grid(False)
     for s in ax.spines.values():
         s.set_color(BASELINE)
-    style_ax(ax, title=f"GPipe 稳态甘特图：P={P}，m={m}，气泡 {g['bubble_pct']}%",
+    style_ax(ax, title=f"有限批 GPipe（本轮排空）：P={P}，m={m}，气泡 {g['bubble_pct']}%",
              xlabel=f"时间（每拍 t_stage = {ts:.1f} ms）", ylabel="")
     # 气泡区标注放在空白粉色区域内，不与柱块重叠
     ax.text(1.5 * ts, 0.5, "前导填充气泡", color=RED, fontsize=8.2, fontweight="bold",
@@ -320,7 +320,7 @@ def fig6_3_pp_bubble(ledger):
     ax.text((m + 1.5) * ts, P - 0.5, "尾部排空气泡", color=RED, fontsize=8.2, fontweight="bold",
             ha="center", va="center",
             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
-    fig.suptitle("流水线并行气泡比例只取决于级数 P 与微批数 m，与互联带宽无关",
+    fig.suptitle("有限批 GPipe 本轮排空：气泡比由 P 与 m 决定；持续 Decode 稳态只需 m≥P 个在途微批",
                  color=INK, fontsize=12.0, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     axL = axes[0]
@@ -337,8 +337,8 @@ def fig6_4_holdout(ledger):
            "innode_nvlink300": ("节点内 NVLink 300", AQUA),
            "cross_roce100g": ("跨节点 100G RoCE", RED)}
     for ax, (ph, ptitle, pverdict) in zip(axes, [
-        ("prefill", "Prefill（B=1, S=4096）", "判定：仅节点内高速互联可行"),
-        ("decode", "Decode（B=8, S_ctx=4096）", "判定：低并发下节点内亦超标"),
+        ("prefill", "Prefill（B=1, S=4096）", "可由节点内 NVLink 上界证明达标（≤10%）"),
+        ("decode", "Decode（B=8, S_ctx=4096）", "无法由该保守上界证明达标"),
     ]):
         x = np.arange(2)
         w = 0.26
@@ -355,16 +355,17 @@ def fig6_4_holdout(ledger):
         ax.text(1.42, BUDGET + 1.4, "10% 预算线", color=INK, fontsize=8.2, ha="right")
         ax.set_xticks(x, ["TP=2", "TP=4"])
         ymax = max(h[f"tp_p4"][ph]["shares_pct"]["cross_roce100g"],
-                   h[f"tp_p2"][ph]["shares_pct"]["cross_roce100g"]) * 1.28
+                   h[f"tp_p2"][ph]["shares_pct"]["cross_roce100g"]) * 1.18
         ax.set_ylim(0, ymax)
-        style_ax(ax, title=f"Qwen3-32B · {ptitle}",
-                 xlabel="张量并行度（P）", ylabel="通信占比（%）")
+        style_ax(ax, title=f"32B 留出验证 · {ptitle}",
+                 xlabel="TP 切分（P）", ylabel="通信占比上界（%）")
         ax.legend(frameon=False, fontsize=8.2, labelcolor=INK2, loc="upper left")
-        ax.text(0.03, 0.64, pverdict, transform=ax.transAxes, color=RED,
-                fontsize=8.4, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.28", fc=SURFACE, ec=RED, lw=0.8))
-    fig.suptitle("Qwen3-32B 规模外推：Prefill 仅节点内高速互联可行，低并发 Decode 节点内亦超标",
-                 color=INK, fontsize=11.8, fontweight="bold", y=0.995)
+        ax.text(0.02, 0.03, pverdict, transform=ax.transAxes, color=RED,
+                fontsize=8.6, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.3", fc=SURFACE, ec=RED, lw=0.8))
+    fig.suptitle("32B 留出验证（未参与调参）：仅节点内 NVLink 的 Prefill 上界通过 10%；"
+                 "Decode 无法由该保守上界证明达标",
+                 color=INK, fontsize=12.0, fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     ax = axes[0]
     _pixel_check(fig, ax, (1, h["tp_p4"]["prefill"]["shares_pct"]["innode_nvlink300"] * 0.5),

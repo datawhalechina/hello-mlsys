@@ -2,7 +2,7 @@
   {
     "id": "dualcap",
     "title": "两个容量上界：显存与排队，取小",
-    "formula": "容量 = min(显存上界, SLA 安全并发)；显存上界 = KV 池 ÷ 每 token 字节",
+    "formula": "容量 = min(显存上界, SLO 安全并发)；显存上界 = KV 池 ÷ 每 token 字节",
     "prompt": "拖动 util 与 KV 精度，看两个上界谁先生效、余量还有几倍。"
   },
   {

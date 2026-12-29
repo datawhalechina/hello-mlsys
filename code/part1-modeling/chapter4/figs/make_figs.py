@@ -190,12 +190,13 @@ def fig2_speed(rec):
     for x, (name, p, m, r) in zip(xs, data):
         ax.text(x - w / 2, p + max(preds) * 0.012, f"{p:.0f}", ha="center", va="bottom",
                 color=INK, fontsize=8.8)
-        ax.text(x + w / 2, m + max(preds) * 0.012, f"{m:.0f}", ha="center", va="bottom",
+        ax.text(x + w / 2, m + max(preds) * 0.012, f"{m:.1f}", ha="center", va="bottom",
                 color=INK, fontsize=8.8, fontweight="bold")
         ax.text(x, max(p, m) + max(preds) * 0.10, f"meas/pred {r:.2f}", ha="center",
                 va="bottom", color=INK2, fontsize=9)
     ax.axhline(20.0, color=RED, lw=1.2, ls="--", zorder=2)
-    ax.text(len(data) - 0.42, 21.5, "预算 ≥ 20 tok/s", color=RED, fontsize=9, ha="right")
+    ax.text(len(data) - 0.42, 22.0, "预算 ≥ 20 tok/s", color=RED, fontsize=9, ha="right",
+            bbox=dict(facecolor=SURFACE, edgecolor="none", pad=1.5), zorder=7)
     ax.set_xticks(xs, [d[0] for d in data])
     style_ax(ax, title="解码速度对账（decode tok/s = TPOT 倒数）：预测系统性偏高，量化档贴得更近",
              xlabel="配置（引擎 · 量化档 · 卡）", ylabel="tok/s")
@@ -251,8 +252,8 @@ def fig3_ppl(rec):
 
 
 # =====================================================================
-# 图 4（§4.5）：decode 单步计时——ledger 分量（t_mem + t_dequant 上界）
-#  vs kernel trace 每步 GPU 时长 vs 墙钟 TPOT（9070 XT，128 步 decode）
+# 图 4（§4.5）：decode 单步计时——真实 GGUF 权重读取下界
+#  + 其余 GPU 时间 vs 墙钟 TPOT（9070 XT，128 步 decode）
 # =====================================================================
 def fig4_decode_step(rec):
     dq = rec["dequant_decode_9070"]
@@ -265,38 +266,35 @@ def fig4_decode_step(rec):
     profs = ["f16", "q8_0", "q4_k_m"]
     ys = np.arange(len(profs))[::-1]
 
-    fig, ax = plt.subplots(figsize=(9.4, 4.2))
+    fig, ax = plt.subplots(figsize=(9.8, 4.4))
     for y, prof in zip(ys, profs):
         r = dq[prof]
-        t_mem, t_dq = r["ledger_t_mem_ms"], r["ledger_t_dequant_alu_ms"]
-        gpu, w = r["gpu_ms_per_step"], wall[prof]
-        # ledger 预测条：t_mem（蓝）+ t_dequant 串行上界（中性斜纹）
-        ax.barh([y], [t_mem], height=0.30, left=[0], color=BLUE, zorder=3,
-                label="ledger t_mem（权重带宽下界）" if prof == profs[-1] else None)
-        if t_dq > 0:
-            ax.barh([y], [t_dq], height=0.30, left=[t_mem], color=NEUTRAL, hatch="///",
-                    edgecolor=MUTED, linewidth=0.6, zorder=3,
-                    label="ledger t_dequant（η_alu=0.5，保守上界）" if prof == profs[-1] else None)
-        ax.text(t_mem / 2, y, f"{t_mem:.2f}", ha="center", va="center", color="white",
+        floor = r["gguf_weight_read_floor_ms"]
+        gpu = r["gpu_ms_per_step"]
+        rem = r["exposed_over_weight_floor_ms_per_step"]
+        w = wall[prof]
+        # 实测 GPU 时长拆成：真实 GGUF 权重读取下界 + 其余 GPU 工作
+        ax.barh([y], [floor], height=0.30, color=BLUE, zorder=3,
+                label="真实 GGUF 权重读取下界" if prof == profs[-1] else None)
+        ax.barh([y], [rem], height=0.30, left=[floor], color=NEUTRAL, hatch="///",
+                edgecolor=MUTED, linewidth=0.6, zorder=3,
+                label="其余 GPU 时间（非纯反量化）" if prof == profs[-1] else None)
+        ax.text(floor / 2, y, f"{floor:.2f}", ha="center", va="center", color="white",
                 fontsize=8.8, fontweight="bold", zorder=5)
-        if t_dq > 0:
-            ax.text(t_mem + t_dq + 0.12, y, f"+{t_dq:.2f}", ha="left", va="center",
-                    color=INK2, fontsize=8.6, zorder=5)
-        # 实测 GPU 时长（trace/128 步）
-        ax.barh([y], [gpu], height=0.16, color=ORANGE, zorder=4,
-                label="每步 GPU 时长（kernel trace）" if prof == profs[-1] else None)
-        ax.text(gpu + 0.12, y + 0.235, f"GPU {gpu:.2f} ms", ha="left", va="center",
-                color=INK2, fontsize=8.6)
-        # 墙钟 TPOT（红三角）
+        ax.text(gpu + 0.12, y + 0.20, f"GPU {gpu:.2f} ms", ha="left", va="center",
+                color=INK, fontsize=8.7, fontweight="bold")
+        ax.text(gpu + 0.12, y - 0.20,
+                f"下界 {floor:.2f} + 其余 {rem:.2f}（ledger t_mem {r['ledger_t_mem_ms']:.2f}）",
+                ha="left", va="center", color=INK2, fontsize=8.4)
         ax.plot([w], [y], "^", color=RED, ms=8, zorder=6,
                 label="墙钟 TPOT（中位）" if prof == profs[-1] else None)
-        ax.text(w + 0.15, y - 0.235, f"wall {w:.2f} ms（launch 间隙 {w - gpu:+.2f}）",
-                ha="left", va="center", color=INK2, fontsize=8.6)
+        ax.text(w + 0.15, y - 0.39, f"新墙钟 {w:.2f} ms（对照归档 trace {w - gpu:+.2f}）",
+                ha="left", va="center", color=INK2, fontsize=8.4)
     ax.set_yticks(ys, [names[p] for p in profs])
-    ax.set_xlim(0, max(wall.values()) * 1.30)
-    style_ax(ax, title="decode 单步计时（9070 XT，ctx 512，b1）：量化档 GPU 时长贴着 t_mem，dequant 无独立 kernel",
+    ax.set_xlim(0, max(wall.values()) * 1.38)
+    style_ax(ax, title="decode 单步计时（9070 XT，ctx 512，b1）：以真实 GGUF 权重读取下界分解 GPU 时长",
              xlabel="每 token（ms）")
-    ax.legend(loc="lower right", frameon=False, fontsize=8.6, labelcolor=INK2)
+    ax.legend(loc="lower right", frameon=False, fontsize=8.5, labelcolor=INK2)
     fig.tight_layout()
     out = OUT_DIR / "fig4-decode-step-time.png"
     fig.savefig(out, dpi=160)

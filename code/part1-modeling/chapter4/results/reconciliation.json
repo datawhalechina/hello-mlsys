@@ -1,14 +1,14 @@
 {
-  "timestamp_utc": "2026-11-06T12:02:15Z",
+  "timestamp_utc": "2026-12-27T07:29:07Z",
   "purpose": "CH4 三口径对账：公式 × 引擎 × 设备；预测 × 实测",
   "speed": {
     "latency_vllm_bf16_9070xt.json": {
       "tag": "vllm_bf16_9070xt",
       "engine": "vllm",
       "meas": {
-        "ttft_ms_med": 58.275,
-        "tpot_ms_med": 19.518,
-        "tok_s": 51.2
+        "ttft_ms_med": 58.245,
+        "tpot_ms_med": 19.986,
+        "tok_s": 50.0
       },
       "pred": {
         "t_pred_ms": 14.015,
@@ -18,17 +18,17 @@
         "t_mem_ms": 14.015,
         "t_dequant_alu_ms": 0.0
       },
-      "pred_toks_over_meas": 1.395,
-      "meas_over_pred": 0.717,
+      "pred_toks_over_meas": 1.428,
+      "meas_over_pred": 0.7,
       "pred_ttft_ms": 31.8
     },
     "latency_vllm_fp8_e4m3_9070xt.json": {
       "tag": "vllm_fp8_e4m3_9070xt",
       "engine": "vllm",
       "meas": {
-        "ttft_ms_med": 85.045,
-        "tpot_ms_med": 35.653,
-        "tok_s": 28.0
+        "ttft_ms_med": 83.48,
+        "tpot_ms_med": 35.128,
+        "tok_s": 28.5
       },
       "pred": {
         "t_pred_ms": 8.389,
@@ -38,17 +38,17 @@
         "t_mem_ms": 8.136,
         "t_dequant_alu_ms": 0.252
       },
-      "pred_toks_over_meas": 4.257,
-      "meas_over_pred": 0.235,
+      "pred_toks_over_meas": 4.182,
+      "meas_over_pred": 0.239,
       "pred_ttft_ms": 31.8
     },
     "latency_llamacpp_f16_9070xt.json": {
       "tag": "llamacpp_f16_9070xt",
       "engine": "llamacpp",
       "meas": {
-        "ttft_ms_med": 25.03,
-        "tpot_ms_med": 18.073,
-        "tok_s": 55.3
+        "ttft_ms_med": 66.26,
+        "tpot_ms_med": 17.773,
+        "tok_s": 56.3
       },
       "pred": {
         "t_pred_ms": 14.015,
@@ -58,17 +58,17 @@
         "t_mem_ms": 14.015,
         "t_dequant_alu_ms": 0.0
       },
-      "pred_toks_over_meas": 1.291,
-      "meas_over_pred": 0.775,
+      "pred_toks_over_meas": 1.268,
+      "meas_over_pred": 0.789,
       "pred_ttft_ms": 31.8
     },
     "latency_llamacpp_q8_0_9070xt.json": {
       "tag": "llamacpp_q8_0_9070xt",
       "engine": "llamacpp",
       "meas": {
-        "ttft_ms_med": 17.26,
-        "tpot_ms_med": 10.48,
-        "tok_s": 95.4
+        "ttft_ms_med": 66.87,
+        "tpot_ms_med": 10.027,
+        "tok_s": 99.7
       },
       "pred": {
         "t_pred_ms": 9.033,
@@ -78,17 +78,17 @@
         "t_mem_ms": 8.528,
         "t_dequant_alu_ms": 0.505
       },
-      "pred_toks_over_meas": 1.16,
-      "meas_over_pred": 0.862,
+      "pred_toks_over_meas": 1.11,
+      "meas_over_pred": 0.901,
       "pred_ttft_ms": 31.8
     },
     "latency_llamacpp_q4_k_m_9070xt.json": {
       "tag": "llamacpp_q4_k_m_9070xt",
       "engine": "llamacpp",
       "meas": {
-        "ttft_ms_med": 14.135,
-        "tpot_ms_med": 7.606,
-        "tok_s": 131.5
+        "ttft_ms_med": 78.9,
+        "tpot_ms_med": 7.165,
+        "tok_s": 139.6
       },
       "pred": {
         "t_pred_ms": 6.403,
@@ -98,69 +98,69 @@
         "t_mem_ms": 5.393,
         "t_dequant_alu_ms": 1.009
       },
-      "pred_toks_over_meas": 1.188,
-      "meas_over_pred": 0.842,
+      "pred_toks_over_meas": 1.119,
+      "meas_over_pred": 0.894,
       "pred_ttft_ms": 31.8
     },
     "latency_llamacpp_f16_7900xtx.json": {
       "tag": "llamacpp_f16_7900xtx",
       "engine": "llamacpp",
       "meas": {
-        "ttft_ms_med": 20.82,
-        "tpot_ms_med": 12.075,
-        "tok_s": 82.8
+        "ttft_ms_med": 89.935,
+        "tpot_ms_med": 11.768,
+        "tok_s": 85.0
       },
       "pred": {
         "t_pred_ms": 9.343,
         "pred_toks_s": 107.0,
         "rate_limited_by": "memory",
-        "t_comp_ms": 0.057,
+        "t_comp_ms": 0.099,
         "t_mem_ms": 9.343,
         "t_dequant_alu_ms": 0.0
       },
-      "pred_toks_over_meas": 1.292,
-      "meas_over_pred": 0.774,
-      "pred_ttft_ms": 29.0
+      "pred_toks_over_meas": 1.259,
+      "meas_over_pred": 0.794,
+      "pred_ttft_ms": 50.5
     },
     "latency_llamacpp_q8_7900xtx.json": {
       "tag": "llamacpp_q8_7900xtx",
       "engine": "llamacpp",
       "meas": {
-        "ttft_ms_med": 16.83,
-        "tpot_ms_med": 8.834,
-        "tok_s": 113.2
+        "ttft_ms_med": 88.49,
+        "tpot_ms_med": 8.381,
+        "tok_s": 119.3
       },
       "pred": {
         "t_pred_ms": 6.159,
         "pred_toks_s": 162.4,
         "rate_limited_by": "memory",
-        "t_comp_ms": 0.057,
+        "t_comp_ms": 0.099,
         "t_mem_ms": 5.686,
         "t_dequant_alu_ms": 0.473
       },
-      "pred_toks_over_meas": 1.435,
-      "meas_over_pred": 0.697,
-      "pred_ttft_ms": 29.0
+      "pred_toks_over_meas": 1.361,
+      "meas_over_pred": 0.735,
+      "pred_ttft_ms": 50.5
     },
     "latency_llamacpp_q4_k_m_7900xtx.json": {
       "tag": "llamacpp_q4_k_m_7900xtx",
       "engine": "llamacpp",
       "meas": {
-        "ttft_ms_med": 14.34,
-        "tpot_ms_med": 6.806,
-        "tok_s": 146.9
+        "ttft_ms_med": 94.195,
+        "tpot_ms_med": 5.87,
+        "tok_s": 170.3
       },
       "pred": {
         "t_pred_ms": 4.542,
         "pred_toks_s": 220.2,
         "rate_limited_by": "memory",
-        "t_comp_ms": 0.057,
+        "t_comp_ms": 0.099,
         "t_mem_ms": 3.595,
         "t_dequant_alu_ms": 0.947
       },
-      "pred_toks_over_meas": 1.499,
-      "meas_over_pred": 0.667,
-      "pred_ttft_ms": 29.0
+      "pred_toks_over_meas": 1.293,
+      "meas_over_pred": 0.773,
+      "pred_ttft_ms": 50.5
     }
   },
   "vram": {
@@ -174,10 +174,10 @@
         "consumed_gib": 8.11,
         "note": "vLLM 启动账本：weights 7.56 ≈ 公式 7.493（+0.9%）"
       },
-      "device_peak_gib": 14.7797,
+      "device_peak_gib": 14.7796,
       "device_idle_gib": 0.0558,
-      "device_delta_gib": 14.7239,
-      "residual_device_minus_formula_gib": 6.0889
+      "device_delta_gib": 14.7238,
+      "residual_device_minus_formula_gib": 6.0888
     },
     "vllm_fp8_e4m3_rx_9070_xt": {
       "formula_vram_need_gib": 5.463,
@@ -202,10 +202,10 @@
       "engine": {
         "gguf_gib": 7.488
       },
-      "device_peak_gib": 8.6378,
+      "device_peak_gib": 8.6384,
       "device_idle_gib": 0.0558,
-      "device_delta_gib": 8.582,
-      "residual_device_minus_formula_gib": -0.053
+      "device_delta_gib": 8.5826,
+      "residual_device_minus_formula_gib": -0.0524
     },
     "llamacpp_int8_w8a16_rx_9070_xt": {
       "formula_vram_need_gib": 5.674,
@@ -215,10 +215,10 @@
       "engine": {
         "gguf_gib": 3.984
       },
-      "device_peak_gib": 5.0011,
+      "device_peak_gib": 5.0016,
       "device_idle_gib": 0.0558,
-      "device_delta_gib": 4.9453,
-      "residual_device_minus_formula_gib": -0.7287
+      "device_delta_gib": 4.9458,
+      "residual_device_minus_formula_gib": -0.7282
     },
     "llamacpp_int4_w4a16_rx_9070_xt": {
       "formula_vram_need_gib": 3.983,
@@ -228,10 +228,10 @@
       "engine": {
         "gguf_gib": 2.322
       },
-      "device_peak_gib": 3.3363,
+      "device_peak_gib": 3.3395,
       "device_idle_gib": 0.0558,
-      "device_delta_gib": 3.2805,
-      "residual_device_minus_formula_gib": -0.7025
+      "device_delta_gib": 3.2837,
+      "residual_device_minus_formula_gib": -0.6993
     },
     "llamacpp_bf16_rx_7900_xtx": {
       "formula_vram_need_gib": 8.635,
@@ -241,10 +241,10 @@
       "engine": {
         "gguf_gib": 7.488
       },
-      "device_peak_gib": 8.6331,
+      "device_peak_gib": 8.6489,
       "device_idle_gib": 0.0261,
-      "device_delta_gib": 8.607,
-      "residual_device_minus_formula_gib": -0.028
+      "device_delta_gib": 8.6228,
+      "residual_device_minus_formula_gib": -0.0122
     },
     "llamacpp_int8_w8a16_rx_7900_xtx": {
       "formula_vram_need_gib": 5.674,
@@ -254,10 +254,10 @@
       "engine": {
         "gguf_gib": 3.984
       },
-      "device_peak_gib": 5.0681,
+      "device_peak_gib": 5.0838,
       "device_idle_gib": 0.0261,
-      "device_delta_gib": 5.042,
-      "residual_device_minus_formula_gib": -0.632
+      "device_delta_gib": 5.0577,
+      "residual_device_minus_formula_gib": -0.6163
     },
     "llamacpp_int4_w4a16_rx_7900_xtx": {
       "formula_vram_need_gib": 3.983,
@@ -267,10 +267,10 @@
       "engine": {
         "gguf_gib": 2.322
       },
-      "device_peak_gib": 3.4987,
+      "device_peak_gib": 3.5171,
       "device_idle_gib": 0.0261,
-      "device_delta_gib": 3.4726,
-      "residual_device_minus_formula_gib": -0.5104
+      "device_delta_gib": 3.491,
+      "residual_device_minus_formula_gib": -0.492
     }
   },
   "ppl": {
@@ -290,7 +290,7 @@
     },
     "ppl_llamacpp_f16_9070xt.json": {
       "ppl": 13.3078,
-      "n_tokens": 297693,
+      "n_tokens": 148701,
       "misses": null,
       "misses_fixed": null,
       "rel_vs_engine_base": 1.0,
@@ -298,7 +298,7 @@
     },
     "ppl_llamacpp_q8_0_9070xt.json": {
       "ppl": 13.3643,
-      "n_tokens": 297693,
+      "n_tokens": 148701,
       "misses": null,
       "misses_fixed": null,
       "rel_vs_engine_base": 1.0042,
@@ -306,7 +306,7 @@
     },
     "ppl_llamacpp_q4_k_m_9070xt.json": {
       "ppl": 13.5406,
-      "n_tokens": 297693,
+      "n_tokens": 148701,
       "misses": null,
       "misses_fixed": null,
       "rel_vs_engine_base": 1.0175,
@@ -317,7 +317,45 @@
     "base_vllm_bf16": 15.3487,
     "base_llamacpp_f16": 13.3078,
     "cross_engine_offset": 1.1534,
-    "cross_engine_note": "vLLM bf16 / llama.cpp F16 之比；含协议差（292 窗/298,647 token vs 291 chunk/297,693 token，chunk 间无跨窗上下文）与 bf16→f16 GGUF 表示差；只作记录，不进质量预算"
+    "cross_engine_note": "vLLM bf16 / llama.cpp F16 之比；含协议差（292 窗/298,647 token vs 291 chunk/148,701 计分 token；llama.cpp 每块前 512 token 仅作 上下文并只统计后 511 token，chunk 间无跨窗上下文）与 bf16→f16 GGUF 表示差；只作记录，不进质量预算"
+  },
+  "prefill_summary": {
+    "measurements": {
+      "f16": {
+        "source_file": "llama_bench_f16_9070xt.json",
+        "n_prompt": 512,
+        "n_gen": 0,
+        "avg_ms": 62.0821,
+        "avg_toks_s": 8256.28,
+        "stddev_ms": 2.3652,
+        "model_size_bytes": 8045328384
+      },
+      "q8_0": {
+        "source_file": "llama_bench_q8_0_9070xt.json",
+        "n_prompt": 512,
+        "n_gen": 0,
+        "avg_ms": 66.4393,
+        "avg_toks_s": 7780.8,
+        "stddev_ms": 7.7984,
+        "model_size_bytes": 4274448384
+      },
+      "q4_k_m": {
+        "source_file": "llama_bench_q4_k_m_9070xt.json",
+        "n_prompt": 512,
+        "n_gen": 0,
+        "avg_ms": 78.2823,
+        "avg_toks_s": 6590.53,
+        "stddev_ms": 8.1344,
+        "model_size_bytes": 2491323904
+      }
+    },
+    "ranking_fastest_first": [
+      "f16",
+      "q8_0",
+      "q4_k_m"
+    ],
+    "protocol": "llama-bench -p 512 -n 0 -r 5（同一 9070 XT / ROCm）",
+    "note": "旧 kernel_trace_rx_9070_xt.json 的 Prefill 段混入 2/7-token 小批，不能作为 512-token Prefill 排名；本汇总改以 llama_bench_* 为权威输入"
   },
   "dequant_decode_9070": {
     "f16": {
@@ -342,7 +380,10 @@
       ],
       "ledger_t_mem_ms": 14.015,
       "ledger_t_dequant_alu_ms": 0.0,
-      "exposed_over_t_mem_ms_per_step": 2.8694
+      "gguf_file_bytes": 8051285408,
+      "gguf_weight_read_floor_ms": 13.8946,
+      "exposed_over_t_mem_ms_per_step": 2.8694,
+      "exposed_over_weight_floor_ms_per_step": 2.9898
     },
     "q8_0": {
       "gpu_total_ms": 1065.43,
@@ -366,7 +407,10 @@
       ],
       "ledger_t_mem_ms": 8.528,
       "ledger_t_dequant_alu_ms": 0.505,
-      "exposed_over_t_mem_ms_per_step": -0.2043
+      "gguf_file_bytes": 4280405408,
+      "gguf_weight_read_floor_ms": 7.3869,
+      "exposed_over_t_mem_ms_per_step": -0.2043,
+      "exposed_over_weight_floor_ms_per_step": 0.9368
     },
     "q4_k_m": {
       "gpu_total_ms": 783.69,
@@ -390,10 +434,13 @@
       ],
       "ledger_t_mem_ms": 5.393,
       "ledger_t_dequant_alu_ms": 1.009,
-      "exposed_over_t_mem_ms_per_step": 0.7296
+      "gguf_file_bytes": 2497280928,
+      "gguf_weight_read_floor_ms": 4.3097,
+      "exposed_over_t_mem_ms_per_step": 0.7296,
+      "exposed_over_weight_floor_ms_per_step": 1.8129
     }
   },
-  "dequant_finding": "无独立 dequant kernel：dequant 融合进 mul_mat_vec_q GEMV（Q8_0=(ggml_type)8，Q4_K=(ggml_type)12，Q5_K=(ggml_type)14），trace 中 dequant 类 ≈0%；η_alu 不可独立标定，ledger 串行 t_dequant 保留为保守上界；exposed_over_t_mem_ms_per_step = 每步 GPU 时长 − 纯权重带宽下界（含 attention/norm 的 GPU 时间，非纯 dequant）",
+  "dequant_finding": "无独立 dequant kernel：dequant 融合进 mul_mat_vec_q GEMV（Q8_0=(ggml_type)8，Q4_K=(ggml_type)12，Q6_K=(ggml_type)14），trace 中 dequant 类 ≈0%；η_alu 不可独立标定，ledger 串行 t_dequant 保留为保守上界。Q4_K_M 每步 GPU 时长 6.123 ms，减真实 GGUF 文件字节对应的权重读取下界 4.310 ms 后余 1.813 ms；该余量包含 attention、RMSNorm、RoPE、quantize_q8_1 等 GPU 工作，不是纯反量化耗时，也不能据此断言解包大部分被访存掩盖。",
   "inputs": [
     "gguf_files.json",
     "idle_baseline.json",
@@ -406,6 +453,9 @@
     "latency_llamacpp_q8_7900xtx.json",
     "latency_vllm_bf16_9070xt.json",
     "latency_vllm_fp8_e4m3_9070xt.json",
+    "llama_bench_f16_9070xt.json",
+    "llama_bench_q4_k_m_9070xt.json",
+    "llama_bench_q8_0_9070xt.json",
     "ppl_llamacpp_f16_9070xt.json",
     "ppl_llamacpp_q4_k_m_9070xt.json",
     "ppl_llamacpp_q8_0_9070xt.json",

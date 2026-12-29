@@ -323,9 +323,9 @@
 <tr>
 <td>Attn MHA16 S=512</td>
 <td>memory（AI 256&lt;305）</td>
-<td>0.0145</td>
+<td>0.0176</td>
 <td>0.0527</td>
-<td><strong>+264.1%</strong></td>
+<td><strong>+198.9%</strong></td>
 <td>40.7 TFLOPS</td>
 <td>域外</td>
 </tr>
@@ -346,7 +346,7 @@
 <p><strong>读数分两半：</strong></p>
 <ul>
 <li><strong>域内（GEMM / LN / Softmax 的新形状）：±3.5%。</strong> 逐点系数也贴合拟合值（η 0.611 vs 0.6243；β 0.926 / 0.937 vs 0.9054）——两个系数在拟合的<strong>同一 regime 内</strong>对<strong>新尺寸</strong>是稳定可泛化的。这是校准成功的那一半。</li>
-<li><strong>域外（单 batch 注意力）：+264%（S=512）/ +73%（S=1024），模型系统性偏乐观。</strong> 原因不是"算错了"，而是<strong>单 SDPA kernel 在 b=1 下利用率太低</strong>：S=512 只跑到 40.7 TFLOPS（峰值的 21%），S=1024 只到 70.5 TFLOPS（36%）——它既没饱和矩阵管线，也不是干净的访存流。η/β 是从<strong>饱和</strong> GEMM 和<strong>流式</strong> LN/Softmax 上学的两个标量，覆盖不了这个低利用率 regime。这正是校准集里"超出模型域的压力测试"要暴露的东西，也是后续章节做 <strong>batching</strong>（b&gt;1 抬高注意力的 AI 与利用率）与<strong>融合</strong>（FlashAttention 改它的 Bytes）的屋顶线动机。</li>
+<li><strong>域外（单 batch 注意力）：+199%（S=512）/ +73%（S=1024），模型系统性偏乐观。</strong> 原因不是"算错了"，而是<strong>单 SDPA kernel 在 b=1 下利用率太低</strong>：S=512 只跑到 40.7 TFLOPS（峰值的 21%），S=1024 只到 70.5 TFLOPS（36%）——它既没饱和矩阵管线，也不是干净的访存流。η/β 是从<strong>饱和</strong> GEMM 和<strong>流式</strong> LN/Softmax 上学的两个标量，覆盖不了这个低利用率 regime。这正是校准集里"超出模型域的压力测试"要暴露的东西，也是后续章节做 <strong>batching</strong>（b&gt;1 抬高注意力的 AI 与利用率）与<strong>融合</strong>（FlashAttention 改它的 Bytes）的屋顶线动机。</li>
 </ul>
 <p>一句话：<strong>校准模型在它声明的域内（饱和计算 + 流式访存）泛化良好；离开这个域，它偏乐观——而偏乐观的方向（低利用率处）恰好是优化要发力的地方。</strong></p>
 <h2 id="26-profile">2.6 端到端模型运行与 Profile</h2>
@@ -465,15 +465,15 @@
 <tbody>
 <tr>
 <td>decode B=1（tg128）</td>
-<td>17.16</td>
-<td>162.28</td>
-<td><strong>9.45×</strong></td>
+<td>16.66</td>
+<td>171.03</td>
+<td><strong>10.27×</strong></td>
 </tr>
 <tr>
 <td>prefill S=512（pp512）</td>
-<td>3344.53</td>
-<td>29984.5</td>
-<td><strong>8.97×</strong></td>
+<td>464.73</td>
+<td>28852.0</td>
+<td><strong>62.08×</strong></td>
 </tr>
 </tbody>
 </table>
@@ -481,8 +481,8 @@
 
 <p>&emsp;&emsp;读这张表要分两个<strong>正交维度</strong>，不能混：</p>
 <ul>
-<li><strong>硬件维度（CPU→GPU，~9×）</strong>：同一引擎、同一 GGUF，纯 CPU 换成全层上卡，decode 与 prefill 都提速约一个数量级（9.45× / 8.97×，两者相近）。<strong>"GPU 加速到底有多少"的答案就是约 9×</strong>——且 prefill 和 decode 加速比接近，不是"decode 才快、prefill 一般"。CPU 侧 decode <strong>17.16 tok/s</strong> 是无 GPU 学员在 0.6B 上能实测摸到的天花板：可复现、可预测（Roofline 对 CPU 同样成立，只是 ridge point 不同）。</li>
-<li><strong>软件维度（引擎差异，4.75×）</strong>：同一张 9070 XT 上，llama.cpp（融合 kernel + 全层上卡）decode <strong>162.28 tok/s</strong> vs 第 1 章 torch sdpa eager（<code>attn_implementation="sdpa"</code>，逐 kernel 发射）<strong>34.13 tok/s</strong>（<code>decode-B1-ctx1024</code>，median 29.30 ms，见 Ch1 <code>results/qwen_9070xt.json</code>）——<strong>llama.cpp GPU 是同卡 torch eager 的 4.75×</strong>。这正是 §2.6 的 T_launch 诊断的软件侧印证：torch eager 每步 1591 个逐 kernel 发射把 GPU 饿到 ~42% busy，llama.cpp 的融合 kernel 路径消掉了大部分发射成本。<strong>引擎（调度 / kernel 融合）与硬件（CPU vs GPU）是两个正交维度</strong>：CPU→GPU 是 ~9×（硬件），llama.cpp→torch eager 是 4.75×（软件），二者相乘才解释"从 CPU torch 到 GPU llama.cpp"的总加速。</li>
+<li><strong>硬件维度（CPU→GPU，decode 10.27× / prefill 62.08×）</strong>：同一引擎、同一 GGUF，纯 CPU 换成全层上卡，decode 提速 10.27×、prefill 提速 62.08×。两个阶段的差距并不相同：decode 主要受权重访存带宽约束，prefill 的 512 token 矩阵乘更依赖并行矩阵算力，所以 GPU 的领先幅度明显扩大。<strong>硬件加速比不是设备的一个固定属性，还要结合工作负载的瓶颈判断。</strong>CPU 侧 decode <strong>16.66 tok/s</strong> 是无 GPU 学员在 0.6B 上能实测摸到的参照点：可复现、可预测（Roofline 对 CPU 同样成立，只是 ridge point 不同）。</li>
+<li><strong>软件维度（引擎差异，5.01×）</strong>：同一张 9070 XT 上，llama.cpp（融合 kernel + 全层上卡）decode <strong>171.03 tok/s</strong> vs 第 1 章 torch sdpa eager（<code>attn_implementation="sdpa"</code>，逐 kernel 发射）<strong>34.13 tok/s</strong>（<code>decode-B1-ctx1024</code>，median 29.30 ms，见 Ch1 <code>results/qwen_9070xt.json</code>）——<strong>llama.cpp GPU 是同卡 torch eager 的 5.01×</strong>。这正是 §2.6 的 T_launch 诊断的软件侧印证：torch eager 每步 1591 个逐 kernel 发射把 GPU 饿到 ~42% busy，llama.cpp 的融合 kernel 路径消掉了大部分发射成本。<strong>引擎（调度 / kernel 融合）与硬件（CPU vs GPU）是两个正交维度</strong>：CPU→GPU 的硬件收益与 llama.cpp→torch eager 的软件收益必须分别固定变量测量。</li>
 </ul>
 <p><strong>无 GPU 学员怎么走</strong>：本参照线 + Ch0 §0.2 的 T4 替代路径——第 1 章 Roofline 预测、第 3 章显存账本<strong>纯 CPU 可完成</strong>（本参照线就是它们的实测锚点），§2.1–§2.6 的真机 η/β 校准在 T4 下标注 <code>pending: 真机</code>，等真机到位后回填。协议与全部样本落 <code>results/cpu_refline_9070xt.json</code>，可重跑复现。</p>
 <h2 id="_3">实验设计</h2>
@@ -495,7 +495,7 @@
 <li>误差归因：<code>diag_clocks.py</code> → <code>results/clock_drift_9070xt.json</code>（fresh/sustained/hot GEMM + <code>rocm-smi</code> sclk/功耗/温度采样）；</li>
 <li>留出验证：<code>bench_cal.py</code>（holdout 部分）（GEMM 6144³ + LN/Softmax 16384×4096 + attn MHA16 S∈{512,1024}，预测先留痕）；</li>
 <li>端到端：<code>profile_e2e.py</code> → <code>results/e2e_1p7b_9070xt.json</code>（Qwen3-1.7B decode B=1 ctx=1024 + prefill S=512，干净 wall + 同条件 profile + 逐组件校准预测）。</li>
-<li><strong>CPU 参照线（§2.7，无 GPU 学员入口，llama.cpp 0.9.0-dev）</strong>：<code>cpu_refline.py</code>（宿主侧，<code>docker exec</code> llama-bench）→ <code>results/cpu_refline_9070xt.json</code>——同一 Qwen3-0.6B F16 GGUF，默认双测（pp512 + tg128，batch=1，<code>-r 5</code>）：CPU（<code>-ngl 0 -t 12</code>）vs 9070 XT（<code>HIP_VISIBLE_DEVICES=1 -ngl 999</code>），取 median tok/s。产出 CPU→GPU 加速比（decode 9.45× / prefill 8.97×）+ 同卡引擎差（llama.cpp GPU 162.28 vs torch sdpa eager 34.13 tok/s = 4.75×，交叉参考 Ch1 <code>results/qwen_9070xt.json</code>）。</li>
+<li><strong>CPU 参照线（§2.7，无 GPU 学员入口，llama.cpp 0.9.0-dev）</strong>：<code>cpu_refline.py</code>（宿主侧，<code>docker exec</code> llama-bench）→ <code>results/cpu_refline_9070xt.json</code>——同一 Qwen3-0.6B F16 GGUF，默认双测（pp512 + tg128，batch=1，<code>-r 5</code>）：CPU（显式清空 HIP/ROCR 可见设备、<code>-ngl 0 -t 12</code>）vs 9070 XT（<code>HIP_VISIBLE_DEVICES=1 -ngl 999</code>），取 median tok/s。产出 CPU→GPU 加速比（decode 10.27× / prefill 62.08×）+ 同卡引擎差（llama.cpp GPU 171.03 vs torch sdpa eager 34.13 tok/s = 5.01×，交叉参考 Ch1 <code>results/qwen_9070xt.json</code>）。</li>
 <li><strong>闭环与交付</strong>：</li>
 <li><strong>预测（测前留痕）</strong>：第 1 章 nominal + 本章 η/β，<code>stored_at</code> 先于任何留出实测；</li>
 <li><strong>实测（选点运行）</strong>：6 个 <code>results/*.json</code>，协议与 config 见 §2.1–§2.6；</li>
@@ -507,9 +507,9 @@
 <li><strong>两系数校准模型</strong>：<code>t_c = max(FLOPs/(PEAK·η), Bytes/(BW·β))</code>；<strong>η = 0.6243</strong>（计算侧，GEMM 甜区 4096³/5120³ 拟合）、<strong>β = 0.9054</strong>（访存侧，LN/Softmax 8192×4096 真流式拟合）。</li>
 <li><strong>η/β 是随算子区间漂移的标量，不是真机的一个常数</strong>：η 在 GEMM size 轴上 0.48→0.66→0.47（甜区居中，小 GEMM 未饱和、大 GEMM 降频）；β 在访存算子上 0.49→0.90→1.31（发射受限 &lt;1、真流式 ≈1、L2 命中 &gt;1）。<strong>只取代表区间的点拟合，是让留出能泛化的关键</strong>。</li>
 <li><strong>误差归因三项</strong>：① <strong>降频 = 功耗墙而非温度</strong>（sclk 2496→~2428 MHz、功耗钉死 ~333 W、温度仅到 67°C、GEMM 时间 60 s 内 +5.1% 漂移）——解释 8192³ GEMM η=0.473；② <strong>内存碎片排除</strong>（allocated/reserved 稳定）；③ <strong>版本/架构不一致</strong>（<code>rocprofv3 --kernel-trace</code> 可用、<code>rocprof-compute profile</code> 不支持 gfx1201 → 深计数器走 v3 PMC；profiler 开销是<strong>每核发射的固定成本</strong>，单核 GEMM ×1.01、1591 核 decode ×1.9，须干净/同条件读取）——均在准入/最小 Profile 阶段主动捕获。</li>
-<li><strong>留出验证</strong>：域内（GEMM/LN/Softmax 新形状）<strong>±3.5%</strong>，逐点系数贴合拟合值；域外（单 batch 注意力）+264%/+73%，<strong>模型在低利用率处偏乐观</strong>——这正是校准集设计的压力测试，也是 batching/融合章节的动机。</li>
+<li><strong>留出验证</strong>：域内（GEMM/LN/Softmax 新形状）<strong>±3.5%</strong>，逐点系数贴合拟合值；域外（单 batch 注意力）+199%/+73%，<strong>模型在低利用率处偏乐观</strong>——这正是校准集设计的压力测试，也是 batching/融合章节的动机。</li>
 <li><strong>端到端</strong>：校准模型正确预测了两个 phase 的 <strong>roofline 部分</strong>（GEMM/attention），但<strong>低估了实际 GPU 工作</strong>（Σself 是预测的 2.2×/2.4×，缺口几乎全在 pointwise 核）；干净 wall（decode 30.1 ms / prefill 38.3 ms）在 decode 发射 + 未建模双重主导（干净 busy 49.6%、1591 核/步）、在 prefill 接近 GPU 饱和（busy 95.0%）——<strong>两系数模型既不建模 T_launch、也不建模 pointwise 核</strong>，CUDA Graphs / compile + batching 才是消它的路径。</li>
-<li><strong>CPU 参照线（§2.7，无 GPU 学员入口）</strong>：同一 Qwen3-0.6B F16 GGUF、同一 llama.cpp，纯 CPU（3900X 12 核）vs 9070 XT 全层上卡，decode <strong>9.45×</strong> / prefill <strong>8.97×</strong>——"GPU 加速"约一个数量级且两 phase 相近；同卡 llama.cpp GPU 又比 torch sdpa eager 快 <strong>4.75×</strong>（§2.6 T_launch / 融合 kernel 的软件侧印证）。<strong>硬件（CPU→GPU）与软件（引擎）是正交的两维</strong>，无 GPU 学员用本线 + Ch0 §0.2 T4 替代路径（Ch1/Ch3 纯 CPU 可完成，真机 η/β 校准标 <code>pending: 真机</code>）。</li>
+<li><strong>CPU 参照线（§2.7，无 GPU 学员入口）</strong>：同一 Qwen3-0.6B F16 GGUF、同一 llama.cpp，纯 CPU（3900X 12 核）vs 9070 XT 全层上卡，decode <strong>10.27×</strong> / prefill <strong>62.08×</strong>——不同工作负载的硬件加速比并不相同；同卡 llama.cpp GPU 又比 torch sdpa eager 快 <strong>5.01×</strong>（§2.6 T_launch / 融合 kernel 的软件侧印证）。<strong>硬件（CPU→GPU）与软件（引擎）是正交的两维</strong>，无 GPU 学员用本线 + Ch0 §0.2 T4 替代路径（Ch1/Ch3 纯 CPU 可完成，真机 η/β 校准标 <code>pending: 真机</code>）。</li>
 <li><strong>交付</strong>：<code>code/part1-modeling/chapter2/</code> 下 7 个脚本 + 7 个 <code>results/*.json</code> + <code>figs/make_figs.py</code> + 4 张中文配图。</li>
 </ul>
 <h2 id="_5">延伸阅读</h2>

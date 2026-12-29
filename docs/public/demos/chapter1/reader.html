@@ -105,7 +105,7 @@
 <p>即：GEMM 要到 AI≈305 以上才 compute-bound；Element-wise 算子通常 AI≈1–2，对着 ≈76 的向量拐点永远是带宽受限。<strong>选对峰值是判定的一部分</strong>，用错峰值（比如拿矩阵峰值去判 Norm）会得到错误结论。</p>
 <p>把两条屋顶与本章用到的算子画在同一张图上（空心点 = nominal 下界预测，实心点 = 9070 XT 实测，§1.4 上卡锚定）：</p>
 <p><img alt="Roofline：9070 XT 双屋顶与算子锚点" src="./images/fig1-roofline.png" /></p>
-<p>读图：三个实心实测点全部落在对应屋顶之下（下界语义的实证）——matmul 4096³ 到达矩阵屋顶的 ≈67%（GEMM kernel 效率），LayerNorm 只跑到标称带宽的 ≈48%（小 kernel 未饱和），两个 attention 口径都远低于屋顶（fused 与 naive 的差距见 §1.4）。注意 attention 实心点的 AI（fused 256 / naive 85）与 §1.2 的 GQA 口径（AI≈343/93）不同：实测算子按 MHA 16/16 等头口径计数，两者同量级、同侧（拐点附近）。</p>
+<p>读图：三个实心实测点全部落在对应屋顶之下（下界语义的实证）——matmul 4096³ 到达矩阵屋顶的 ≈67%（GEMM kernel 效率），LayerNorm 只跑到标称带宽的 ≈48%（小 kernel 未饱和），两个 attention 口径都远低于屋顶（fused 与 naive 的差距见 §1.4）。注意 attention 实心点的 AI（fused 256 / naive 85）与 §1.2 的 GQA 口径（AI≈341/93）不同：实测算子按 MHA 16/16 等头口径计数，两者同量级、同侧（拐点附近）。</p>
 <h3 id="1">标称（η=1）预测的含义：下界，不是预言</h3>
 <p>本章的模拟器全部运行在<strong>标称参数</strong>下（η=1、带宽取标称值）。这决定了如何阅读它的输出：</p>
 <ul>
@@ -563,7 +563,7 @@ metrics: { 每组件 FLOPs/Bytes/AI/判定/t_c, t_step, 吞吐上限, ... }
 <td>FlashAttention S=512（Qwen3-0.6B，28 层全模型）</td>
 <td>≈60 GFLOP</td>
 <td>≈174 MB</td>
-<td>≈343</td>
+<td>≈341</td>
 <td>0.31</td>
 <td>0.27</td>
 <td><strong>compute</strong>（FA，贴边）；naive 版 ≈1.0 ms <strong>memory</strong></td>
@@ -571,7 +571,7 @@ metrics: { 每组件 FLOPs/Bytes/AI/判定/t_c, t_step, 吞吐上限, ... }
 </tr>
 </tbody>
 </table>
-<p>第三个算子是本章直觉校准的关键（§1.2 ② 的 CMU A100 表是同一现象的公开数据）：attention S=512 的 FLOPs（~S² 项）不低（60 GFLOP），但 naive 实现还要读写 S×S 注意力中间矩阵（S=512 上额外 ≈472 MB），把 Bytes 推到 ≈646 MB、AI 掉到 ≈93——远低于 305 拐点，memory-bound（§1.2 本计数口径的 AI→128 是它的 S→∞ 渐近值，S=512 还没到那里）。FA 用 tiling + 重计算消掉这块 S² 读写（CMU A100 表实测访存 ÷9），把算子<strong>从 memory 斜坡推上 compute 屋顶</strong>：本模型 S=512 上 646→174 MB、AI 93→343。先猜"attention 很重 FLOPs，应该 compute-bound"、再算出 naive 版 AI≈93 仍 memory-bound 的人，恰好完成了教学目标 4 的练习。</p>
+<p>第三个算子是本章直觉校准的关键（§1.2 ② 的 CMU A100 表是同一现象的公开数据）：attention S=512 的 FLOPs（~S² 项）不低（60 GFLOP），但 naive 实现还要读写 S×S 注意力中间矩阵（S=512 上额外 ≈472 MB），把 Bytes 推到 ≈646 MB、AI 掉到 ≈93——远低于 305 拐点，memory-bound（§1.2 本计数口径的 AI→128 是它的 S→∞ 渐近值，S=512 还没到那里）。FA 用 tiling + 重计算消掉这块 S² 读写（CMU A100 表实测访存 ÷9），把算子<strong>从 memory 斜坡推上 compute 屋顶</strong>：本模型 S=512 上 646→174 MB、AI 93→341。先猜"attention 很重 FLOPs，应该 compute-bound"、再算出 naive 版 AI≈93 仍 memory-bound 的人，恰好完成了教学目标 4 的练习。</p>
 <p><strong>decode GEMM B=1 是第二个直觉校准算子</strong>：它每 step 的 FLOPs 就是模型的总 FLOP 计数（0.6B 上 1.19 GFLOP/step），直觉上"每 step 都在做全部乘法"像 compute-bound；实际 AI≈1 ≪ 305，纯 memory-bound，被 1.86 ms 权重扫描钉死。两个校准算子互为镜像——decode GEMM：FLOPs 不小、AI 很小；naive attention：FLOPs 不小、访存被 S² 项撑爆。直觉错处的共同点：<strong>数了 FLOPs，没数"这些 FLOPs 复用了多少字节"</strong>。</p>
 <h3 id="9070-xt_1">上卡锚定（9070 XT 实测锚点）</h3>
 <p><strong>目的</strong>（与第 2 章校准的区别）：不拟合 η（校准集/留出集协议属于第 2 章）。本节做三件事：① 验证 nominal 预测是<strong>下界</strong>（逐点检查实测 ≥ 预测）；② 量化差距的量级与归因（kernel 效率 / 软件开销 / 口径差 / launch 开销）；③ 为本章 4 张配图提供实测点。</p>
@@ -606,17 +606,17 @@ metrics: { 每组件 FLOPs/Bytes/AI/判定/t_c, t_step, 吞吐上限, ... }
 </tr>
 <tr>
 <td>attention fused 28L S=512（op）</td>
-<td>0.31（FA 口径）</td>
+<td>0.37（访存下界）</td>
 <td>1.63</td>
-<td>5.3×</td>
-<td>MHA 16/16 口径 + kernel 效率 + launch 开销</td>
+<td>4.4×</td>
+<td>AI 低于 305；实测仅约 144/640 GB/s，叠加 MHA 16/16 口径、kernel 效率与 launch 开销</td>
 </tr>
 <tr>
 <td>attention MATH 28L S=512（op）</td>
-<td>1.0（naive 口径）</td>
+<td>1.10（访存下界）</td>
 <td>15.31</td>
-<td>15.3×</td>
-<td>软件墙：S×S 物化 + softmax 多趟 + bmm 低效（全模型 3.9 TFLOPS）</td>
+<td>13.9×</td>
+<td>物化 S×S 中间矩阵 + softmax 多趟 HBM 读写 + 实现开销（全模型 3.9 TFLOPS）</td>
 </tr>
 <tr>
 <td>fused / MATH</td>

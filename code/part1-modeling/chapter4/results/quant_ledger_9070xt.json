@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-06T09:34:34Z",
+  "timestamp_utc": "2026-12-27T06:20:49Z",
   "purpose": "CH4 测量前预测：量化方案 × 硬件 可行域账本（prediction 源）",
   "model": {
     "name": "Qwen3-4B",
@@ -48,7 +48,7 @@
       "coeff_note": "Ch2 §2.3 校准（cal_9070xt.json），主卡"
     },
     "rx_7900_xtx": {
-      "peak_tflops": 214.0,
+      "peak_tflops": 123.0,
       "bw_gbps": 960.0,
       "eta": 0.6243,
       "beta": 0.9054,
@@ -73,13 +73,13 @@
     "int4_w4a16": {
       "bpw": 0.625,
       "ops_dequant": 4,
-      "engine": "llama.cpp Q4_K_M（混合 4/5bit k-quant）",
+      "engine": "llama.cpp Q4_K_M（Q4_K/Q6_K 混合，norms 为 F32）",
       "covered": true
     },
     "fp8_e4m3": {
       "bpw": 1.0625,
       "ops_dequant": 1,
-      "engine": "not_covered：本机无 FP8 样本/路径（9070 XT 有 ai_f8 但无预量化 checkpoint）",
+      "engine": "not_covered：账本按 W8A16 建模；官方 FP8 checkpoint 实际走 W8A8 路径",
       "covered": false
     },
     "fp4_nvfp4": {
@@ -196,7 +196,7 @@
       "int4_w4a16": {
         "bpw": 0.625,
         "ops_dequant_per_elem": 4,
-        "engine": "llama.cpp Q4_K_M（混合 4/5bit k-quant）",
+        "engine": "llama.cpp Q4_K_M（Q4_K/Q6_K 混合，norms 为 F32）",
         "covered": true,
         "params": {
           "total_m": 4022.6,
@@ -247,7 +247,7 @@
       "fp8_e4m3": {
         "bpw": 1.0625,
         "ops_dequant_per_elem": 1,
-        "engine": "not_covered：本机无 FP8 样本/路径（9070 XT 有 ai_f8 但无预量化 checkpoint）",
+        "engine": "not_covered：账本按 W8A16 建模；官方 FP8 checkpoint 实际走 W8A8 路径",
         "covered": false,
         "params": {
           "total_m": 4022.6,
@@ -376,7 +376,7 @@
         "decode_b1_ctx512": {
           "bytes_per_step_mib": 7744.7,
           "flops_per_step_g": 7.569,
-          "t_comp_ms": 0.057,
+          "t_comp_ms": 0.099,
           "t_mem_ms": 9.343,
           "t_dequant_alu_ms": 0.0,
           "t_pred_ms": 9.343,
@@ -384,7 +384,7 @@
           "rate_limited_by": "memory"
         },
         "prefill_512": {
-          "t_pred_ms": 29.0
+          "t_pred_ms": 50.5
         },
         "feasibility": {
           "vram_ok": true,
@@ -395,7 +395,7 @@
           "margins": {
             "vram": 0.3667,
             "decode_latency": 0.1869,
-            "ttft": 0.0145
+            "ttft": 0.0252
           }
         }
       },
@@ -427,7 +427,7 @@
         "decode_b1_ctx512": {
           "bytes_per_step_mib": 4712.8,
           "flops_per_step_g": 7.569,
-          "t_comp_ms": 0.057,
+          "t_comp_ms": 0.099,
           "t_mem_ms": 5.686,
           "t_dequant_alu_ms": 0.473,
           "t_pred_ms": 6.159,
@@ -435,7 +435,7 @@
           "rate_limited_by": "memory"
         },
         "prefill_512": {
-          "t_pred_ms": 29.0
+          "t_pred_ms": 50.5
         },
         "feasibility": {
           "vram_ok": true,
@@ -446,14 +446,14 @@
           "margins": {
             "vram": 0.241,
             "decode_latency": 0.1232,
-            "ttft": 0.0145
+            "ttft": 0.0252
           }
         }
       },
       "int4_w4a16": {
         "bpw": 0.625,
         "ops_dequant_per_elem": 4,
-        "engine": "llama.cpp Q4_K_M（混合 4/5bit k-quant）",
+        "engine": "llama.cpp Q4_K_M（Q4_K/Q6_K 混合，norms 为 F32）",
         "covered": true,
         "params": {
           "total_m": 4022.6,
@@ -478,7 +478,7 @@
         "decode_b1_ctx512": {
           "bytes_per_step_mib": 2980.3,
           "flops_per_step_g": 7.569,
-          "t_comp_ms": 0.057,
+          "t_comp_ms": 0.099,
           "t_mem_ms": 3.595,
           "t_dequant_alu_ms": 0.947,
           "t_pred_ms": 4.542,
@@ -486,7 +486,7 @@
           "rate_limited_by": "memory"
         },
         "prefill_512": {
-          "t_pred_ms": 29.0
+          "t_pred_ms": 50.5
         },
         "feasibility": {
           "vram_ok": true,
@@ -497,14 +497,14 @@
           "margins": {
             "vram": 0.1691,
             "decode_latency": 0.0908,
-            "ttft": 0.0145
+            "ttft": 0.0252
           }
         }
       },
       "fp8_e4m3": {
         "bpw": 1.0625,
         "ops_dequant_per_elem": 1,
-        "engine": "not_covered：本机无 FP8 样本/路径（9070 XT 有 ai_f8 但无预量化 checkpoint）",
+        "engine": "not_covered：账本按 W8A16 建模；官方 FP8 checkpoint 实际走 W8A8 路径",
         "covered": false,
         "params": {
           "total_m": 4022.6,
@@ -529,7 +529,7 @@
         "decode_b1_ctx512": {
           "bytes_per_step_mib": 4496.3,
           "flops_per_step_g": 7.569,
-          "t_comp_ms": 0.057,
+          "t_comp_ms": 0.099,
           "t_mem_ms": 5.424,
           "t_dequant_alu_ms": 0.237,
           "t_pred_ms": 5.661,
@@ -537,7 +537,7 @@
           "rate_limited_by": "memory"
         },
         "prefill_512": {
-          "t_pred_ms": 29.0
+          "t_pred_ms": 50.5
         },
         "feasibility": {
           "vram_ok": true,
@@ -548,7 +548,7 @@
           "margins": {
             "vram": 0.232,
             "decode_latency": 0.1132,
-            "ttft": 0.0145
+            "ttft": 0.0252
           }
         }
       },
@@ -580,7 +580,7 @@
         "decode_b1_ctx512": {
           "bytes_per_step_mib": 2763.8,
           "flops_per_step_g": 7.569,
-          "t_comp_ms": 0.057,
+          "t_comp_ms": 0.099,
           "t_mem_ms": 3.334,
           "t_dequant_alu_ms": 0.473,
           "t_pred_ms": 3.808,
@@ -588,7 +588,7 @@
           "rate_limited_by": "memory"
         },
         "prefill_512": {
-          "t_pred_ms": 29.0
+          "t_pred_ms": 50.5
         },
         "feasibility": {
           "vram_ok": true,
@@ -599,7 +599,7 @@
           "margins": {
             "vram": 0.1601,
             "decode_latency": 0.0762,
-            "ttft": 0.0145
+            "ttft": 0.0252
           }
         }
       }

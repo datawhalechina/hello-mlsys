@@ -2,7 +2,7 @@
 
 Sends the fixed workload open-loop to an already-running vLLM OpenAI server,
 using deterministic synthetic token ids of the frozen input lengths and forced
-output lengths. Records TTFT/TPOT/E2E and SLA/goodput under the chapter rules.
+output lengths. Records TTFT/TPOT/E2E and SLO/goodput under the chapter rules.
 
   python3 hw_replay.py --tag 9070xt --base-url http://127.0.0.1:18003 --out results/hw_9070xt.json
 """
