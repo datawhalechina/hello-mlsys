@@ -145,7 +145,7 @@ hello-mlsys/
 | [第 0 章 协议与纸面演练](./docs/part0-intro/chapter0/index.md) | 教程定位、硬件图谱、统一测量协议、模拟器工具链与能力边界 | 性能分析基础 | ✅ |
 | **第 1 篇：建模与校准** | 一个模型在一张卡上能跑多快、占多少显存？先估算，再用真机校准。 | | |
 | [第 1 章 模拟器估算、Roofline 与瓶颈](./docs/part1-modeling/chapter1/index.md) · [代码](./code/part1-modeling/chapter1) | Roofline、算术强度、Compute-bound / Memory-bound 判定、计算时间量级估算 | 性能分析基础 | ✅ |
-| [第 2 章 第一次真机 Profile 与性能校准](./docs/part1-modeling/chapter2/index.md) · [代码](./code/part1-modeling/chapter2) | 真机准入检查、最小 Profile 跑通、误差归因、校准集与留出验证 | 性能分析基础 | ✅ |
+| [第 2 章 从理论下界到实测预测](./docs/part1-modeling/chapter2/index.md) · [代码](./code/part1-modeling/chapter2) | 线性层的算术强度、GPU 计时、性能模型校准与验证，以及整模型的误差分析 | 性能分析基础 | ✅ |
 | [第 3 章 显存占用估算：模型权重与 KV Cache](./docs/part1-modeling/chapter3/index.md) · [代码](./code/part1-modeling/chapter3) | 权重显存、KV Cache、激活与碎片开销、最大可服务上下文与并发 | 单机优化 | ✅ |
 | [第 4 章 精度、量化方法与误差预算](./docs/part1-modeling/chapter4/index.md) · [代码](./code/part1-modeling/chapter4) | 数值格式、精度 / 延迟 / 显存三维权衡、误差预算分配 | 单机优化 | ✅ |
 | **第 2 篇：单机服务** | 从跑通模型到服务用户：请求多了会怎样，框架怎么选？最后做两个单机实战。 | | |

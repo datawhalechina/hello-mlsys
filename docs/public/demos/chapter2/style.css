@@ -25,3 +25,8 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){.controls>div:has(.points){grid-column:1/-1}.points{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.point-actions,.data-note{grid-column:1/-1}.formula{font-size:11px}}
 
 @media(max-width:600px){header{gap:14px}header a:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header a:last-child{flex-shrink:0;white-space:nowrap;font-size:11px}}
+
+article mjx-container[display]{display:block;overflow-x:auto;text-align:center;padding:.5em 0}
+article mjx-container svg{overflow:visible;max-width:none}
+article mjx-container:not([display]){display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;line-height:1.4}
+article>p:has(>mjx-container[display]){overflow-x:auto;max-width:100%}

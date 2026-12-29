@@ -1,49 +1,49 @@
 [
   {
     "id": "model",
-    "title": "双系数：重新比较计算与访存",
+    "title": "算力和带宽，哪一项更重要？",
     "formula": "t = max(F / (Pη), D / (BWβ))",
     "prompt": "拖动 η、β 与工作量，观察校准后的时间和拐点。"
   },
   {
     "id": "profiler",
-    "title": "Profiler：区分冷启动与逐核开销",
+    "title": "记录一次要花多久？",
     "formula": "一次初始化 ≠ 每次发射的固定开销",
     "prompt": "改变 kernel 数与 warmup 设置，比较首样本和稳态。"
   },
   {
     "id": "fit",
-    "title": "校准点选择与加权系数",
+    "title": "哪些测量值该用来预测？",
     "formula": "η, β = Σ t_nominal / Σ t_measured",
     "prompt": "勾选校准点，比较代表区间、全部点与空选择。"
   },
   {
     "id": "cache",
-    "title": "缓存命中与表观 β",
-    "formula": "β_apparent = β_HBM / (1 − h)",
-    "prompt": "减少实际 HBM 流量，理解 β 大于 1 的一种来源。"
+    "title": "为什么算出的带宽超过了峰值？",
+    "formula": "β_apparent = β_显存 / (1 − h)",
+    "prompt": "减少实际 显存 流量，理解 β 大于 1 的一种来源。"
   },
   {
     "id": "drift",
-    "title": "联动回放功耗、时钟与温度",
+    "title": "显卡跑热后会变慢吗？",
     "formula": "沿同一轮负载，交叉核对多个信号",
     "prompt": "拖动时间，逐点查看本章已有的真实观测。"
   },
   {
     "id": "holdout",
-    "title": "冻结预测与留出误差",
+    "title": "换一个尺寸，预测还准吗？",
     "formula": "error = (measured − predicted) / predicted",
     "prompt": "切换域内与域外配置，保持预测参数冻结。"
   },
   {
     "id": "timing",
-    "title": "干净计时与 Profile 计时",
+    "title": "两次计时为什么差了 20 毫秒？",
     "formula": "wall 与 Σself，先对齐测量条件",
     "prompt": "切换时间来源，区分同条件比较与跨条件估算。"
   },
   {
     "id": "speed",
-    "title": "硬件与引擎的两种对照",
+    "title": "换硬件和换引擎各快多少？",
     "formula": "speedup = target throughput / baseline throughput",
     "prompt": "选择阶段和对照维度，检查两项是否都有可比观测。"
   }
