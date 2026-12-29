@@ -16,7 +16,7 @@
 
 <div align="center">
 
-<a href="https://datawhalechina.github.io/hello-mlsys/"><img alt="在线阅读" src="https://img.shields.io/badge/%F0%9F%9A%80_%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-%E5%AE%8C%E6%95%B4%E6%95%99%E7%A8%8B-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-mlsys/curriculum/"><img alt="全书目录" src="https://img.shields.io/badge/%F0%9F%93%9A_%E5%85%A8%E4%B9%A6%E7%9B%AE%E5%BD%95-%E7%AB%A0%E8%8A%82%E5%AF%BC%E8%88%AA-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-rocm"><img alt="hello-rocm AI 入门实践" src="https://img.shields.io/badge/%F0%9F%9B%A0%EF%B8%8F_hello--rocm-AI_%E5%85%A5%E9%97%A8%E5%AE%9E%E8%B7%B5-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-gpu"><img alt="hello-gpu GPU 计算优化" src="https://img.shields.io/badge/%E2%9A%A1_hello--gpu-GPU_%E8%AE%A1%E7%AE%97%E4%BC%98%E5%8C%96-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a>
+<a href="https://datawhalechina.github.io/hello-mlsys/"><img alt="在线阅读" src="https://img.shields.io/badge/%F0%9F%9A%80_%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-%E5%AE%8C%E6%95%B4%E6%95%99%E7%A8%8B-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-mlsys/curriculum/"><img alt="全书目录" src="https://img.shields.io/badge/%F0%9F%93%9A_%E5%85%A8%E4%B9%A6%E7%9B%AE%E5%BD%95-%E7%AB%A0%E8%8A%82%E5%AF%BC%E8%88%AA-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-rocm"><img alt="hello-rocm AI 入门实践" src="https://img.shields.io/badge/%F0%9F%9B%A0%EF%B8%8F_hello--rocm-AI_%E5%85%A5%E9%97%A8%E5%AE%9E%E8%B7%B5-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-rocm/zh/cloud/amd-radeon-cloud"><img alt="AMD Radeon Cloud 云算力" src="https://img.shields.io/badge/%E2%98%81%EF%B8%8F_AMD_Radeon_Cloud-%E4%BA%91%E7%AE%97%E5%8A%9B-00a3e0?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-rocm/zh/cloud/aup-learning-cloud"><img alt="AUP Learning Cloud 端侧算力" src="https://img.shields.io/badge/%E2%98%81%EF%B8%8F_AUP_Learning_Cloud-%E7%AB%AF%E4%BE%A7%E7%AE%97%E5%8A%9B-00a3e0?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-gpu"><img alt="hello-gpu GPU 计算优化" src="https://img.shields.io/badge/%E2%9A%A1_hello--gpu-GPU_%E8%AE%A1%E7%AE%97%E4%BC%98%E5%8C%96-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a>
 
 </div>
 
@@ -65,7 +65,9 @@
 
 &emsp;&emsp;模型越来越大，推理也越来越贵，配置选错的代价跟着变大。现有资料大多只讲到一半：框架教程教你怎么启动，很少解释为什么这样配、换一台机器还成不成立；论文给出的模型，又很少拿去和真机对一对。
 
-&emsp;&emsp;实验平台包括两类 AMD 硬件：独立显卡（Radeon RX 9070 XT、Radeon 7900 系列），单卡就能做真机实验，多卡组合用于并行和集群实验；端侧设备（Ryzen AI MAX+ 395），统一内存容量大，适合端侧部署和资源受限场景。书里的评测方法、显存账本、通信模型和排队论换到别的平台同样适用，换硬件只需要换一套参数。
+&emsp;&emsp;实验平台包括两类 AMD 硬件：独立显卡（Radeon RX 9070 XT、Radeon 7900 系列），单卡就能做真机实验，多卡组合用于并行和集群实验；端侧设备（Ryzen AI Max+ 395），统一内存容量大，适合端侧部署和资源受限场景。书里的评测方法、显存账本、通信模型和排队论换到别的平台同样适用，换硬件只需要换一套参数。
+
+&emsp;&emsp;手边没有设备，也可以用云端环境：[AMD Radeon Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/amd-radeon-cloud) 主要提供 Radeon PRO W7900D，常规规格是单卡；[AUP Learning Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/aup-learning-cloud) 提供 Ryzen AI Max+ 395 等端侧设备，目前处于内测阶段。注册、积分和启动方法见 hello-rocm 的使用指南。
 
 &emsp;&emsp;***我们希望每一位学习者都能把手边的设备用起来，搭出自己的服务平台，并且说得清每一份算力花在了哪里。***
 
@@ -91,7 +93,7 @@
 | 🚧 | 进行中 |
 | — | 这一章不需要 |
 
-| 章节 | 主题 | 模拟器 | RX 9070 XT | Radeon 7900 系列 | Ryzen AI MAX+ 395 |
+| 章节 | 主题 | 模拟器 | RX 9070 XT | Radeon 7900 系列 | Ryzen AI Max+ 395 |
 | ---- | ---- | :----: | :----: | :----: | :----: |
 | **第 0 篇：入门** | | | | | |
 | [第 0 章](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/) | 定位、硬件图谱、统一测量协议、纸面手算 | — | — | — | — |

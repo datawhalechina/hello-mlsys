@@ -16,7 +16,7 @@
 
 <div align="center">
 
-<a href="https://datawhalechina.github.io/hello-mlsys/"><img alt="Read Online" src="https://img.shields.io/badge/%F0%9F%9A%80_Read_Online-Full_Tutorial-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-mlsys/curriculum/"><img alt="Curriculum" src="https://img.shields.io/badge/%F0%9F%93%9A_Curriculum-Chapter_Guide-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-rocm"><img alt="hello-rocm: AI Hands-on Start" src="https://img.shields.io/badge/%F0%9F%9B%A0%EF%B8%8F_hello--rocm-AI_Hands--on_Start-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-gpu"><img alt="hello-gpu: GPU Optimization" src="https://img.shields.io/badge/%E2%9A%A1_hello--gpu-GPU_Optimization-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a>
+<a href="https://datawhalechina.github.io/hello-mlsys/"><img alt="Read Online" src="https://img.shields.io/badge/%F0%9F%9A%80_Read_Online-Full_Tutorial-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-mlsys/curriculum/"><img alt="Curriculum" src="https://img.shields.io/badge/%F0%9F%93%9A_Curriculum-Chapter_Guide-ed1941?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-rocm"><img alt="hello-rocm: AI Hands-on Start" src="https://img.shields.io/badge/%F0%9F%9B%A0%EF%B8%8F_hello--rocm-AI_Hands--on_Start-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-rocm/zh/cloud/amd-radeon-cloud"><img alt="AMD Radeon Cloud: Cloud GPUs" src="https://img.shields.io/badge/%E2%98%81%EF%B8%8F_AMD_Radeon_Cloud-Cloud_GPUs-00a3e0?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://datawhalechina.github.io/hello-rocm/zh/cloud/aup-learning-cloud"><img alt="AUP Learning Cloud: Edge Devices" src="https://img.shields.io/badge/%E2%98%81%EF%B8%8F_AUP_Learning_Cloud-Edge_Devices-00a3e0?logo=amd&logoColor=white&labelColor=1a1a1a" height="28"></a> | <a href="https://github.com/datawhalechina/hello-gpu"><img alt="hello-gpu: GPU Optimization" src="https://img.shields.io/badge/%E2%9A%A1_hello--gpu-GPU_Optimization-1a73e8?logo=github&logoColor=white&labelColor=1a1a1a" height="28"></a>
 
 </div>
 
@@ -67,7 +67,9 @@
 
 &emsp;&emsp;Models keep growing and inference keeps getting more expensive, so a wrong configuration costs more as well. Most material covers only half of the story: framework tutorials show you how to launch a server but rarely explain why it is configured that way or whether the setting still holds on another machine, and the models in papers are seldom checked against real hardware.
 
-&emsp;&emsp;The experiments cover two kinds of AMD hardware: discrete GPUs (Radeon RX 9070 XT, Radeon 7900 series), where a single card is enough for real-hardware experiments and multi-GPU setups serve the parallelism and cluster experiments; and edge devices (Ryzen AI MAX+ 395), whose large unified memory suits on-device deployment and resource-constrained scenarios. The benchmarking methods, memory ledgers, communication models, and queueing theory in this book carry over to other platforms; switching hardware only means switching the parameters.
+&emsp;&emsp;The experiments cover two kinds of AMD hardware: discrete GPUs (Radeon RX 9070 XT, Radeon 7900 series), where a single card is enough for real-hardware experiments and multi-GPU setups serve the parallelism and cluster experiments; and edge devices (Ryzen AI Max+ 395), whose large unified memory suits on-device deployment and resource-constrained scenarios. The benchmarking methods, memory ledgers, communication models, and queueing theory in this book carry over to other platforms; switching hardware only means switching the parameters.
+
+&emsp;&emsp;No device at hand? Use a cloud environment instead: [AMD Radeon Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/amd-radeon-cloud) mainly provides the Radeon PRO W7900D, with a single GPU as the regular configuration; [AUP Learning Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/aup-learning-cloud) provides edge devices such as the Ryzen AI Max+ 395 and is currently in internal testing. See the hello-rocm guides (in Chinese) for registration, credits, and launch steps.
 
 &emsp;&emsp;***We hope every learner can put the devices at hand to work, build a serving platform of their own, and be able to say where every unit of compute goes.***
 
@@ -93,7 +95,7 @@
 | 🚧 | In progress |
 | — | Not needed for this chapter |
 
-| Chapter | Topic | Simulator | RX 9070 XT | Radeon 7900 series | Ryzen AI MAX+ 395 |
+| Chapter | Topic | Simulator | RX 9070 XT | Radeon 7900 series | Ryzen AI Max+ 395 |
 | ---- | ---- | :----: | :----: | :----: | :----: |
 | **Part 0: Introduction** | | | | | |
 | [Ch 0](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/) | Positioning, hardware map, measurement protocol, paper calculation | — | — | — | — |
