@@ -77,14 +77,14 @@ function readmeDirectory() {
   const lines = [
     '## 目录',
     '',
-    '> 章节顺序就是推荐的学习顺序。全书内容覆盖「单机部署、服务评测、单机优化、多机服务、进阶协同」五个模块，其中「单机部署」与「多机服务」正在编写，完成后插入相应位置。涉及 Radeon 多卡张量并行的结论（第 5、6 章）以本书实测为准。',
+    '> 章节顺序就是推荐的学习顺序。全书内容覆盖「单机部署、服务评测、单机优化、多机服务、进阶协同」五个模块，其中「单机部署」与「多机服务」正在编写，完成后插入相应位置。第 7、8 章还没有 AMD 多卡通信的实测，用的是模型估算和双卡 V100 的数据。「正文」一列中，✅ 表示初稿已完成，🚧 表示还在写。',
     '',
-    '| 章节名 | 简介 | 所属模块 | 状态 |',
+    '| 章节名 | 简介 | 所属模块 | 正文 |',
     '| ---- | ---- | ---- | ---- |',
   ]
 
   for (const part of parts) {
-    lines.push(`| **${part.readmeTitle}** | | | |`)
+    lines.push(`| **${part.readmeTitle}** | ${part.intro ?? ''} | | |`)
     for (const chapter of chapters.filter((item) => item.part === part)) {
       const code = hasChapterCode(chapter) ? ` · [代码](./${chapter.code})` : ''
       lines.push(`| [${chapterHeading(chapter)}](./${chapter.source})${code} | ${chapter.summary} | ${chapter.module} | ${chapter.status} |`)
@@ -125,6 +125,7 @@ async function syncCurriculum() {
 
   for (const part of parts) {
     lines.push('', `## ${part.readmeTitle}`, '')
+    if (part.intro) lines.push(part.intro, '')
     for (const chapter of chapters.filter((item) => item.part === part)) {
       const module = chapter.module && chapter.module !== '——' ? `（${chapter.module}）` : ''
       lines.push(`- [${chapterHeading(chapter)}](${chapter.path}) — ${chapter.summary}${module}`)

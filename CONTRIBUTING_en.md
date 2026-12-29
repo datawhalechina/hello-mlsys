@@ -11,8 +11,9 @@ hello-mlsys/
 ├── docs/                          # VitePress tutorial site sources
 │   ├── part0-intro/               # Part 0: Introduction
 │   ├── part1-modeling/            # Part 1: Modeling and Calibration
-│   ├── part2-ai-design/           # Part 2: Designing with AI
-│   ├── part3-electives/           # Part 3: Electives and Case Library
+│   ├── part2-serving/             # Part 2: Single-Machine Serving
+│   ├── part3-multi-gpu/           # Part 3: Multi-GPU Collaboration
+│   ├── part4-electives/           # Part 4: Electives and Case Library
 │   ├── appendix/                  # Appendices A–F
 │   ├── curriculum/                # Full curriculum (generated, do not edit by hand)
 │   ├── public/                    # Static assets (header images, logos, downloadable templates)
@@ -53,7 +54,7 @@ Each chapter is a complete "predict → measure → calibrate → decide" loop. 
 
 1. **本章导读 (Overview)**: a short introduction to the question the chapter answers and what readers will be able to do.
 2. **教学目标 (Learning objectives)**: a checklist of verifiable skills.
-3. **Numbered sections** `N.1`, `N.2`, ...: first the model and formulas, then the simulator prediction, and finally real-hardware validation and error attribution.
+3. **Numbered sections** `N.1`, `N.2`, ...; hands-on chapters such as Chapter 6.1 use three levels, `6.1.1`, `6.1.2`, .... When citing a section, name its chapter as well ("Chapter 6, Section 6.1") so it is not confused with Chapter 6.1. Present first the model and formulas, then the simulator prediction, and finally real-hardware validation and error attribution.
 4. **实验设计 (Experiment design)**: inputs, steps, and outputs of the simulator experiment and the real-hardware experiment.
 5. **本章小结 (Summary)**: key conclusions and numbers.
 6. **延伸阅读 (Further reading)**: original papers, official documentation, and related chapters.
@@ -119,7 +120,7 @@ When changing dependencies, run `npm install` to update `package-lock.json` and 
 
 ## Submitting a Pull Request
 
-1. **Fork** the repository and create a feature branch from the latest `main` (e.g. `docs/ch3-typo`, `feat/ch5-alpha-beta`).
+1. **Fork** the repository and create a feature branch from the latest `main` (e.g. `docs/ch3-typo`, `feat/ch7-alpha-beta`).
 2. **Keep each PR focused on one kind of change** (e.g. only typo fixes in one chapter, or only one new experiment) to make review easier.
 3. In the PR description, state:
    - **Motivation**: what problem it solves or what it adds;

@@ -15,7 +15,7 @@ description: "Hello MLSys · 附录 A 硬件参数 · 待补充"
 
 ## A.1 观察平台（选修 E12）
 
-以下参数转录自 RBA `ascend` 分支（@ 7b7ce38）`docs/gpu-vs-npu-analysis.md` §1 与 `traces/11`，供 Part 3 E12 纸面校准使用；**不是课程真机测量值**，逐条来源见 `code/part3-electives/e12-ascend-910c/hardware.json`。
+以下参数转录自 RBA `ascend` 分支（@ 7b7ce38）`docs/gpu-vs-npu-analysis.md` §1 与 `traces/11`，供 Part 4 E12 纸面校准使用；**不是课程真机测量值**，逐条来源见 `code/part4-electives/e12-ascend-910c/hardware.json`。
 
 | 平台 | 矩阵峰值 | 矢量峰值 | HBM 带宽 | 显存 | 架构要点 |
 |---|---|---|---|---|---|
@@ -26,4 +26,4 @@ description: "Hello MLSys · 附录 A 硬件参数 · 待补充"
 
 ## 延伸阅读
 
-- 选修 E12 案例卡（Part 3）与 `code/part3-electives/e12-ascend-910c/`（硬件卡、核对表、纸面校准脚本）。
+- 选修 E12 案例卡（Part 4）与 `code/part4-electives/e12-ascend-910c/`（硬件卡、核对表、纸面校准脚本）。

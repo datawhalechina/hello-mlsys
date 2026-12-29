@@ -6,13 +6,13 @@ export MLSYS_DEVICE=395
 mkdir -p results logs /mnt/public
 test -e /mnt/public/models || ln -s /work/models /mnt/public/models
 base=code/part1-modeling
-edge=code/part2-ai-design/chapter9-1
-sla=code/part2-ai-design/chapter9-2
+edge=code/part2-serving/chapter6-1
+sla=code/part2-serving/chapter6-2
 for i in 1 2 3; do
     python "$edge/hw_replay.py" --tag 395 --model /work/models/Qwen3-1.7B --workload workloads/assistant_prompts.requests.jsonl --out "$edge/results/395/91-$i.json"
 done
 python "$base/chapter2/bench_cal.py"
-python "$base/chapter6/shards_395.py"
+python code/part3-multi-gpu/chapter8/shards_395.py
 (
     vllm serve /work/models/Qwen3-1.7B --served-model-name qwen3-1.7b --host 127.0.0.1 --port 8000 --max-model-len 16384 --max-num-seqs 32 --gpu-memory-utilization 0.35 --no-enable-prefix-caching --enforce-eager >logs/v17long 2>&1 &
     pid=$!

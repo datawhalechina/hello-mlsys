@@ -1,4 +1,4 @@
-"""Single-slot Q4_K_M length sweep. Run in the same container as Ch8."""
+"""Single-slot Q4_K_M length sweep. Run in the same container as Chapter 6."""
 import hashlib
 import json
 import statistics
@@ -8,7 +8,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-sys.path.insert(0, "code/part1-modeling/chapter8")
+sys.path.insert(0, "code/part2-serving/chapter6")
 from bench_framework import request_once
 
 models = {
@@ -71,7 +71,7 @@ for size in sys.argv[1:]:
                          decode_tok_s=1000 / statistics.median(r["tpot_ms"] for r in rows))
             print(name, length, point["ttft_ms"], point["decode_tok_s"], flush=True)
             data["points"].append(point)
-        out = Path(f"code/part2-ai-design/chapter9-1/results/395/capacity_{size}b.json")
+        out = Path(f"code/part2-serving/chapter6-1/results/395/capacity_{size}b.json")
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(data, indent=2))
     finally:

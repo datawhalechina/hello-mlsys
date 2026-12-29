@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { navItems, repoUrl, sidebar } from './outline.mjs'
+import { writeRedirects } from './redirects.mjs'
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -8,6 +9,8 @@ export default defineConfig({
   base: '/hello-mlsys/',
 
   cleanUrls: true,
+
+  buildEnd: ({ outDir, site }) => writeRedirects(outDir, site.base),
 
   markdown: {
     math: true,

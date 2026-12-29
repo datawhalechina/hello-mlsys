@@ -516,7 +516,7 @@
 <ul>
 <li>本书第 0 章：§0.3 统一测量协议（warmup/样本/median/留痕纪律）、§0.4 证据级别、§0.5 纸面实验底稿与"先预测再实测"纪律。</li>
 <li>本书第 1 章 §1.4 上卡锚定：T_launch / GPU 饥饿诊断（本章 §2.6 的发射受限结论直接承接它），以及 SDPA / repeat_kv 口径。</li>
-<li>本书第 7 章（continuous batching）与第 9 章（PD 分离）：本章"发射受限 + 低利用率"结论的落点——batching 摊薄发射成本、抬高 attention 利用率，PD 分离把两种硬件 regime 拆开调度。</li>
+<li>本书第 5 章（continuous batching）与 PD 分离设计：本章"发射受限 + 低利用率"结论的落点——batching 摊薄发射成本、抬高 attention 利用率，PD 分离把两种硬件 regime 拆开调度。</li>
 <li>本书第 3 章（显存账）：容量维度（什么放得下），与本章的速度维度（多快）互补。</li>
 <li>llama.cpp <code>llama-bench</code>（§2.7 CPU 参照线工具：pp512/tg128 默认双测、<code>-o json</code>、<code>-ngl</code>/<code>-t</code>/<code>-r</code>；Qwen3-0.6B F16 GGUF 由 HF BF16 转出）——无 GPU 学员的 CPU 预测入口。</li>
 <li>AMD <code>rocprofv3</code> 文档（kernel dispatch 追踪，gfx1201 可用；<code>--pmc</code> 深计数器需稳定性能档，见<a href="https://datawhalechina.github.io/hello-mlsys/appendix/appendix-f-troubleshooting/">附录 F</a>）/ <code>rocprof-compute</code>（roofline 微架构计数，build 3.8.0 尚不支持 gfx1201）；PyTorch <code>torch.profiler</code>（HIP/CUDA activity，跨架构、可进程内嵌入）。</li>

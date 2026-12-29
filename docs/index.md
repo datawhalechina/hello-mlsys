@@ -18,8 +18,8 @@ features:
     details: 模型加载、API 服务与应用调用，得到一个可运行的 LLM 服务。🚧 规划中
   - title: 服务评测
     details: 用压测与排队模拟评估推理服务的延迟、有效吞吐和达标容量。
-    link: /part1-modeling/chapter7/
-    linkText: 第 7 章 服务性能与服务质量
+    link: /part2-serving/chapter5/
+    linkText: 第 5 章 服务性能与服务质量
   - title: 单机优化
     details: 精度与量化、批处理、KV Cache、框架配置，给出有实测依据的优化方案。
     link: /part1-modeling/chapter3/
@@ -28,8 +28,8 @@ features:
     details: 服务副本、统一入口、请求分发与健康检查，搭建多人共享的 LLM 服务平台。🚧 规划中
   - title: 进阶协同
     details: 模型并行、分布式推理与跨节点性能分析，明确多设备协同的适用条件。
-    link: /part1-modeling/chapter5/
-    linkText: 从第 5 章通信代价模型开始
+    link: /part3-multi-gpu/chapter7/
+    linkText: 从第 7 章通信代价模型开始
 ---
 
 ::: info Alpha 内测版
@@ -50,12 +50,11 @@ Hello MLSys 以 vLLM 在 Linux 上走通主线、llama.cpp 做对照实验并覆
 
 章节顺序就是推荐的学习顺序：
 
-1. [第 0 章 协议与纸面演练](/part0-intro/chapter0/)：统一 token、GB/GiB、延迟等测量口径。
-2. **第 1–2 章 · 性能分析基础**：[Roofline 与瓶颈](/part1-modeling/chapter1/)、[Profile 与性能校准](/part1-modeling/chapter2/)。
-3. **第 3–4 章 · 单机优化**：[显存与 KV Cache](/part1-modeling/chapter3/)、[精度与量化](/part1-modeling/chapter4/)。
-4. **第 5–6 章 · 进阶协同**：[通信代价模型](/part1-modeling/chapter5/)、[模型并行策略](/part1-modeling/chapter6/)。
-5. **第 7–8 章 · 服务评测与框架取舍**：[服务性能与服务质量](/part1-modeling/chapter7/)，以及推理框架的系统取舍。
-6. **第 2 篇 · 与 AI 一起设计**：把前面的方法用于端侧、单机与集群设计。
+1. **第 0 篇 · 入门**：先约定怎么估算、怎么测量，再用纸笔算一遍。从[第 0 章 协议与纸面演练](/part0-intro/chapter0/)开始。
+2. **第 1 篇 · 建模与校准**：一个模型在一张卡上能跑多快、占多少显存？先估算，再用真机校准。依次学习 [Roofline 与瓶颈](/part1-modeling/chapter1/)、[Profile 与性能校准](/part1-modeling/chapter2/)、[显存与 KV Cache](/part1-modeling/chapter3/)、[精度与量化](/part1-modeling/chapter4/)。
+3. **第 2 篇 · 单机服务**：从跑通模型到服务用户，请求多了会怎样，框架怎么选？学完[服务性能与服务质量](/part2-serving/chapter5/)和[推理框架的系统取舍](/part2-serving/chapter6/)，再做[端侧部署助手](/part2-serving/chapter6-1/)与[单机服务满足 SLO](/part2-serving/chapter6-2/)两个实战。
+4. **第 3 篇 · 多卡协同**：一张卡不够用时，怎么拆模型，通信要付出多少代价？学完[通信代价模型](/part3-multi-gpu/chapter7/)和[模型并行策略](/part3-multi-gpu/chapter8/)，最后[设计一个推理集群](/part3-multi-gpu/chapter8-1/)。
+5. **第 4 篇 · 选修**：[选修与案例库](/part4-electives/)按兴趣选读，不影响主线。
 
 单机部署与多机服务两个模块正在编写中，完成后插入全书相应位置；完整章节见[全书目录](/curriculum/)。
 

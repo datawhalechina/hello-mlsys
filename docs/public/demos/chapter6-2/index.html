@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 6.2 章 · 单机容量实验室 | Hello MLSys</title><link rel="stylesheet" href="style.css"><script src="data.js" defer></script><script src="models.js" defer></script><script src="app.js" defer></script></head><body id="top"><header><a href="#top">HELLO MLSYS / 单机容量实验室</a><small>CHAPTER 06.2 · 5 组交互 · 离线可用</small><a href="../chapter6-1/index.html">第 6.1 章演示 ↗</a></header><div class="layout"><aside><h3>CHAPTER 06.2 / 阅读导航</h3><a href="#_1">本章导读</a><a href="#_2">教学目标</a><a href="#621-slo">6.2.1 SLO 判定口径与两个容量上界</a><a href="#622">6.2.2 请求时间线：等待从哪里来</a><a href="#623-goodput">6.2.3 并发扫描：拐点、饱和点与 goodput 平台</a><a href="#624">6.2.4 机制旋钮与一个反直觉的负结果</a><a href="#625">6.2.5 留出验证与小样本的统计边界</a><a href="#626">6.2.6 预测、复测与决策</a><a href="#_15">实验：从请求时间线判断瓶颈</a><a href="#_16">练习</a><h3>INTERACTIVE / 交互实验</h3><a href="#scene-dualcap">两个容量上界：显存与排队，取小</a><a href="#scene-timeline">请求时间线：准入排队与预填充串行</a><a href="#scene-sweep">并发扫描：拐点、饱和点与 goodput 平台</a><a href="#scene-chunked">分块预填充：一个逐条读的负结果</a><a href="#scene-p99stats">12 条样本的 P99 与统计边界</a></aside><article><div class="chapter-intro"><small>SINGLE-NODE CAPACITY LAB / CHAPTER 06.2</small><b>门开多宽，承诺才不破。</b><p>五组交互覆盖双上界取小、请求时间线、并发扫描、分块预填充负结果与小样本统计边界。存档重放数据逐条标注；不自动播放，不需要 GPU。</p></div><h1 id="62-slo">第 6.2 章 实战：单机服务满足 SLO</h1>
+<h2 id="_1">本章导读</h2>
+<blockquote>
+<p>单机推理服务要同时考虑设备能装下多少请求，以及在服务目标内能处理多少请求。并发上限该怎样选择？长输入和集中到达会如何影响等待时间？</p>
+<p>本章先区分显存容量和排队能力，再通过请求时间线理解首 token 延迟的来源。随后比较并发、分块预填充等设置对尾延迟与有效吞吐的影响，并讨论小样本评估的边界。</p>
+</blockquote>
+<h2 id="_2">教学目标</h2>
+<ul>
+<li>能陈述 SLO 判定口径（TTFT P99、完成率），解释为什么用尾部分位数、为什么要搭配完成率，以及目标值未定时的判定含义。</li>
+<li>能对手头负载计算显存与安全并发两个容量上界，说明取小生效的是哪一条、什么条件下会反转。</li>
+<li>能读请求时间线，区分准入排队与预填充串行两种队列，从并发扫描数据中指出拐点与饱和点。</li>
+<li>能区分并发上限与到达负载，用相邻的达标点和失效点描述容量边界。</li>
+<li>能解释 goodput 与裸吞吐的背离，说明容量规划的目标函数为什么取 goodput 而不是延迟或吞吐中的任何一个。</li>
+<li>能设计单变量受控实验，把反直觉的负结果当作归因材料，并说清每个结论的证据等级与开放问题。</li>
+<li>能说明小样本 P99 的统计边界与留出分布复测的目的，写出本章的决策日志条目。</li>
+</ul>
+<h2 id="621-slo">6.2.1 SLO 判定口径与两个容量上界</h2>
+<h3 id="_3">要做出什么承诺</h3>
+<p>单个用户关心一次对话要等多久。多人共享一台服务器时，还要考虑请求集中到达时有多少人要等、多少请求能按时完成。本例用两项服务级目标（SLO）判断一组请求是否达标。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首 token 延迟 P99</td>
+<td style="text-align: right;">小于 2000 ms</td>
+</tr>
+<tr>
+<td>窗口内完成率</td>
+<td style="text-align: right;">至少 99%</td>
+</tr>
+</tbody>
+</table>
+<p>只看已完成请求的延迟，可能忽略仍在排队的用户。两项指标要一起检查。生成速度和吞吐量用于比较达标方案。</p>
+<h3 id="goodput">为什么目标函数是 goodput</h3>
+<p>把服务想成一家餐厅：裸吞吐（服务每秒产出多少 token）是"一小时端出去多少菜"，里面也算了等了两个小时的桌子和回锅重做的菜；goodput 只数"在承诺时间内端到的菜"。过载的时候队列越排越长、单个客人的体验崩塌，餐厅的"总出菜量"却还在涨——这种报表好看、却可能虚高的数字，就是 capacity 报告最容易拿来报喜的地方。6.2.3 节会给出量化案例：并发 1 时裸吞吐 74.9 tok/s，goodput 只有 21.4 tok/s，背离 3.5 倍——这是第 5 章 5.1 节"裸吞吐与 SLO 有效吞吐背离"的定量版本。</p>
+<p>目标函数取 goodput 而不是延迟或吞吐中的任何一个，是因为 P99 可以靠牺牲余量继续压小、裸吞吐可以被过载虚高，只有 goodput 同时回答"承诺之内干成了多少活"。延迟是约束，产出是目标——这两句话在 6.2.3 节的扫描表里会各自现形。</p>
+<h3 id="_4">代表性负载</h3>
+<p>用一组混合负载观察服务行为，其中既有短请求，也有长输入，并让几条请求在相近时间到达。固定同一组请求，有助于分辨并发、预填充分块等设置带来的影响。换一组请求后，还要复查结论是否成立。</p>
+<p>每次先只改变一个设置。前缀复用等优化需要真实且一致的请求内容作为依据，不能仅凭“可能相同”的标签推定命中。</p>
+<h3 id="_5">两个容量上界，取小</h3>
+<p>容量规划从算两个上界开始，算完才敢谈旋钮。</p>
+<p><strong>显存上界</strong>——第 3 章的账本：显存预算为设备容量乘以预算比例，再扣除权重和运行时开销，剩余空间用于 KV 缓存。本例约可容纳 <strong>8.5 万在途 token</strong>。</p>
+<p><strong>负载需求</strong>——本例请求同时在途时约需要 <strong>2.6 万 token</strong>，明显小于缓存容量。</p>
+<p>缓存空间对这份负载有充足余量，<strong>真正先限制服务的是延迟目标</strong>。SLO 安全并发无法只靠静态公式得出，需要逐步增加并发并观察尾延迟。</p>
+<p>容量上界取显存上限与 SLO 安全并发中的较小者。长输入、长输出或高并发可能让显存上限先成为瓶颈。</p>
+<section class="lab" id="scene-dualcap" data-scene="dualcap"></section>
+
+<h2 id="622">6.2.2 请求时间线：等待从哪里来</h2>
+<p>先区分排队与预填充两类等待，再观察并发变化如何影响服务目标。</p>
+<h3 id="_6">读请求时间线</h3>
+<p>基准配置下，短请求通常很快返回首个 token。长输入会占用较多预填充时间，夹在长请求之后的短请求也可能等待。下表给出几种代表性情况。</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th style="text-align: right;">首 token 延迟</th>
+<th style="text-align: right;">其中的等待</th>
+<th>观察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短输入，设备空闲</td>
+<td style="text-align: right;">约 15 ms</td>
+<td style="text-align: right;">接近 0</td>
+<td>请求可立即开始</td>
+</tr>
+<tr>
+<td>长输入</td>
+<td style="text-align: right;">约 255 ms</td>
+<td style="text-align: right;">较少</td>
+<td>预填充本身耗时较长</td>
+</tr>
+<tr>
+<td>短输入遇到长请求</td>
+<td style="text-align: right;">约 70 ms</td>
+<td style="text-align: right;">约 55 ms</td>
+<td>一部分延迟来自排队</td>
+</tr>
+<tr>
+<td>突发期间的请求</td>
+<td style="text-align: right;">约 710 ms</td>
+<td style="text-align: right;">约 350 ms</td>
+<td>等待与自身预填充共同形成尾延迟</td>
+</tr>
+</tbody>
+</table>
+<p>读时间线时，先区分请求何时到达、何时开始服务以及何时收到首个 token。首 token 延迟由排队和预填充共同组成。少量请求中，P99 常接近最大值，因此只能用来理解这组负载，不能代替线上尾延迟验收。</p>
+<section class="lab" id="scene-timeline" data-scene="timeline"></section>
+
+<h2 id="623-goodput">6.2.3 并发扫描：拐点、饱和点与 goodput 平台</h2>
+<p>逐步提高并发上限，并同时观察首 token 延迟、达标请求数与 goodput。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">并发上限</th>
+<th style="text-align: right;">TTFT P99</th>
+<th>判定</th>
+<th style="text-align: right;">goodput</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">约 15 s</td>
+<td>未达标</td>
+<td style="text-align: right;">21 tok/s</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">约 3.6 s</td>
+<td>未达标</td>
+<td style="text-align: right;">151 tok/s</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">约 1.1 s</td>
+<td>达标</td>
+<td style="text-align: right;">199 tok/s</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">约 0.7 s</td>
+<td>达标</td>
+<td style="text-align: right;">201 tok/s</td>
+</tr>
+</tbody>
+</table>
+<p>并发从 4 提高到 8 后，负载跨过 2 秒的延迟目标。继续增加到 16，尾延迟有所改善，但 goodput 几乎不变。这表明并发上限存在两个重要位置：满足服务目标的拐点，以及继续增加资源后产出不再明显增长的饱和点。</p>
+<p>裸吞吐会把所有完成请求都计入，goodput 只统计满足服务目标的输出。负载过重时，两者可能明显分离。容量判断应以服务目标为约束，并用 goodput 衡量有效产出。</p>
+<section class="lab" id="scene-sweep" data-scene="sweep"></section>
+
+<h3 id="_7">从并发扫描到负载容量</h3>
+<p>并发上限决定同时处理多少请求，到达负载决定单位时间内有多少工作进入系统。固定负载分布后逐步增加到达量，找到服务目标刚好失守的范围，再在边界附近复测。这个结果只适用于所测设备、配置和请求分布。</p>
+<h2 id="624">6.2.4 机制旋钮与一个反直觉的负结果</h2>
+<p>6.2.3 节扫描的是"开几个门"。这一节看其余的旋钮——分块预填充、前缀缓存、显存预算——以及一个按计划做了、结果却违反预期的受控实验。</p>
+<h3 id="_8">分块预填充：一个反直觉的结果</h3>
+<p>把长预填充分成小块，理论上能缩短其他请求的等待。不过在这组混合负载中，分块后只有少数请求满足延迟目标，结果比基准配置差。这个观察提醒我们，机制上的动机不能替代测量。</p>
+<p>目前的结果不足以把退化归因到单一原因。可以进一步比较每轮调度开销、短请求的开始时刻，以及不同请求组成下的表现，再决定是否调整分块策略。</p>
+<section class="lab" id="scene-chunked" data-scene="chunked"></section>
+
+<h3 id="_9">缓存优化需要什么证据</h3>
+<p>只有请求确实共享相同的 token 前缀时，前缀缓存才可能复用计算。相似的标签或业务类别不能证明内容相同。投机解码等尚未验证的机制也不应写成已获得的性能收益。</p>
+<h3 id="_10">哪些旋钮真的动数字：敏感度</h3>
+<p>并发对这组负载最敏感；显存预算和分块策略的变化没有带来预期改善。先找出真正影响目标的设置，再把测量机会留给可能改变结论的候选。</p>
+<h2 id="625">6.2.5 留出验证与小样本的统计边界</h2>
+<h3 id="_11">留出：换了分布，结论还成立吗</h3>
+<p>留出验证的目的不是重新调参，而是检验<strong>结论的迁移性</strong>：换一组输入长度分布后，原有并发设置是否仍满足服务目标？</p>
+<p>先预测再验证。长输入占比提高后，预填充会占用更多时间，即使请求一到达就能开始处理，也可能赶不上 2 秒的时限。保持配置不变，分别重放长输入和短输入，比较两组的首 token 延迟与有效吞吐量。</p>
+<h3 id="p99">小样本下如何理解 P99</h3>
+<p>12 条请求中，最慢的一两条就能左右 P99。换一组请求，尾部延迟可能明显变化。</p>
+<p>在只有十几条请求的样本里，P99 往往接近最大值，主要反映这组请求中最慢的少数样本。换一组请求，尾部结果可能变化，因此不能据此直接外推线上表现。这是第 6 章 6.4 节小样本外推教训的再现：小样本上的判定只能缩小搜索范围，不能替代目标水位上的验收。</p>
+<p>再问零方差意味着什么。固定输入反复运行得到相同结果，只能说明过程可重复，不能说明样本代表真实到达情况。还需要扩大样本、改变请求分布，并在结论中说明适用范围。</p>
+<h3 id="_12">为什么完成率要与尾延迟一起看</h3>
+<p>只统计已完成请求的延迟，可能掩盖未完成或被拒绝的请求。完成率与尾延迟合看，才能判断服务是否兑现了承诺。</p>
+<section class="lab" id="scene-p99stats" data-scene="p99stats"></section>
+
+<h2 id="626">6.2.6 预测、复测与决策</h2>
+<h3 id="_13">模拟乐观与假安全的代价</h3>
+<p>模拟结果接近目标时，小幅误差就可能改变选型。以 2 秒为限，若模拟延迟为 1.8 秒，实际只要多等 0.2 秒就会失去达标资格。优先复核这些接近限值的方案。</p>
+<h3 id="_14">如何选择并发上限</h3>
+<p>在原有负载下，上限为 8 和 16 时，有效吞吐量分别为 199.2 和 200.7 tok/s，相差不到 1%。但上限为 16 时，首 token 延迟 P99 低了约 0.37 秒。因此可先选 16，再用长输入占比更高的请求检验这个选择。若目标是承接两倍突发流量，还应比较上限为 32 时的表现。</p>
+<p>如果请求在等待空位，而设备仍有余力，可以提高并发上限。如果请求已经开始执行，却被长输入占用了大部分时间，就应检查预填充策略。两种等待需要不同的处理方法。</p>
+<h2 id="_15">实验：从请求时间线判断瓶颈</h2>
+<ol>
+<li>区分一条请求的排队时间与预填充时间。长输入和突发到达分别会增加哪一部分？</li>
+<li>逐步提高并发上限。如何判断系统刚刚满足延迟目标？继续提高并发时，观察什么来判断产出已饱和？</li>
+<li>分块预填充没有改善本例结果。提出一个能区分调度开销与请求排队影响的后续对照。</li>
+</ol>
+<h2 id="_16">练习</h2>
+<ol>
+<li><strong>容量上界</strong>：若每条请求都包含 8K 输入和 256 输出 token，100 条请求同时在途，共需要多少 KV token？与约 8.5 万 token 的缓存池比较，显存或排队会先成为限制？</li>
+<li><strong>P99 与样本量</strong>：为什么十几条请求的 P99 接近最大值？增加样本量时，还需要怎样保证请求分布有代表性？</li>
+<li><strong>成对服务目标</strong>：若只统计已完成请求的延迟，拒绝慢请求可能怎样影响 P99？完成率目标如何补足这一指标？</li>
+<li><strong>分块预填充</strong>：分块后结果变差，可以确定唯一原因吗？还需要观察哪些信息来区分不同解释？</li>
+<li><strong>goodput 与裸吞吐</strong>：两者分别统计什么？为什么不能只用裸吞吐判断服务是否达标？</li>
+<li><strong>留出验证</strong>：请求变长后，如何检查当前并发设置仍然满足服务目标？说明需要记录的指标。</li>
+</ol>
+<details><summary>参考答案</summary>
+
+<ol>
+<li>每条请求最多需要 8,256 token，100 条合计约 82.6 万 token，远高于缓存池容量。此时显存上界先成为限制。</li>
+<li>少量样本的 P99 由最大的一两条请求主导。增加请求数量还不够，样本也要覆盖目标业务的到达密度、输入长度和输出长度。</li>
+<li>被拒绝的请求可能不再计入完成请求延迟，P99 因而变好看，但服务完成率会下降。两项目标应一起检查。</li>
+<li>不能。应对比短、长请求组成，观察每轮调度耗时和请求开始服务的时间。</li>
+<li>裸吞吐统计所有完成的输出，goodput 只统计满足服务目标的输出。过载时裸吞吐上升并不代表用户体验达标。</li>
+<li>固定设备和配置，换一组长输入占比更高的请求，记录 TTFT 分布、完成率和 goodput，并与目标比较。</li>
+</ol>
+</details><footer>交互设计参考：<a href="https://datawhalechina.github.io/hello-gpu/atlas/amd/">GPU Atlas</a> · <a href="https://datawhalechina.github.io/dive-into-embodied-ai/cs123/pd-playground">PD Playground</a> · <a href="https://datawhalechina.github.io/hello-rocm/zh/">hello-rocm</a>。图形和代码为本课件独立实现。</footer></article></div><a href="#top" class="backtop">回到顶部 ↑</a></body></html>

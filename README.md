@@ -35,13 +35,13 @@
 
 &emsp;&emsp;这些问题都牵涉模型、硬件、框架配置、负载和服务目标之间的取舍，靠反复试错既慢又费机时。
 
-&emsp;&emsp;hello-mlsys 想帮你少走这些弯路。教程基于 AMD 硬件，主线用 Linux 上的 vLLM，llama.cpp 用来做对照实验和端侧部署。全书围绕一个问题：
+&emsp;&emsp;hello-mlsys 想帮你少走这些弯路。教程基于 AMD 硬件，主线用 Linux 上的 vLLM，llama.cpp 用来做对照实验和端侧部署；SGLang 作为选读，放在第 6 章的框架对比里。全书围绕一个问题：
 
 > 给定设备、任务和服务目标，模型精度、推理框架和资源配置该怎么选，整体服务才更高效？
 
 &emsp;&emsp;具体做法是先预测、再实测。调参之前，用模拟器 [mlsys-simulator](https://github.com/eyuansu62/mlsys-simulator) 估出性能、显存和容量的大致边界，并把预测记下来；然后只挑几组最能说明问题的配置上 AMD 真机测，解释偏差、校准模型，最后做配置决策。
 
-&emsp;&emsp;第 2 篇「与 AI 一起设计」有一个配套的 Agent 学习工作台 [hello-mlsys-lab](https://github.com/taowangcheng/hello-mlsys-lab)，目前还在开发和测试。学员在本地课程页或终端里和 AI 助手对话，讨论设计任务，用 [mlsys-simulator](https://github.com/eyuansu62/mlsys-simulator) 跑仿真、规划实验，再把仿真和实测结果放在一起比较。接入 AMD 沙盒之前，真机测量用的是替身数据。
+&emsp;&emsp;三个实战章（第 6.1、6.2、8.1 章）有一个配套的 Agent 学习工作台 [hello-mlsys-lab](https://github.com/taowangcheng/hello-mlsys-lab)，目前还在开发和测试。学员在本地课程页或终端里和 AI 助手对话，讨论设计任务，用 [mlsys-simulator](https://github.com/eyuansu62/mlsys-simulator) 跑仿真、规划实验，再把仿真和实测结果放在一起比较。接入 AMD 沙盒之前，真机测量用的是替身数据。
 
 &emsp;&emsp;**这不是一本推理框架的使用手册。学完以后，你应该能自己把模型部署成服务，用统一的口径评测它，找到瓶颈并调优，也知道什么时候该加机器、怎么加。任何人都可以提出 issue 或是提交 PR，共同构建维护这个项目。**
 
@@ -55,7 +55,7 @@
 | [**hello-gpu**](https://github.com/datawhalechina/hello-gpu) | 看懂 GPU，亲手优化每一次计算。 | 从自己训练的小模型数据类型、GEMM 优化出发，学习 GPU 编程与 Agent 辅助优化 |
 | **hello-mlsys**（本项目） | 连接设备，搭建平台，让每一份 AI 算力更高效。 | 以 vLLM 等开源推理框架为案例，学习 LLM 服务部署、性能优化与多机服务构建 |
 
-> &emsp;&emsp;***学习建议：先读[第 0 章 协议与纸面演练](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/)，统一 token、GB/GiB、延迟这些测量口径；再读第 1、2 章，掌握 Roofline、Profile 和校准方法；之后按顺序学第 3–8 章，最后在第 2 篇的三个设计题里把前面的方法用起来。手边没有 AMD 显卡的话，第 1 章的 Roofline 预测和第 3 章的显存账本只用 CPU 就能做完。***
+> &emsp;&emsp;***学习建议：先读[第 0 章 协议与纸面演练](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/)，统一 token、GB/GiB、延迟这些测量口径；再读第 1、2 章，掌握 Roofline、Profile 和校准方法；之后按顺序往下学，学到第 6.1、6.2 和 8.1 章时，用三个实战把前面的方法用起来。手边没有 AMD 显卡的话，第 1 章的 Roofline 预测和第 3 章的显存账本只用 CPU 就能做完。***
 
 ## 项目意义
 
@@ -65,7 +65,7 @@
 
 &emsp;&emsp;模型越来越大，推理也越来越贵，配置选错的代价跟着变大。现有资料大多只讲到一半：框架教程教你怎么启动，很少解释为什么这样配、换一台机器还成不成立；论文给出的模型，又很少拿去和真机对一对。
 
-&emsp;&emsp;实验平台包括三类 AMD 硬件：桌面显卡（Radeon RX 9070 XT、RX 7900 XTX），价格不高，学生和小实验室也能做真机实验；端侧设备（Ryzen AI MAX+ 395），统一内存容量大，适合端侧部署和资源受限场景；工作站显卡（Radeon PRO W7900D 48 GB），多卡组合用于并行和集群实验。书里的评测方法、显存账本、通信模型和排队论换到别的平台同样适用，换硬件只需要换一套参数。
+&emsp;&emsp;实验平台包括两类 AMD 硬件：独立显卡（Radeon RX 9070 XT、Radeon 7900 系列），单卡就能做真机实验，多卡组合用于并行和集群实验；端侧设备（Ryzen AI MAX+ 395），统一内存容量大，适合端侧部署和资源受限场景。书里的评测方法、显存账本、通信模型和排队论换到别的平台同样适用，换硬件只需要换一套参数。
 
 &emsp;&emsp;***我们希望每一位学习者都能把手边的设备用起来，搭出自己的服务平台，并且说得清每一份算力花在了哪里。***
 
@@ -85,24 +85,35 @@
 
 ### 章节与实验覆盖
 
-> ✅ 表示该章正文已包含对应类型的结果（模拟器预测或真机实测），🚧 表示规划中或适配中。第 4、5、8 章另含 RX 7900 XTX 实测（第 8 章只在 RX 7900 XTX 上实测）。第 9.3 章的 W7900D ✅ 指 8×W7900D 上用替代模型做的全量轨迹真机重放，不是对四张教学卡模拟的精度校准。
+| 标记 | 含义 |
+| :----: | ---- |
+| ✅ | 已实测；「模拟器」一列表示已有模拟或估算结果 |
+| 🚧 | 进行中 |
+| — | 这一章不需要 |
 
-| 篇 / 章 | 核心实验 / 主题 | 模拟器 | RX 9070 XT | W7900D | Ryzen AI MAX+ 395 | 状态 |
-| ---- | ---- | :----: | :----: | :----: | :----: | :----: |
-| [Part 0 入门](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/) | 定位、硬件图谱、统一测量协议、纸面手算 | | | | | 🚧 |
-| [Ch 1](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/) | 使用模拟器估算时间、Roofline 与瓶颈 | ✅ | ✅ | 🚧 | | 🚧 |
-| [Ch 2](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter2/) | 第一次跑通 Profile，并使用实际样例校准 | ✅ | ✅ | 🚧 | 🚧 | 🚧 |
-| [Ch 3](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter3/) | 显存占用估算：模型权重与 KV Cache | ✅ | ✅ | 🚧 | 🚧 | 🚧 |
-| [Ch 4](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter4/) | 精度、量化方法与误差预算 | ✅ | ✅ | 🚧 | 🚧 | 🚧 |
-| [Ch 5](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter5/) | 通信代价模型与 Scale-up / Scale-out | ✅ | 🚧 | 🚧 | | 🚧 |
-| [Ch 6](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter6/) | 模型并行策略与显存 / 算力拆解 | ✅ | ✅（行为验证） | 🚧 | 🚧 | 🚧 |
-| [Ch 7](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter7/) | 服务性能与服务质量：延迟、有效吞吐与 SLO 容量 | ✅ | ✅ | 🚧 | 🚧 | 🚧 |
-| [Ch 8](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter8/) | 推理框架的系统取舍、Profile 方式与性能分析 | ✅ | 🚧 | 🚧 | 🚧 | 🚧 |
-| [Ch 9.1](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-1/) | 与 AI 一起实战：端侧部署助手 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
-| [Ch 9.2](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-2/) | 与 AI 一起实战：单机服务满足 SLO | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
-| [Ch 9.3](https://datawhalechina.github.io/hello-mlsys/part2-ai-design/chapter9-3/) | 与 AI 一起实战：多卡长上下文、多 Subagent 请求处理 | ✅ | | ✅（替代模型重放） | | 🚧 |
-| [Part 3](https://datawhalechina.github.io/hello-mlsys/part3-electives/) | 选修与案例库：优先选修实验与扩展案例卡 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 |
-| [附录](https://datawhalechina.github.io/hello-mlsys/curriculum/) | 硬件参数、模型卡、术语表、参考资源、社区共建、常见失败模式与排查清单 | | | | | 🚧 |
+| 章节 | 主题 | 模拟器 | RX 9070 XT | Radeon 7900 系列 | Ryzen AI MAX+ 395 |
+| ---- | ---- | :----: | :----: | :----: | :----: |
+| **第 0 篇：入门** | | | | | |
+| [第 0 章](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/) | 定位、硬件图谱、统一测量协议、纸面手算 | — | — | — | — |
+| **第 1 篇：建模与校准** | | | | | |
+| [第 1 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/) | 用模拟器估算时间，Roofline 与瓶颈 | ✅ | ✅ | 🚧 | ✅ |
+| [第 2 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter2/) | 第一次真机 Profile，用实测样例校准 | ✅ | ✅ | ✅ | ✅ |
+| [第 3 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter3/) | 显存占用估算：模型权重与 KV Cache | ✅ | ✅ | ✅ | ✅ |
+| [第 4 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter4/) | 精度、量化方法与误差预算 | ✅ | ✅ | ✅ | ✅ |
+| **第 2 篇：单机服务** | | | | | |
+| [第 5 章](https://datawhalechina.github.io/hello-mlsys/part2-serving/chapter5/) | 服务性能与服务质量：延迟、有效吞吐与 SLO 容量 | ✅ | ✅ | ✅ | ✅ |
+| [第 6 章](https://datawhalechina.github.io/hello-mlsys/part2-serving/chapter6/) | 推理框架的系统取舍、Profile 与性能分析 | ✅ | ✅ | ✅ | ✅ |
+| [第 6.1 章](https://datawhalechina.github.io/hello-mlsys/part2-serving/chapter6-1/) | 实战：端侧部署助手 | ✅ | ✅ | ✅ | ✅ |
+| [第 6.2 章](https://datawhalechina.github.io/hello-mlsys/part2-serving/chapter6-2/) | 实战：单机服务满足 SLO | ✅ | ✅ | ✅ | ✅ |
+| **第 3 篇：多卡协同** | | | | | |
+| [第 7 章](https://datawhalechina.github.io/hello-mlsys/part3-multi-gpu/chapter7/) | 通信代价模型与 Scale-up / Scale-out | ✅ | 🚧 | 🚧 | — |
+| [第 8 章](https://datawhalechina.github.io/hello-mlsys/part3-multi-gpu/chapter8/) | 模型并行策略与显存 / 算力拆解 | ✅ | 🚧 | 🚧 | 🚧 |
+| [第 8.1 章](https://datawhalechina.github.io/hello-mlsys/part3-multi-gpu/chapter8-1/) | 实战：负载启发的推理集群设计 | ✅ | — | ✅ | — |
+| **第 4 篇：选修与案例库** | | | | | |
+| [选修](https://datawhalechina.github.io/hello-mlsys/part4-electives/) | 优先选修实验与扩展案例卡 | ✅ | 🚧 | 🚧 | 🚧 |
+
+> Radeon 7900 系列包括 RX 7900 XTX 和 Radeon PRO W7900D。两张卡的数据不能混用，具体型号以各处结果的标注为准。<br>
+> 第 8.1 章的真机实验用的是替代模型；选修目前只完成了案例 E12 的纸面校准。
 
 ### 项目结构
 
@@ -111,8 +122,9 @@ hello-mlsys/
 ├── docs/                      # VitePress 教程站点源文件
 │   ├── part0-intro/           # 第 0 篇：入门
 │   ├── part1-modeling/        # 第 1 篇：建模与校准
-│   ├── part2-ai-design/       # 第 2 篇：与 AI 一起设计
-│   ├── part3-electives/       # 第 3 篇：选修与案例库
+│   ├── part2-serving/         # 第 2 篇：单机服务
+│   ├── part3-multi-gpu/       # 第 3 篇：多卡协同
+│   ├── part4-electives/       # 第 4 篇：选修与案例库
 │   ├── appendix/              # 附录 A–F
 │   ├── curriculum/            # 全书目录（由大纲生成）
 │   └── .vitepress/            # 站点配置与全书大纲（outline.mjs）
@@ -123,34 +135,35 @@ hello-mlsys/
 
 ## 目录
 
-> 章节顺序就是推荐的学习顺序。全书内容覆盖「单机部署、服务评测、单机优化、多机服务、进阶协同」五个模块，其中「单机部署」与「多机服务」正在编写，完成后插入相应位置。涉及 Radeon 多卡张量并行的结论（第 5、6 章）以本书实测为准。
+> 章节顺序就是推荐的学习顺序。全书内容覆盖「单机部署、服务评测、单机优化、多机服务、进阶协同」五个模块，其中「单机部署」与「多机服务」正在编写，完成后插入相应位置。第 7、8 章还没有 AMD 多卡通信的实测，用的是模型估算和双卡 V100 的数据。「正文」一列中，✅ 表示初稿已完成，🚧 表示还在写。
 
-| 章节名 | 简介 | 所属模块 | 状态 |
+| 章节名 | 简介 | 所属模块 | 正文 |
 | ---- | ---- | ---- | ---- |
-| **第 0 篇：入门** | | | |
-| [第 0 章 协议与纸面演练](./docs/part0-intro/chapter0/index.md) | 教程定位、硬件图谱、统一测量协议、模拟器工具链与能力边界 | 性能分析基础 | 🚧 |
-| **第 1 篇：建模与校准** | | | |
-| [第 1 章 模拟器估算、Roofline 与瓶颈](./docs/part1-modeling/chapter1/index.md) · [代码](./code/part1-modeling/chapter1) | Roofline、算术强度、Compute-bound / Memory-bound 判定、计算时间量级估算 | 性能分析基础 | 🚧 |
-| [第 2 章 第一次真机 Profile 与性能校准](./docs/part1-modeling/chapter2/index.md) · [代码](./code/part1-modeling/chapter2) | 真机准入检查、最小 Profile 跑通、误差归因、校准集与留出验证 | 性能分析基础 | 🚧 |
-| [第 3 章 显存占用估算：模型权重与 KV Cache](./docs/part1-modeling/chapter3/index.md) · [代码](./code/part1-modeling/chapter3) | 权重显存、KV Cache、激活与碎片开销、最大可服务上下文与并发 | 单机优化 | 🚧 |
-| [第 4 章 精度、量化方法与误差预算](./docs/part1-modeling/chapter4/index.md) · [代码](./code/part1-modeling/chapter4) | 数值格式、精度 / 延迟 / 显存三维权衡、误差预算分配 | 单机优化 | 🚧 |
-| [第 5 章 通信代价模型与 Scale-up / Scale-out](./docs/part1-modeling/chapter5/index.md) · [代码](./code/part1-modeling/chapter5) | 节点内与节点间互联、集合通信原语、Ring-AllReduce、α–β 代价模型、张量并行通信占比与真机校准 | 进阶协同 | 🚧 |
-| [第 6 章 模型并行策略与显存 / 算力拆解](./docs/part1-modeling/chapter6/index.md) · [代码](./code/part1-modeling/chapter6) | DP / TP / PP 切分维度、推理显存红线、TP 通信预算与规模外推、PP 气泡与微批门槛、训练态 FSDP 与综合决策 | 进阶协同 | 🚧 |
-| [第 7 章 服务性能与服务质量](./docs/part1-modeling/chapter7/index.md) · [代码](./code/part1-modeling/chapter7) | 衡量推理服务的延迟与有效吞吐，按 SLO 判断达标容量和服务余量。比较开环与闭环压测，用排队论分析等待，讲解连续批处理中的请求调度与缓存约束，并通过离散事件模拟预测服务表现。 | 服务评测 | 🚧 |
-| [第 8 章 推理框架的系统取舍、Profile 与性能分析](./docs/part1-modeling/chapter8/index.md) · [代码](./code/part1-modeling/chapter8) | 推理框架四条取舍轴、显存先行预筛、并发容量与粗筛外推、框架级 Profile 归因与按约束选型 | 单机优化 | 🚧 |
-| **第 2 篇：与 AI 一起设计** | | | |
-| [第 9.1 章 端侧部署助手](./docs/part2-ai-design/chapter9-1/index.md) · [代码](./code/part2-ai-design/chapter9-1) | 资源受限场景下的模型、精度、上下文与 KV 配置选型 | 单机优化 | 🚧 |
-| [第 9.2 章 单机服务满足 SLO](./docs/part2-ai-design/chapter9-2/index.md) · [代码](./code/part2-ai-design/chapter9-2) | 单卡容量规划：显存上界与排队上界、实测拐点与留出验证 | 单机优化 | 🚧 |
-| [第 9.3 章 负载启发的推理集群设计](./docs/part2-ai-design/chapter9-3/index.md) · [代码](./code/part2-ai-design/chapter9-3) | 冻结的 deep-research 轨迹上以总墙钟最短为目标：32B/7B 两档模型协作与多种并行策略，先模拟筛选配置，并在 8×W7900D 上用替代模型做全量轨迹真机重放 | 进阶协同 | 🚧 |
-| **第 3 篇：选修与案例库** | | | |
-| [选修与案例库](./docs/part3-electives/index.md) · [代码](./code/part3-electives) | 优先选修实验与扩展案例卡 | 选修 | 🚧 |
-| **附录** | | | |
+| **第 0 篇：入门** | 先约定怎么估算、怎么测量，再用纸笔算一遍。 | | |
+| [第 0 章 协议与纸面演练](./docs/part0-intro/chapter0/index.md) | 教程定位、硬件图谱、统一测量协议、模拟器工具链与能力边界 | 性能分析基础 | ✅ |
+| **第 1 篇：建模与校准** | 一个模型在一张卡上能跑多快、占多少显存？先估算，再用真机校准。 | | |
+| [第 1 章 模拟器估算、Roofline 与瓶颈](./docs/part1-modeling/chapter1/index.md) · [代码](./code/part1-modeling/chapter1) | Roofline、算术强度、Compute-bound / Memory-bound 判定、计算时间量级估算 | 性能分析基础 | ✅ |
+| [第 2 章 第一次真机 Profile 与性能校准](./docs/part1-modeling/chapter2/index.md) · [代码](./code/part1-modeling/chapter2) | 真机准入检查、最小 Profile 跑通、误差归因、校准集与留出验证 | 性能分析基础 | ✅ |
+| [第 3 章 显存占用估算：模型权重与 KV Cache](./docs/part1-modeling/chapter3/index.md) · [代码](./code/part1-modeling/chapter3) | 权重显存、KV Cache、激活与碎片开销、最大可服务上下文与并发 | 单机优化 | ✅ |
+| [第 4 章 精度、量化方法与误差预算](./docs/part1-modeling/chapter4/index.md) · [代码](./code/part1-modeling/chapter4) | 数值格式、精度 / 延迟 / 显存三维权衡、误差预算分配 | 单机优化 | ✅ |
+| **第 2 篇：单机服务** | 从跑通模型到服务用户：请求多了会怎样，框架怎么选？最后做两个单机实战。 | | |
+| [第 5 章 服务性能与服务质量](./docs/part2-serving/chapter5/index.md) · [代码](./code/part2-serving/chapter5) | 衡量推理服务的延迟与有效吞吐，按 SLO 判断达标容量和服务余量。比较开环与闭环压测，用排队论分析等待，讲解连续批处理中的请求调度与缓存约束，并通过离散事件模拟预测服务表现。 | 服务评测 | ✅ |
+| [第 6 章 推理框架的系统取舍、Profile 与性能分析](./docs/part2-serving/chapter6/index.md) · [代码](./code/part2-serving/chapter6) | 推理框架四条取舍轴、显存先行预筛、并发容量与粗筛外推、框架级 Profile 归因与按约束选型 | 单机优化 | ✅ |
+| [第 6.1 章 实战：端侧部署助手](./docs/part2-serving/chapter6-1/index.md) · [代码](./code/part2-serving/chapter6-1) | 资源受限场景下的模型、精度、上下文与 KV 配置选型 | 单机优化 | ✅ |
+| [第 6.2 章 实战：单机服务满足 SLO](./docs/part2-serving/chapter6-2/index.md) · [代码](./code/part2-serving/chapter6-2) | 单卡容量规划：显存上界与排队上界、实测拐点与留出验证 | 单机优化 | ✅ |
+| **第 3 篇：多卡协同** | 一张卡不够用时，怎么拆模型，通信要付出多少代价？最后设计一个推理集群。 | | |
+| [第 7 章 通信代价模型与 Scale-up / Scale-out](./docs/part3-multi-gpu/chapter7/index.md) · [代码](./code/part3-multi-gpu/chapter7) | 节点内与节点间互联、集合通信原语、Ring-AllReduce、α–β 代价模型、张量并行通信占比与真机校准 | 进阶协同 | ✅ |
+| [第 8 章 模型并行策略与显存 / 算力拆解](./docs/part3-multi-gpu/chapter8/index.md) · [代码](./code/part3-multi-gpu/chapter8) | DP / TP / PP 切分维度、推理显存红线、TP 通信预算与规模外推、PP 气泡与微批门槛、训练态 FSDP 与综合决策 | 进阶协同 | ✅ |
+| [第 8.1 章 实战：负载启发的推理集群设计](./docs/part3-multi-gpu/chapter8-1/index.md) · [代码](./code/part3-multi-gpu/chapter8-1) | 冻结的 deep-research 轨迹上以总墙钟最短为目标：32B/7B 两档模型协作与多种并行策略，先模拟筛选配置，并在 8×W7900D 上用替代模型做全量轨迹真机重放 | 进阶协同 | ✅ |
+| **第 4 篇：选修与案例库** | 按兴趣选读，不影响主线。 | | |
+| [选修与案例库](./docs/part4-electives/index.md) · [代码](./code/part4-electives) | 优先选修实验与扩展案例卡 | 选修 | 🚧 |
+| **附录** |  | | |
 | [附录 A 硬件参数](./docs/appendix/appendix-a-hardware/index.md) | 待补充 | —— | 🚧 |
 | [附录 B 模型卡](./docs/appendix/appendix-b-model-cards/index.md) | 待补充 | —— | 🚧 |
 | [附录 C 术语表](./docs/appendix/appendix-c-glossary/index.md) | 待补充 | —— | 🚧 |
 | [附录 D 参考资源](./docs/appendix/appendix-d-references/index.md) | 待补充 | —— | 🚧 |
 | [附录 E 社区共建](./docs/appendix/appendix-e-community/index.md) | 待补充 | —— | 🚧 |
-| [附录 F 常见失败模式与排查清单](./docs/appendix/appendix-f-troubleshooting/index.md) | 含 rocprofv3 PMC 修复记录 | —— | 🚧 |
+| [附录 F 常见失败模式与排查清单](./docs/appendix/appendix-f-troubleshooting/index.md) | 含 rocprofv3 PMC 修复记录 | —— | ✅ |
 
 ## 贡献者名单
 

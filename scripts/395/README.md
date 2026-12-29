@@ -1,6 +1,6 @@
 # Ryzen AI MAX+ 395 单机复测
 
-2026-12-27 在 Radeon 8060S（gfx1151）上串行运行。使用项目统一镜像，精确版本见 `environment.json`。镜像标记为 vLLM 0.29.0，实际包为 0.29.1.dev0。Ch8 原始记录中的版本参数来自镜像标签。框架可见 96 GiB GTT，专用 VRAM 只有 512 MiB。Ch1–3 环境里的显存容量来自 torch，Ch4、Ch8 的 VRAM 采样只含专用部分。vLLM 为共享内存留出余量，使用 0.35 和 eager，不能将与独显的差异全部归因于硬件。
+2026-12-27 在 Radeon 8060S（gfx1151）上串行运行。使用项目统一镜像，精确版本见 `environment.json`。镜像标记为 vLLM 0.29.0，实际包为 0.29.1.dev0。第 6 章原始记录中的版本参数来自镜像标签。框架可见 96 GiB GTT，专用 VRAM 只有 512 MiB。Ch1–3 环境里的显存容量来自 torch，第 4、6 章 的 VRAM 采样只含专用部分。vLLM 为共享内存留出余量，使用 0.35 和 eager，不能将与独显的差异全部归因于硬件。
 
 ## 复现
 
@@ -22,11 +22,11 @@ docker run --rm --device /dev/kfd --device /dev/dri --group-add video \
 PYTHONPATH=../hello-mlsys-agent/packages/simulator python3 scripts/395/compare.py
 ```
 
-原始回放保留三轮，`hw_395.json` 为第二轮。模拟对照使用 catalog v3 的 395 预设，按请求计算三轮中位数，误差为（模拟值 − 实测值）/ 实测值。Ch2 算子校准另沿用本章误差定义。能耗缺测，未做质量通过判定。第 6 章仅分配单个分片，不覆盖通信、第 5 章或 9.3 多设备实验。
+原始回放保留三轮，`hw_395.json` 为第二轮。模拟对照使用 catalog v3 的 395 预设，按请求计算三轮中位数，误差为（模拟值 − 实测值）/ 实测值。Ch2 算子校准另沿用本章误差定义。能耗缺测，未做质量通过判定。第 8 章仅分配单个分片，不覆盖通信、第 7 章或第 8.1 章多设备实验。
 
 第 4 章使用同一份 WikiText-2。llama.cpp b7782 默认只统计每个完整 1024 token 窗口后半段的 511 个预测位置，vLLM 对每窗除首 token 以外的位置计分并保留尾窗。请在同一引擎内比较 PPL。FP8 使用默认 W8A8 内核配置，日志提示没有 8060S 专用调优文件。
 
-## 9.1 容量扩展
+## 第 6.1 章容量扩展
 
 下载官方 Qwen/Qwen3-14B-GGUF 和 Qwen/Qwen3-32B-GGUF 的 Q4_K_M 文件，使用 `capacity.py` 中记录的 revision。将它们放入 `models/`，然后在上面的同一容器内运行 `python scripts/395/capacity.py 4 14 32`。脚本在加载前校验 SHA-256，使用 8192 上下文、单槽、全层 GPU 卸载和 64 token 输出。每个输入长度预热一次、测三次。输入为合成 token，速度指标不评价回答质量。
 
