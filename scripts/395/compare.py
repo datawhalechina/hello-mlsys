@@ -12,7 +12,7 @@ for task, folder, workload in [
     ("9.1", "9.1-edge", "assistant_prompts"),
     ("9.2", "9.2-sla", "mixed_burst"),
 ]:
-    root = Path("code/part2-ai-design/chapter" + task.replace(".", "-") + "/results")
+    root = Path("code/part2-serving/chapter6-" + task[-1] + "/results")
     runs = [json.loads((root / "395" / f"{task.replace('.', '')}-{i}.json").read_text())
             for i in range(1, 4)]
     spec = json.loads((packages / f"simulator/examples/agent/task-{task}.protocol.request.json").read_text())

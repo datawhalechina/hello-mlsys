@@ -4,6 +4,7 @@ cd /work
 bash scripts/395/rocblas.sh
 export MLSYS_DEVICE=395 MLSYS_IN_CONTAINER=1
 base=code/part1-modeling
+serving=code/part2-serving
 url=http://127.0.0.1:8000
 mkdir -p /results/hw-395/{closed,open,low}
 test -e /models || ln -s /work/models /models
@@ -44,10 +45,10 @@ if [[ ${2:-} != bench ]]; then
   python "$base/chapter4/latency_client.py" --base-url "$url" --model qwen3-4b --prompt-file "$base/chapter4/eval/prompt.txt" --vram-gpu 0 --tag "$tag" --out "$base/chapter4/results/latency_$tag.json"
 fi
 if [[ $1 == vllm && ${2:-} != latency ]]; then
-  python "$base/chapter7/run_bench.py" --mode closed --points 1,8,32,64 --out-dir hw-395/closed --prefix hw395
-  python "$base/chapter7/run_bench.py" --mode open --rates 8,24 --num-prompts 120 --out-dir hw-395/open --prefix hw395open
-  python "$base/chapter7/run_bench.py" --mode open --rates 1,2 --num-prompts 120 --out-dir hw-395/low --prefix hw395low
+  python "$serving/chapter5/run_bench.py" --mode closed --points 1,8,32,64 --out-dir hw-395/closed --prefix hw395
+  python "$serving/chapter5/run_bench.py" --mode open --rates 8,24 --num-prompts 120 --out-dir hw-395/open --prefix hw395open
+  python "$serving/chapter5/run_bench.py" --mode open --rates 1,2 --num-prompts 120 --out-dir hw-395/low --prefix hw395low
 fi
 if [[ ${2:-} == bench || ($1 == vllm && ${2:-} != latency) ]]; then
-  python "$base/chapter8/bench_framework.py" --framework "$framework" --base-url "$url" --model qwen3-4b --out-dir "$base/chapter8/results/framework-395/$framework" --framework-version "$version" --server-command "${server[*]}" --note "gfx1151 UMA, VRAM counter excludes GTT"
+  python "$serving/chapter6/bench_framework.py" --framework "$framework" --base-url "$url" --model qwen3-4b --out-dir "$serving/chapter6/results/framework-395/$framework" --framework-version "$version" --server-command "${server[*]}" --note "gfx1151 UMA, VRAM counter excludes GTT"
 fi

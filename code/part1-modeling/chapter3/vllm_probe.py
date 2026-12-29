@@ -38,7 +38,7 @@ start_engine / stress 期间用 tee_console() 在 fd 层把 1/2 分流到
     torch 设备总量（本机另一张卡是 24 GB，选错会把读数记到别的卡上）。
 
 注意：enforce_eager=True——关掉 torch.compile 的图缓存/编译 buffer，
-让显存账回到「权重 + KV + 激活」的干净三本账（compile 的额外占用是第 8 章话题）。
+让显存账回到「权重 + KV + 激活」的干净三本账（compile 的额外占用是第 6 章话题）。
 输出：<script_dir>/results/vllm_probe_9070xt.json
 """
 import gc

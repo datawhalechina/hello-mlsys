@@ -5,7 +5,8 @@ import re
 from pathlib import Path
 
 base = Path("code/part1-modeling")
-ai = Path("code/part2-ai-design")
+serving = Path("code/part2-serving")
+parallel = Path("code/part3-multi-gpu")
 
 
 def reject_constant(value):
@@ -16,8 +17,8 @@ def read(path):
     return json.loads(path.read_text(), parse_constant=reject_constant)
 
 
-for chapter in [1, 2, 3, 4, 6]:
-    files = list((base / f"chapter{chapter}/results").glob("*395.json"))
+for directory in [*(base / f"chapter{i}" for i in (1, 2, 3, 4)), parallel / "chapter8"]:
+    files = list((directory / "results").glob("*395.json"))
     assert files
     for f in files:
         d = read(f)
@@ -29,17 +30,17 @@ for chapter in [1, 2, 3, 4, 6]:
         if f.name.startswith("ppl"):
             assert d["ppl"] > 0 and d["n_tokens"] > 0
             assert d.get("misses", 0) == d.get("misses_fixed", 0)
-ch7 = base / "chapter7/results/hw-395"
+ch5 = serving / "chapter5/results/hw-395"
 for mode, n, count in [("closed", 200, 4), ("open", 120, 2), ("low", 120, 2)]:
-    points = read(ch7 / mode / "summary.json")["points"]
+    points = read(ch5 / mode / "summary.json")["points"]
     assert len(points) == count
     for x in points:
-        raw = read(ch7.parent / x["raw_json"])
+        raw = read(ch5.parent / x["raw_json"])
         assert x["completed"] == raw["completed"] == n
         assert x["failed"] == raw["failed"] == x["returncode"] == 0
         assert x["metrics"]["n_samples"] > 0
 for engine in ["vllm", "llamacpp"]:
-    directory = base / "chapter8/results/framework-395" / engine
+    directory = serving / "chapter6/results/framework-395" / engine
     points = read(directory / "summary.json")["points"]
     assert len(points) == 4
     for c, point in zip([1, 8, 32, 64], points):
@@ -48,7 +49,7 @@ for engine in ["vllm", "llamacpp"]:
         assert sum(x["n_completion_tokens"] for x in reqs) == point["output_tokens_total"]
         assert all(x["status"] == 200 and not x["error"] for x in reqs)
 for i in (1, 2):
-    directory = ai / f"chapter9-{i}/results"
+    directory = serving / f"chapter6-{i}/results"
     comparison = read(directory / "sim_vs_hw_395.json")
     for rep in (1, 2, 3):
         data = read(directory / f"395/9{i}-{rep}.json")
@@ -60,7 +61,7 @@ for i in (1, 2):
         if rep == 2:
             assert data == read(directory / "hw_395.json")
 for size in (4, 14, 32):
-    d = read(ai / f"chapter9-1/results/395/capacity_{size}b.json")
+    d = read(serving / f"chapter6-1/results/395/capacity_{size}b.json")
     assert any(re.search(r"offloaded ([1-9]\d*)/\1 layers to GPU", line) for line in d["offload"])
     assert [p["input_tokens"] for p in d["points"]] == [512, 4096]
     for point in d["points"]:

@@ -153,7 +153,7 @@ decode 的 `OccupancyPercent` 会被大量微小 kernel 拉低；判断 active-C
 ## F.2 静默回退与框架语义 bug（跨平台观察条目）
 
 ::: info 观察条目
-本条不是课程真机复现，转录自 RBA 在 Ascend 910C（CANN 8.5.1）上的冻结 trace，来源与核对见 Part 3 案例 E12。模式对 AMD 流程同样有参考价值："跑通了、精度过了，但 kernel 没在预期的计算单元/路径上执行"。
+本条不是课程真机复现，转录自 RBA 在 Ascend 910C（CANN 8.5.1）上的冻结 trace，来源与核对见 Part 4 案例 E12。模式对 AMD 流程同样有参考价值："跑通了、精度过了，但 kernel 没在预期的计算单元/路径上执行"。
 :::
 
 ### 现象
@@ -187,5 +187,5 @@ decode 的 `OccupancyPercent` 会被大量微小 kernel 拉低；判断 active-C
 - [ROCm/TheRock#7085](https://github.com/ROCm/TheRock/issues/7085)：运行时 wheel 缺少无版本 aqlprofile symlink。
 - [ROCm/rocm-systems#8523](https://github.com/ROCm/rocm-systems/issues/8523)：`AUTO` dVFS 下 `SQ_WAVE_CYCLES` 恒为零；稳定性能档可恢复。
 - [DAGroup-PKU/ResearchBoost-Agent `ascend` 分支](https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend)：F.2 数据来源（`skills/ascend-opt/references/03-aicpu-fallbacks-and-cann-pitfalls.md` 与 `traces/`）；仓库无 license，仅引用 + 链接。
-- Part 3 案例 E12：跨平台观察卡（H200 vs 910C 纸面校准）。
+- Part 4 案例 E12：跨平台观察卡（H200 vs 910C 纸面校准）。
 - `runs/course-all-20261120/PROFILE.md`：本课程的完整命令、结果与原始证据索引。

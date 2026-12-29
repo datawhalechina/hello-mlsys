@@ -14,8 +14,8 @@ code/part1-modeling/chapter2/results/_rocprof_*/
 code/part1-modeling/chapter3/figs/fonts/
 code/part1-modeling/chapter4/figs/fonts/
 code/part1-modeling/chapter4/results/_rocprof_*/
-code/part1-modeling/chapter5/figs/fonts/
-code/part1-modeling/chapter5/results/_rocprof_*/
-code/part1-modeling/chapter6/figs/fonts/
-code/part1-modeling/chapter7/figs/fonts/
-code/part1-modeling/chapter5/results/.rccl_dirty
+code/part3-multi-gpu/chapter7/figs/fonts/
+code/part3-multi-gpu/chapter7/results/_rocprof_*/
+code/part3-multi-gpu/chapter8/figs/fonts/
+code/part2-serving/chapter5/figs/fonts/
+code/part3-multi-gpu/chapter7/results/.rccl_dirty

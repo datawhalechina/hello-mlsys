@@ -11,7 +11,7 @@ workload = Path("results/e2e.requests.jsonl")
 workload.write_text("".join(json.dumps(dict(request_id=str(i), input_tokens=512,
     output_tokens_target=32)) + "\n" for i in range(3)))
 out = Path("code/part1-modeling/chapter2/results/e2e_qwen1.7b_395.json")
-subprocess.run([sys.executable, "code/part2-ai-design/chapter9-1/hw_replay.py",
+subprocess.run([sys.executable, "code/part2-serving/chapter6-1/hw_replay.py",
                 "--tag", "395", "--model", "/work/models/Qwen3-1.7B",
                 "--workload", str(workload), "--out", str(out)], check=True)
 data = json.loads(out.read_text())
