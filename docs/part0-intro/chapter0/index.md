@@ -138,7 +138,7 @@ T ≈ D / BW  +  O / (R · η)  +  L
 | --- | --- | --- | --- |
 | **T1** | RX 9070 XT 16 GB（单卡） | 主线真机：Part 1、Part 2 实验 | 官方参数见下表 |
 | 辅助 | RX 7900 XTX 24 GB（RDNA 3，960 GB/s） | 辅助测量：第 4 章留出验证、第 7 章 PCIe 实测 | 实验时记录参数 |
-| **T2** | W7900D 48 GB（单卡） | T1 装不下或需更大显存的场景 | 官方参数见下表；ROCm 10.2.0 起官方支持；手边没有卡，可以用 [AMD Radeon Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/amd-radeon-cloud) |
+| **T2** | W7900D 48 GB（单卡） | T1 装不下或需更大显存的场景 | 官方参数见下表；ROCm 10.2.0 起官方支持；[单卡实测记录](https://github.com/datawhalechina/hello-mlsys/blob/main/scripts/w7900d/README.md)（ROCm 10.1.0）；手边没有卡，可以用 [AMD Radeon Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/amd-radeon-cloud) |
 | **T3** | W7900D 48 GB 多卡（≥4 卡） | 第 8.1 章：32B + 7B 级 deep-research 负载的集群设计 | 官方参数见下表；需要自备多卡机器 |
 | 端侧 | Ryzen AI Max+ 395（CPU / GPU 共享统一内存） | 端侧部署与资源受限场景（第 6.1 章） | 官方参数见下表；手边没有设备，可以用 [AUP Learning Cloud](https://datawhalechina.github.io/hello-rocm/zh/cloud/aup-learning-cloud) |
 | **T4** | 无 GPU / 云端 | 替代路径：纯 CPU 预测（第 1–8 章的预测部分均可完成）或云端 ROCm 环境 | 见本节末尾的“没有设备怎么办” |

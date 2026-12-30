@@ -17,9 +17,11 @@ bench_qwen 实测 decode 单步 ~29 ms，对 B 与模型参数量都近乎平坦
 运行（9070 XT 为本机 device 1）：
   cd code/part1-modeling/chapter1
   HIP_VISIBLE_DEVICES=1 python3 diag_launch.py
+  MLSYS_DEVICE=w7900d python3 diag_launch.py      # W7900D，输出 launch_diag_w7900d.json
 输出：results/launch_diag_9070xt.json + 控制台 top-kernel 表
 """
 import json
+import os
 import time
 from pathlib import Path
 
@@ -28,12 +30,14 @@ import torch
 MODEL = "/mnt/public/models/Qwen3-0.6B"
 CTX = 1024
 SEED = 42
+DEVICE = os.getenv("MLSYS_DEVICE", "9070xt")
+EXPECTED = {"9070xt": "9070", "w7900d": "W7900D"}[DEVICE]
 STEPS = 32
-OUT = Path(__file__).parent / "results" / "launch_diag_9070xt.json"
+OUT = Path(__file__).parent / "results" / f"launch_diag_{DEVICE}.json"
 
 
 def main():
-    assert "9070" in torch.cuda.get_device_name(0), f"need 9070 XT, got {torch.cuda.get_device_name(0)}"
+    assert EXPECTED in torch.cuda.get_device_name(0), f"need {EXPECTED}, got {torch.cuda.get_device_name(0)}"
     torch.manual_seed(SEED)
     from transformers import AutoModelForCausalLM
 

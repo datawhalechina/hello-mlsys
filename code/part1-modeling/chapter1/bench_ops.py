@@ -16,6 +16,7 @@
 运行（9070 XT 为本机 device 1）：
   cd code/part1-modeling/chapter1
   HIP_VISIBLE_DEVICES=1 python3 bench_ops.py
+  MLSYS_DEVICE=w7900d python3 bench_ops.py      # W7900D，输出 ops_w7900d.json
 输出：results/ops_9070xt.json
 """
 import json
@@ -29,8 +30,9 @@ from pathlib import Path
 import torch
 
 WARMUP, SAMPLES, ROUNDS = 10, 50, 3
-RYZEN = os.getenv("MLSYS_DEVICE") == "395"
-OUT = Path(__file__).parent / "results" / ("ops_395.json" if RYZEN else "ops_9070xt.json")
+DEVICE = os.getenv("MLSYS_DEVICE", "9070xt")
+EXPECTED = {"9070xt": "9070", "395": "8060S", "w7900d": "W7900D"}[DEVICE]
+OUT = Path(__file__).parent / "results" / f"ops_{DEVICE}.json"
 
 
 def shell(cmd):
@@ -110,8 +112,7 @@ def time_op(fn, warmup=WARMUP, samples=SAMPLES, rounds=ROUNDS):
 
 
 def main():
-    expected = "8060S" if RYZEN else "9070"
-    assert expected in torch.cuda.get_device_name(0), torch.cuda.get_device_name(0)
+    assert EXPECTED in torch.cuda.get_device_name(0), torch.cuda.get_device_name(0)
     torch.manual_seed(42)
     dev, dt = "cuda", torch.bfloat16
     env = env_snapshot()

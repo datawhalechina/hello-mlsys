@@ -29,6 +29,7 @@
 运行：
   cd code/part1-modeling/chapter2
   HIP_VISIBLE_DEVICES=1 python3 bench_cal.py
+  MLSYS_DEVICE=w7900d python3 bench_cal.py      # W7900D，输出 cal_w7900d.json
 输出：results/cal_9070xt.json（含 stored_at 预测留痕）
 """
 import os
@@ -37,6 +38,11 @@ import torch
 from common import (AI_RIDGE, BW, PEAK, env_block, now_iso, save_json, time_op)
 
 RYZEN = os.getenv("MLSYS_DEVICE") == "395"
+W7900D = os.getenv("MLSYS_DEVICE") == "w7900d"
+if W7900D:
+    # AMD 官方页标称值（第 0 章 0.2 节）。
+    PEAK, BW = 106e12, 864e9
+    AI_RIDGE = PEAK / BW
 if RYZEN:
     # Catalog v3 phase-0 sustained rates, not theoretical peaks.
     PEAK, BW = 24e12, 210e9
@@ -210,7 +216,7 @@ def main():
     res["holdout_err_pct"] = {k: v["pred_err_pct"] for k, v in hold.items()}
     if RYZEN:
         res["baseline"] = "catalog v3 ryzen-ai-max-395 phase0 FP16 and copy rates, BF16 experiment"
-    p = save_json("cal_395.json" if RYZEN else "cal_9070xt.json", res)
+    p = save_json(f"cal_{'395' if RYZEN else 'w7900d' if W7900D else '9070xt'}.json", res)
     print(f"fit: eta={fit['eta']}  beta={fit['beta']}  (stored {fit['stored_at']})")
     print(f"  eta fit pts {fit['fit_points']['eta']} : { {k:v for k,v in fit['eta_points'].items()} }")
     print(f"  beta fit pts {fit['fit_points']['beta']}")

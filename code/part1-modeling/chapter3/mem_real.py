@@ -33,17 +33,18 @@ import torch
 
 DT = torch.bfloat16
 RYZEN = os.getenv("MLSYS_DEVICE") == "395"
-COUNTER = "gtt" if RYZEN else "rocm_smi"
+W7900D = os.getenv("MLSYS_DEVICE") == "w7900d"   # 需设 MLSYS_DRM=/sys/class/drm/cardN/device
+COUNTER = "gtt" if RYZEN else "vram" if W7900D else "rocm_smi"
 USED = COUNTER + "_used_gib"
 DELTA = COUNTER + "_delta_gib"
-OUT = "mem_real_395.json" if RYZEN else "mem_real_9070xt.json"
+OUT = f"mem_real_{'395' if RYZEN else 'w7900d' if W7900D else '9070xt'}.json"
 
 
 def device_memory():
-    if not RYZEN:
+    if not (RYZEN or W7900D):
         return rocm_smi_vram()
-    path = Path("/sys/class/drm/card0/device")
-    return {key + "_gib": round(int((path / ("mem_info_gtt_" + key)).read_text()) / 2**30, 5)
+    path = Path(os.environ["MLSYS_DRM"] if W7900D else "/sys/class/drm/card0/device")
+    return {key + "_gib": round(int((path / f"mem_info_{COUNTER}_{key}").read_text()) / 2**30, 5)
             for key in ("used", "total")}
 
 
@@ -218,6 +219,8 @@ def main():
     res["measured_at"] = now_iso()
     if RYZEN:
         res["memory_source"] = "card0 sysfs GTT used (device-wide); torch allocator separately"
+    if W7900D:
+        res["memory_source"] = "sysfs mem_info_vram_used (device-wide, same counter as rocm-smi)"
     print(f"-> {save_json(OUT, res)}", flush=True)
 
 

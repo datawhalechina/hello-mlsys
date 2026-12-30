@@ -62,6 +62,8 @@ def _driver() -> str:
         out = subprocess.run(["rocm-smi", "--showdriverversion"], capture_output=True, text=True, timeout=15)
         m = re.search(r"(\d+\.\d+\.\d+)", out.stdout)
         return m.group(1) if m else "unknown"
+    except FileNotFoundError:  # 只装 pip 版 ROCm 时没有 rocm-smi
+        return Path("/sys/module/amdgpu/version").read_text().strip()
     except Exception:
         return "unknown"
 

@@ -1,0 +1,10 @@
+{
+  "device": "AMD Radeon PRO W7900D (47.98 GiB, power cap 241 W)",
+  "model": "Qwen3-4B BF16",
+  "server": "vLLM 0.29.1.dev0+rocm10.1.0.g98dff2a81.d20261002 (pip), ROCm 10.1.0, torch 2.13.0+rocm10.1.0, transformers 5.27.1, Python 3.14.11; vllm serve /models/Qwen3-4B --served-model-name qwen3-4b --gpu-memory-utilization 0.90 --max-model-len 4096 --max-num-seqs 64 --no-enable-prefix-caching",
+  "kv_cache_tokens": 234528,
+  "closed_loop": "C=1,8,32,64; 200 prompts/point; ISL=256 OSL=128; temp=0; ignore_eos; seed=42",
+  "open_loop": "R=8,24 req/s; 120 prompts/point; ISL=256 OSL=128; temp=0; ignore_eos; seed=42",
+  "date_utc": "2026-12-30",
+  "source": "code/part2-serving/chapter5/run_bench.py (same protocol as hw-7900xtx)"
+}

@@ -1,0 +1,157 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-30T02:54:42",
+    "python": "3.12.3",
+    "torch": "2.14.0+rocm10.1.0",
+    "rocm": "7.16.26385",
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "gpu": "AMD Radeon Pro W7900D",
+    "gpu_arch": {
+      "AMD Radeon Pro W7900D": "gfx1100"
+    },
+    "vram_gib": 48.0,
+    "driver": "7.1.3.31500000"
+  },
+  "measured_at": "2026-12-30T02:54:57Z",
+  "a_baseline": {
+    "idle_vram": {
+      "used_gib": 0.02502,
+      "total_gib": 47.98438
+    },
+    "torch_context": {
+      "used_gib": 0.25116,
+      "total_gib": 47.98438,
+      "allocated_gib": 0.0,
+      "reserved_gib": 0.002
+    },
+    "context_overhead_gib": 0.2261
+  },
+  "b_weights": {
+    "0.6B": {
+      "cfg": {
+        "name": "Qwen3-0.6B",
+        "path": "/mnt/public/models/Qwen3-0.6B",
+        "n_layers": 28,
+        "hidden": 1024,
+        "n_q_heads": 16,
+        "n_kv_heads": 8,
+        "head_dim": 128,
+        "inter": 3072,
+        "vocab": 151936,
+        "tie_weights": true
+      },
+      "params_formula_m": 596.1,
+      "params_actual_m": 596.0,
+      "formula_gib": 1.1102,
+      "torch_allocated_gib": 1.1102,
+      "torch_reserved_gib": 1.1328,
+      "vram_used_gib": 1.38423,
+      "vram_delta_gib": 1.1331
+    },
+    "1.7B": {
+      "cfg": {
+        "name": "Qwen3-1.7B",
+        "path": "/mnt/public/models/Qwen3-1.7B",
+        "n_layers": 28,
+        "hidden": 2048,
+        "n_q_heads": 16,
+        "n_kv_heads": 8,
+        "head_dim": 128,
+        "inter": 6144,
+        "vocab": 151936,
+        "tie_weights": true
+      },
+      "params_formula_m": 1720.7,
+      "params_actual_m": 1720.6,
+      "formula_gib": 3.2048,
+      "torch_allocated_gib": 3.2053,
+      "torch_reserved_gib": 3.2148,
+      "vram_used_gib": 3.47259,
+      "vram_delta_gib": 2.2251
+    },
+    "4B": {
+      "cfg": {
+        "name": "Qwen3-4B",
+        "path": "/mnt/public/models/Qwen3-4B",
+        "n_layers": 36,
+        "hidden": 2560,
+        "n_q_heads": 32,
+        "n_kv_heads": 8,
+        "head_dim": 128,
+        "inter": 9728,
+        "vocab": 151936,
+        "tie_weights": true
+      },
+      "params_formula_m": 4022.6,
+      "params_actual_m": 4022.5,
+      "formula_gib": 7.4924,
+      "torch_allocated_gib": 7.5453,
+      "torch_reserved_gib": 7.5469,
+      "vram_used_gib": 7.81233,
+      "vram_delta_gib": 4.7108
+    }
+  },
+  "c_kv_growth": {
+    "1.7B": [
+      {
+        "s": 2048,
+        "expect_cum_bytes": 234881024,
+        "expect_cum_gib": 0.2188,
+        "torch_delta_gib": 0.2188,
+        "vram_delta_gib": 0.1797,
+        "kiB_per_token": 112.0
+      },
+      {
+        "s": 4096,
+        "expect_cum_bytes": 704643072,
+        "expect_cum_gib": 0.6562,
+        "torch_delta_gib": 0.6562,
+        "vram_delta_gib": 0.5977,
+        "kiB_per_token": 112.0
+      },
+      {
+        "s": 8192,
+        "expect_cum_bytes": 1644167168,
+        "expect_cum_gib": 1.5312,
+        "torch_delta_gib": 1.5312,
+        "vram_delta_gib": 1.4531,
+        "kiB_per_token": 112.0
+      }
+    ],
+    "4B": [
+      {
+        "s": 4096,
+        "expect_cum_bytes": 603979776,
+        "expect_cum_gib": 0.5625,
+        "torch_delta_gib": 0.5625,
+        "vram_delta_gib": 0.5625,
+        "kiB_per_token": 144.0
+      },
+      {
+        "s": 8192,
+        "expect_cum_bytes": 1811939328,
+        "expect_cum_gib": 1.6875,
+        "torch_delta_gib": 1.6875,
+        "vram_delta_gib": 1.6875,
+        "kiB_per_token": 144.0
+      }
+    ]
+  },
+  "d_prefill_peak": {
+    "model": "1.7B",
+    "s": 4096,
+    "peak_allocated_gib": 4.8968,
+    "steady_allocated_gib": 3.7209,
+    "weights_gib": 3.2053,
+    "kv_steady_gib": 0.5156,
+    "activation_spike_gib": 1.1758,
+    "kv_expect_gib": 0.4375
+  },
+  "e_fragmentation": {
+    "allocated_gib": 0.0781,
+    "reserved_gib": 0.2266,
+    "reserved_minus_allocated_gib": 0.1485,
+    "vram_used_gib": 5.24195
+  },
+  "memory_source": "sysfs mem_info_vram_used (device-wide, same counter as rocm-smi)"
+}

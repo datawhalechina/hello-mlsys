@@ -1,0 +1,333 @@
+{
+  "model": "qwen3-1.7b",
+  "base_url": "http://127.0.0.1:18003",
+  "workload": "mixed_burst.requests.jsonl (rebuilt from the request list in hw_7900xtx.json)",
+  "measured_at": "2026-12-30T03:31:00Z",
+  "hardware_validated": true,
+  "summary": {
+    "requests": 12,
+    "completed": 12,
+    "completion_rate": 1.0,
+    "qualified_requests": 12,
+    "ttft_ms": {
+      "p50": 724.422,
+      "p99": 1994.916,
+      "max": 1996.013
+    },
+    "tpot_ms": {
+      "p50": 33.287,
+      "p99": 58.056
+    },
+    "window_s": 10.024,
+    "output_tokens": 1344,
+    "output_tokens_per_s": 134.08,
+    "goodput_tok_s_window": 134.08,
+    "goodput_tok_s_60s": 22.4,
+    "slo": {
+      "ttft_p99_ms": 2000.0,
+      "completion_rate_min": 0.99
+    },
+    "meets_constraints": true
+  },
+  "requests": [
+    {
+      "request_id": "r001",
+      "category": "short",
+      "arrival_ms": 0,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 1.551,
+      "first_token_ms": 56.397,
+      "end_ms": 2094.339,
+      "ttft_ms": 56.397,
+      "tpot_ms": 32.348,
+      "e2e_ms": 2094.339,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r002",
+      "category": "short",
+      "arrival_ms": 200,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 200.704,
+      "first_token_ms": 239.285,
+      "end_ms": 3721.403,
+      "ttft_ms": 39.285,
+      "tpot_ms": 55.272,
+      "e2e_ms": 3521.403,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r003",
+      "category": "long",
+      "arrival_ms": 400,
+      "input_tokens_target": 6144,
+      "output_tokens_target": 256,
+      "send_ms": 401.447,
+      "first_token_ms": 1012.744,
+      "end_ms": 9740.19,
+      "ttft_ms": 612.744,
+      "tpot_ms": 34.225,
+      "e2e_ms": 9340.19,
+      "completion_tokens": 256,
+      "prompt_tokens": 6144,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r004",
+      "category": "short",
+      "arrival_ms": 600,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 600.405,
+      "first_token_ms": 1012.77,
+      "end_ms": 4668.055,
+      "ttft_ms": 412.77,
+      "tpot_ms": 58.02,
+      "e2e_ms": 4068.055,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r005",
+      "category": "short",
+      "arrival_ms": 1000,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 1000.639,
+      "first_token_ms": 1073.236,
+      "end_ms": 4731.055,
+      "ttft_ms": 73.236,
+      "tpot_ms": 58.061,
+      "e2e_ms": 3731.055,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r006",
+      "category": "short",
+      "arrival_ms": 1010,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 1010.331,
+      "first_token_ms": 1208.762,
+      "end_ms": 4760.255,
+      "ttft_ms": 198.762,
+      "tpot_ms": 56.373,
+      "e2e_ms": 3750.255,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r007",
+      "category": "long",
+      "arrival_ms": 1020,
+      "input_tokens_target": 8192,
+      "output_tokens_target": 256,
+      "send_ms": 1021.68,
+      "first_token_ms": 2094.709,
+      "end_ms": 9922.097,
+      "ttft_ms": 1074.709,
+      "tpot_ms": 30.696,
+      "e2e_ms": 8902.097,
+      "completion_tokens": 256,
+      "prompt_tokens": 8192,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r008",
+      "category": "short",
+      "arrival_ms": 1030,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 1030.34,
+      "first_token_ms": 2094.762,
+      "end_ms": 4877.287,
+      "ttft_ms": 1064.762,
+      "tpot_ms": 44.167,
+      "e2e_ms": 3847.287,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r009",
+      "category": "long",
+      "arrival_ms": 1040,
+      "input_tokens_target": 8192,
+      "output_tokens_target": 256,
+      "send_ms": 1041.301,
+      "first_token_ms": 3036.013,
+      "end_ms": 10024.174,
+      "ttft_ms": 1996.013,
+      "tpot_ms": 27.405,
+      "e2e_ms": 8984.174,
+      "completion_tokens": 256,
+      "prompt_tokens": 8192,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r010",
+      "category": "short",
+      "arrival_ms": 1050,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 1050.389,
+      "first_token_ms": 3036.038,
+      "end_ms": 4994.147,
+      "ttft_ms": 1986.038,
+      "tpot_ms": 31.081,
+      "e2e_ms": 3944.147,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r011",
+      "category": "short",
+      "arrival_ms": 2000,
+      "input_tokens_target": 256,
+      "output_tokens_target": 64,
+      "send_ms": 2000.544,
+      "first_token_ms": 3036.071,
+      "end_ms": 4994.312,
+      "ttft_ms": 1036.071,
+      "tpot_ms": 31.083,
+      "e2e_ms": 2994.312,
+      "completion_tokens": 64,
+      "prompt_tokens": 256,
+      "finish": "length",
+      "error": null
+    },
+    {
+      "request_id": "r012",
+      "category": "short",
+      "arrival_ms": 2200,
+      "input_tokens_target": 512,
+      "output_tokens_target": 64,
+      "send_ms": 2200.538,
+      "first_token_ms": 3036.099,
+      "end_ms": 4994.411,
+      "ttft_ms": 836.099,
+      "tpot_ms": 31.084,
+      "e2e_ms": 2794.411,
+      "completion_tokens": 64,
+      "prompt_tokens": 512,
+      "finish": "length",
+      "error": null
+    }
+  ],
+  "command": "python3 hw_replay.py --tag w7900d --base-url http://127.0.0.1:18003",
+  "device": "AMD Radeon PRO W7900D (47.98 GiB, power cap 241 W)",
+  "server_config": {
+    "vllm": "0.29.1.dev0+rocm10.1.0.g98dff2a81.d20261002 (pip), ROCm 10.1.0, torch 2.13.0+rocm10.1.0, transformers 5.27.1, Python 3.14.11",
+    "model": "Qwen3-1.7B BF16",
+    "args": "vllm serve /models/Qwen3-1.7B --served-model-name qwen3-1.7b --max-model-len 16384 --gpu-memory-utilization 0.80 --max-num-seqs 32 --no-enable-prefix-caching",
+    "chunked_prefill": "vLLM default (enabled)"
+  },
+  "repeats": [
+    {
+      "measured_at": "2026-12-30T03:45:30Z",
+      "summary": {
+        "requests": 12,
+        "completed": 12,
+        "completion_rate": 1.0,
+        "qualified_requests": 10,
+        "ttft_ms": {
+          "p50": 742.822,
+          "p99": 2022.754,
+          "max": 2023.847
+        },
+        "tpot_ms": {
+          "p50": 32.716,
+          "p99": 58.355
+        },
+        "window_s": 10.051,
+        "output_tokens": 1344,
+        "output_tokens_per_s": 133.71,
+        "goodput_tok_s_window": 101.88,
+        "goodput_tok_s_60s": 17.07,
+        "slo": {
+          "ttft_p99_ms": 2000.0,
+          "completion_rate_min": 0.99
+        },
+        "meets_constraints": false
+      }
+    },
+    {
+      "measured_at": "2026-12-30T03:45:44Z",
+      "summary": {
+        "requests": 12,
+        "completed": 12,
+        "completion_rate": 1.0,
+        "qualified_requests": 10,
+        "ttft_ms": {
+          "p50": 768.585,
+          "p99": 2080.271,
+          "max": 2081.366
+        },
+        "tpot_ms": {
+          "p50": 32.838,
+          "p99": 59.361
+        },
+        "window_s": 10.108,
+        "output_tokens": 1344,
+        "output_tokens_per_s": 132.97,
+        "goodput_tok_s_window": 101.31,
+        "goodput_tok_s_60s": 17.07,
+        "slo": {
+          "ttft_p99_ms": 2000.0,
+          "completion_rate_min": 0.99
+        },
+        "meets_constraints": false
+      }
+    },
+    {
+      "measured_at": "2026-12-30T03:45:57Z",
+      "summary": {
+        "requests": 12,
+        "completed": 12,
+        "completion_rate": 1.0,
+        "qualified_requests": 10,
+        "ttft_ms": {
+          "p50": 781.177,
+          "p99": 2102.929,
+          "max": 2104.025
+        },
+        "tpot_ms": {
+          "p50": 32.877,
+          "p99": 59.668
+        },
+        "window_s": 10.134,
+        "output_tokens": 1344,
+        "output_tokens_per_s": 132.62,
+        "goodput_tok_s_window": 101.05,
+        "goodput_tok_s_60s": 17.07,
+        "slo": {
+          "ttft_p99_ms": 2000.0,
+          "completion_rate_min": 0.99
+        },
+        "meets_constraints": false
+      }
+    }
+  ],
+  "note": "Same replay as hw_7900xtx.json. TTFT P99 sits on the 2000 ms limit: 1 of 4 runs passed (see repeats), so do not read this as a stable pass."
+}

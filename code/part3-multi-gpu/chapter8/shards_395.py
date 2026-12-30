@@ -1,6 +1,10 @@
-"""Chapter 6 single-GPU TP/PP shard VRAM measurement on Ryzen AI MAX+ 395 (notebook 04)."""
+"""Chapter 6 single-GPU TP/PP shard VRAM measurement on Ryzen AI MAX+ 395 (notebook 04).
+
+Pass an output path to run it on another card, e.g. results/tp_pp_vram_w7900d.json.
+"""
 import datetime
 import json
+import sys
 import torch
 import torch.nn as nn
 
@@ -62,7 +66,7 @@ def main():
         "note": "Single-GPU shard weight allocation (notebook 04 Step 1.2); no communication measured",
         "hardware_validated": True,
     }
-    out = "code/part3-multi-gpu/chapter8/results/tp_pp_vram_395.json"
+    out = sys.argv[1] if len(sys.argv) > 1 else "code/part3-multi-gpu/chapter8/results/tp_pp_vram_395.json"
     with open(out, "w") as f:
         json.dump(res, f, ensure_ascii=False, indent=2)
     print(json.dumps(res, ensure_ascii=False, indent=2))
