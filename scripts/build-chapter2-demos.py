@@ -1,6 +1,7 @@
 from pathlib import Path
 import json,re,html,shutil
 import markdown
+import subprocess
 ROOT=Path(__file__).resolve().parent.parent
 PUBLIC=ROOT/'docs/public/demos/chapter2'
 SOURCE=ROOT/'docs/part1-modeling/chapter2/index.md'
@@ -28,11 +29,22 @@ def build():
   return f'\n<section class="lab" id="scene-{key}" data-scene="{key}"></section>\n'
  source=re.sub(r'<!-- ch2-demo:start:([\w-]+) -->.*?<!-- ch2-demo:end:\1 -->',scene,source,flags=re.S)
  renderer=markdown.Markdown(extensions=['tables','fenced_code','toc','sane_lists'])
- content=renderer.convert(source)
+ # Protect TeX from Markdown emphasis and backslash escapes.
+ formulas=[]
+ def protect(match):
+  if match[0].startswith('`'):
+   return match[0]
+  formulas.append(match[0])
+  return f'CH2FORMULA{len(formulas)-1}END'
+ source=re.sub(r'```.*?```|`[^`\n]*`|\$\$.*?\$\$|\$[^$\n]+\$',protect,source,flags=re.S)
+ rendered=json.loads(subprocess.check_output(
+  ['node', ROOT/'scripts/render-chapter2-math.cjs'],
+  input=json.dumps(formulas), text=True))
+ content=re.sub(r'CH2FORMULA(\d+)END',lambda m: rendered[int(m[1])],renderer.convert(source))
  content=re.sub(r'href="/(?!/)([^"]*)"', lambda m: 'href="https://datawhalechina.github.io/hello-mlsys/'+m[1]+'"', content)
  nav='<h3>CHAPTER 02 / 阅读导航</h3>'+''.join('<a href="#'+i+'">'+html.unescape(re.sub('<[^>]+>','',t))+'</a>' for i,t in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',content))
  nav+='<h3>INTERACTIVE / 交互实验</h3>'+''.join(f'<a href="#scene-{s["id"]}">{s["title"]}</a>' for s in scenes)
- banner='<div class="chapter-intro"><small>CALIBRATION STUDIO / CHAPTER 02</small><b>把预测带上真机，再把证据带回来。</b><p>八组交互解释测量、校准与验证。实测数据与受控示意分别标注；不自动播放，不需要 GPU。</p></div>'
+ banner='<div class="chapter-intro"><small>CALIBRATION STUDIO / CHAPTER 02</small><b>从理论下界到实测预测</b><p>从线性层的数据复用出发，推导性能预测，再用八组互动实验检验假设。</p></div>'
  head='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 2 章 · 校准实验室 | Hello MLSys</title><link rel="stylesheet" href="style.css"><script src="data.js" defer></script><script src="models.js" defer></script><script src="app.js" defer></script></head><body id="top"><header><a href="#top">HELLO MLSYS / 校准实验室</a><small>CHAPTER 02 · 8 组交互 · 离线可用</small><a href="../chapter1/reader.html">第 1 章演示 ↗</a></header><div class="layout"><aside>'
  foot='<footer>交互设计参考：<a href="https://datawhalechina.github.io/hello-gpu/atlas/amd/">GPU Atlas</a> · <a href="https://datawhalechina.github.io/dive-into-embodied-ai/cs123/pd-playground">PD Playground</a> · <a href="https://datawhalechina.github.io/hello-rocm/zh/">hello-rocm</a>。图形和代码为本课件独立实现。</footer></article></div><a href="#top" class="backtop">回到顶部 ↑</a></body></html>'
  page=head+nav+'</aside><article>'+banner+content+foot
