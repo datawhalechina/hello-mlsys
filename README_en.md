@@ -100,7 +100,7 @@
 | **Part 0: Introduction** | | | | | |
 | [Ch 0](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/) | Positioning, hardware map, measurement protocol, paper calculation | — | — | — | — |
 | **Part 1: Modeling and Calibration** | | | | | |
-| [Ch 1](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/) | Estimating time with a simulator, Roofline, and bottlenecks | ✅ | ✅ | 🚧 | ✅ |
+| [Ch 1](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/) | Estimating time with a simulator, Roofline, and bottlenecks | ✅ | ✅ | ✅ | ✅ |
 | [Ch 2](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter2/) | First real-hardware profile and calibration with measured samples | ✅ | ✅ | ✅ | ✅ |
 | [Ch 3](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter3/) | Memory estimation: model weights and KV cache | ✅ | ✅ | ✅ | ✅ |
 | [Ch 4](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter4/) | Precision, quantization, and error budgets | ✅ | ✅ | ✅ | ✅ |
@@ -115,9 +115,6 @@
 | [Ch 8.1](https://datawhalechina.github.io/hello-mlsys/part3-multi-gpu/chapter8-1/) | Hands-on: workload-driven inference cluster design | ✅ | — | ✅ | — |
 | **Part 4: Electives and Case Library** | | | | | |
 | [Electives](https://datawhalechina.github.io/hello-mlsys/part4-electives/) | Priority electives and extended case cards | ✅ | 🚧 | 🚧 | 🚧 |
-
-> Radeon 7900 series covers the RX 7900 XTX and the Radeon PRO W7900D; their numbers are not interchangeable, so check the exact model given with each result.<br>
-> The real-hardware runs in Chapter 8.1 use surrogate models; among the electives, only case E12 is complete so far, as a paper calibration.
 
 ### Repository Layout
 
@@ -138,8 +135,6 @@ hello-mlsys/
 ```
 
 ## Contents
-
-> The chapter order is the recommended learning order. The book covers five modules: single-machine deployment, serving benchmarks, single-machine optimization, multi-machine serving, and advanced collaboration; "single-machine deployment" and "multi-machine serving" are being written and will be inserted at the appropriate places. Chapters 7 and 8 do not have AMD multi-GPU communication measurements yet; they use model estimates and data from two V100 cards. In the Text column, ✅ means the first draft is complete and 🚧 means it is still being written. Chapter links point to the Chinese text.
 
 | Chapter | Summary | Module | Text |
 | ---- | ---- | ---- | ---- |
