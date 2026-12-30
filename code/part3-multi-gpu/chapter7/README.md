@@ -6,6 +6,7 @@
   - `comm_ledger.json`：四档参考互联的理论曲线、拐点与 TP 单层通信占比账本
   - `gloo_semantics.json`：CPU `gloo` 2/4 rank 行为验证存档
   - `pcie_probe_7900xtx.json`：RX 7900 XTX 单卡 `cuda:0` PCIe 1-hop 实测存档（1 GiB H2D / D2H 约 14.31 / 14.15 GB/s；不是双卡 D2D 或集合通信）
+  - `pcie_probe_w7900d.json`：Radeon PRO W7900D 单卡、PCIe 4.0 x16 的同一测量（1 GiB H2D / D2H 约 28.19 / 26.76 GB/s），正文暂未引用
   - `nccl_probe_v100nv6.json`：双卡 V100（NVLink2）NCCL 拟合与留出验证存档（亦供第 8 章引用）
   - `p2p_raw_v100nv6.json`：双卡 V100（NVLink2）裸 P2P 拷贝实测存档
 - `figs/make_figs.py`：从 `results/comm_ledger.json` 生成正文图 1–3 的脚本。

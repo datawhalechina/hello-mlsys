@@ -20,9 +20,11 @@ fused 拒绝 GQA dense 输入，Qwen3 是 GQA 16q/8kv → transformers 内部 re
 运行（9070 XT 为本机 device 1）：
   cd code/part1-modeling/chapter1
   HIP_VISIBLE_DEVICES=1 python3 bench_qwen.py
+  MLSYS_DEVICE=w7900d python3 bench_qwen.py      # W7900D，输出 qwen_w7900d.json
 输出：results/qwen_9070xt.json
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -40,7 +42,9 @@ CTX = 1024
 WARMUP_DEC, SAMPLES_DEC, ROUNDS = 10, 50, 3
 WARMUP_PFB, SAMPLES_PFB, ROUNDS_P = 3, 10, 3
 SEED = 42
-OUT = Path(__file__).parent / "results" / "qwen_9070xt.json"
+DEVICE = os.getenv("MLSYS_DEVICE", "9070xt")
+EXPECTED = {"9070xt": "9070", "w7900d": "W7900D"}[DEVICE]
+OUT = Path(__file__).parent / "results" / f"qwen_{DEVICE}.json"
 
 
 def time_steps(fn, warmup, samples, rounds):
@@ -100,7 +104,7 @@ def prefill(model, S):
 
 
 def main():
-    assert "9070" in torch.cuda.get_device_name(0), f"need 9070 XT, got {torch.cuda.get_device_name(0)}"
+    assert EXPECTED in torch.cuda.get_device_name(0), f"need {EXPECTED}, got {torch.cuda.get_device_name(0)}"
     from transformers import AutoModelForCausalLM
 
     results = {

@@ -1,0 +1,76 @@
+{
+  "environment": {
+    "torch": "2.14.0+rocm10.1.0",
+    "rocm": "7.16.26385",
+    "gpu": "AMD Radeon Pro W7900D"
+  },
+  "config": {
+    "model": "/mnt/public/models/Qwen3-0.6B",
+    "batch": 1,
+    "ctx": 1024,
+    "seed": 42,
+    "steps": 32
+  },
+  "measurements": {
+    "A_per_step_sync_median_ms": 20.6,
+    "B_burst_one_sync_ms": 20.29,
+    "C_cpu_enqueue_ms": 20.06,
+    "d_kernels_per_step": 1591,
+    "d_gpu_self_ms": 15.02,
+    "derived_cpu_dispatch_per_kernel_us": 12.6,
+    "derived_gpu_self_per_kernel_us": 9.4,
+    "derived_gpu_busy_fraction_of_A": 0.73
+  },
+  "top_kernels": [
+    {
+      "name": "attn_fwd.kd",
+      "calls": 28,
+      "cuda_ms": 1.808
+    },
+    {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x128_MI16x16x1_SN_LDSB0_AFC1",
+      "calls": 56,
+      "cuda_ms": 1.407
+    },
+    {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel",
+      "calls": 168,
+      "cuda_ms": 1.289
+    },
+    {
+      "name": "Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x128_MI16x16x1_SN_LDSB0_AFC1",
+      "calls": 84,
+      "cuda_ms": 1.254
+    },
+    {
+      "name": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::M",
+      "calls": 113,
+      "cuda_ms": 1.188
+    },
+    {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel",
+      "calls": 113,
+      "cuda_ms": 0.91
+    },
+    {
+      "name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(",
+      "calls": 56,
+      "cuda_ms": 0.809
+    },
+    {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kern",
+      "calls": 115,
+      "cuda_ms": 0.738
+    },
+    {
+      "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel",
+      "calls": 56,
+      "cuda_ms": 0.669
+    },
+    {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_",
+      "calls": 113,
+      "cuda_ms": 0.608
+    }
+  ]
+}

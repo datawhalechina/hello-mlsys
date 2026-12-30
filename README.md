@@ -98,7 +98,7 @@
 | **第 0 篇：入门** | | | | | |
 | [第 0 章](https://datawhalechina.github.io/hello-mlsys/part0-intro/chapter0/) | 定位、硬件图谱、统一测量协议、纸面手算 | — | — | — | — |
 | **第 1 篇：建模与校准** | | | | | |
-| [第 1 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/) | 用模拟器估算时间，Roofline 与瓶颈 | ✅ | ✅ | 🚧 | ✅ |
+| [第 1 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter1/) | 用模拟器估算时间，Roofline 与瓶颈 | ✅ | ✅ | ✅ | ✅ |
 | [第 2 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter2/) | 第一次真机 Profile，用实测样例校准 | ✅ | ✅ | ✅ | ✅ |
 | [第 3 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter3/) | 显存占用估算：模型权重与 KV Cache | ✅ | ✅ | ✅ | ✅ |
 | [第 4 章](https://datawhalechina.github.io/hello-mlsys/part1-modeling/chapter4/) | 精度、量化方法与误差预算 | ✅ | ✅ | ✅ | ✅ |
@@ -113,9 +113,6 @@
 | [第 8.1 章](https://datawhalechina.github.io/hello-mlsys/part3-multi-gpu/chapter8-1/) | 实战：负载启发的推理集群设计 | ✅ | — | ✅ | — |
 | **第 4 篇：选修与案例库** | | | | | |
 | [选修](https://datawhalechina.github.io/hello-mlsys/part4-electives/) | 优先选修实验与扩展案例卡 | ✅ | 🚧 | 🚧 | 🚧 |
-
-> Radeon 7900 系列包括 RX 7900 XTX 和 Radeon PRO W7900D。两张卡的数据不能混用，具体型号以各处结果的标注为准。<br>
-> 第 8.1 章的真机实验用的是替代模型；选修目前只完成了案例 E12 的纸面校准。
 
 ### 项目结构
 
@@ -136,8 +133,6 @@ hello-mlsys/
 ```
 
 ## 目录
-
-> 章节顺序就是推荐的学习顺序。全书内容覆盖「单机部署、服务评测、单机优化、多机服务、进阶协同」五个模块，其中「单机部署」与「多机服务」正在编写，完成后插入相应位置。第 7、8 章还没有 AMD 多卡通信的实测，用的是模型估算和双卡 V100 的数据。「正文」一列中，✅ 表示初稿已完成，🚧 表示还在写。
 
 | 章节名 | 简介 | 所属模块 | 正文 |
 | ---- | ---- | ---- | ---- |

@@ -102,6 +102,8 @@ class VramSampler(threading.Thread):
     def _read(self):
         if os.getenv("MLSYS_DEVICE") == "395":
             return int(Path("/sys/class/drm/card0/device/mem_info_vram_used").read_text()) / 2**30
+        if os.getenv("MLSYS_DEVICE") == "w7900d":
+            return int(Path(os.environ["MLSYS_DRM"], "mem_info_vram_used").read_text()) / 2**30
         try:
             out = subprocess.run(["rocm-smi", "--showmeminfo", "vram"],
                                  capture_output=True, text=True, timeout=5).stdout
@@ -197,7 +199,7 @@ def main():
             "inter_request_gap_s": 1.0,
             "ttft_def": "请求发出 → 首 token 到达（ms）",
             "tpot_def": "后续 token 到达间隔的中位数（ms）",
-            "vram_sample": "sysfs dedicated VRAM only (UMA excluded)" if args.tag.endswith("_395") else f"rocm-smi GPU[{args.vram_gpu}] @4Hz 峰值（设备口径）",
+            "vram_sample": "sysfs dedicated VRAM only (UMA excluded)" if args.tag.endswith("_395") else "sysfs mem_info_vram_used @4Hz 峰值（设备口径）" if args.tag.endswith("_w7900d") else f"rocm-smi GPU[{args.vram_gpu}] @4Hz 峰值（设备口径）",
         },
         "runs": runs,
         "aggregate": {

@@ -1,0 +1,238 @@
+{
+  "model": "Qwen3-1.7B BF16 (eager HF)",
+  "device": "AMD Radeon Pro W7900D",
+  "torch": "2.14.0+rocm10.1.0",
+  "load_s": 2.786,
+  "peak_allocated_gib": 4.8963,
+  "peak_reserved_gib": 5.8945,
+  "requests": [
+    {
+      "request_id": "p01",
+      "input_tokens": 48,
+      "output_tokens": 128,
+      "ttft_ms": 20.736,
+      "tpot_ms": 19.669,
+      "decode_tok_s": 50.84,
+      "e2e_ms": 2518.64
+    },
+    {
+      "request_id": "p02",
+      "input_tokens": 120,
+      "output_tokens": 128,
+      "ttft_ms": 25.724,
+      "tpot_ms": 19.984,
+      "decode_tok_s": 50.04,
+      "e2e_ms": 2563.718
+    },
+    {
+      "request_id": "p03",
+      "input_tokens": 512,
+      "output_tokens": 256,
+      "ttft_ms": 46.41,
+      "tpot_ms": 19.936,
+      "decode_tok_s": 50.16,
+      "e2e_ms": 5130.02
+    },
+    {
+      "request_id": "p04",
+      "input_tokens": 1024,
+      "output_tokens": 256,
+      "ttft_ms": 71.107,
+      "tpot_ms": 19.876,
+      "decode_tok_s": 50.31,
+      "e2e_ms": 5139.497
+    },
+    {
+      "request_id": "p05",
+      "input_tokens": 2048,
+      "output_tokens": 128,
+      "ttft_ms": 131.292,
+      "tpot_ms": 19.916,
+      "decode_tok_s": 50.21,
+      "e2e_ms": 2660.605
+    },
+    {
+      "request_id": "p06",
+      "input_tokens": 4096,
+      "output_tokens": 128,
+      "ttft_ms": 265.868,
+      "tpot_ms": 23.521,
+      "decode_tok_s": 42.52,
+      "e2e_ms": 3253.042
+    }
+  ],
+  "hardware_validated": true,
+  "command": "python3 hw_replay.py --tag w7900d --model Qwen3-1.7B --workload assistant_prompts.requests.jsonl",
+  "workload": "rebuilt from the request list in hw_9070xt.json",
+  "note": "round 2 of 3; every round is kept in rounds. Round 1 has a one-off TTFT outlier on p02. rocm-smi is absent, so no device-level VRAM reading.",
+  "rounds": [
+    [
+      {
+        "request_id": "p01",
+        "input_tokens": 48,
+        "output_tokens": 128,
+        "ttft_ms": 21.323,
+        "tpot_ms": 19.772,
+        "decode_tok_s": 50.58,
+        "e2e_ms": 2532.352
+      },
+      {
+        "request_id": "p02",
+        "input_tokens": 120,
+        "output_tokens": 128,
+        "ttft_ms": 106.093,
+        "tpot_ms": 18.955,
+        "decode_tok_s": 52.76,
+        "e2e_ms": 2513.376
+      },
+      {
+        "request_id": "p03",
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "ttft_ms": 46.739,
+        "tpot_ms": 19.034,
+        "decode_tok_s": 52.54,
+        "e2e_ms": 4900.494
+      },
+      {
+        "request_id": "p04",
+        "input_tokens": 1024,
+        "output_tokens": 256,
+        "ttft_ms": 71.377,
+        "tpot_ms": 19.155,
+        "decode_tok_s": 52.21,
+        "e2e_ms": 4955.845
+      },
+      {
+        "request_id": "p05",
+        "input_tokens": 2048,
+        "output_tokens": 128,
+        "ttft_ms": 131.58,
+        "tpot_ms": 20.065,
+        "decode_tok_s": 49.84,
+        "e2e_ms": 2679.798
+      },
+      {
+        "request_id": "p06",
+        "input_tokens": 4096,
+        "output_tokens": 128,
+        "ttft_ms": 265.883,
+        "tpot_ms": 23.439,
+        "decode_tok_s": 42.66,
+        "e2e_ms": 3242.617
+      }
+    ],
+    [
+      {
+        "request_id": "p01",
+        "input_tokens": 48,
+        "output_tokens": 128,
+        "ttft_ms": 20.736,
+        "tpot_ms": 19.669,
+        "decode_tok_s": 50.84,
+        "e2e_ms": 2518.64
+      },
+      {
+        "request_id": "p02",
+        "input_tokens": 120,
+        "output_tokens": 128,
+        "ttft_ms": 25.724,
+        "tpot_ms": 19.984,
+        "decode_tok_s": 50.04,
+        "e2e_ms": 2563.718
+      },
+      {
+        "request_id": "p03",
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "ttft_ms": 46.41,
+        "tpot_ms": 19.936,
+        "decode_tok_s": 50.16,
+        "e2e_ms": 5130.02
+      },
+      {
+        "request_id": "p04",
+        "input_tokens": 1024,
+        "output_tokens": 256,
+        "ttft_ms": 71.107,
+        "tpot_ms": 19.876,
+        "decode_tok_s": 50.31,
+        "e2e_ms": 5139.497
+      },
+      {
+        "request_id": "p05",
+        "input_tokens": 2048,
+        "output_tokens": 128,
+        "ttft_ms": 131.292,
+        "tpot_ms": 19.916,
+        "decode_tok_s": 50.21,
+        "e2e_ms": 2660.605
+      },
+      {
+        "request_id": "p06",
+        "input_tokens": 4096,
+        "output_tokens": 128,
+        "ttft_ms": 265.868,
+        "tpot_ms": 23.521,
+        "decode_tok_s": 42.52,
+        "e2e_ms": 3253.042
+      }
+    ],
+    [
+      {
+        "request_id": "p01",
+        "input_tokens": 48,
+        "output_tokens": 128,
+        "ttft_ms": 21.351,
+        "tpot_ms": 20.045,
+        "decode_tok_s": 49.89,
+        "e2e_ms": 2567.079
+      },
+      {
+        "request_id": "p02",
+        "input_tokens": 120,
+        "output_tokens": 128,
+        "ttft_ms": 25.858,
+        "tpot_ms": 20.044,
+        "decode_tok_s": 49.89,
+        "e2e_ms": 2571.509
+      },
+      {
+        "request_id": "p03",
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "ttft_ms": 46.43,
+        "tpot_ms": 20.049,
+        "decode_tok_s": 49.88,
+        "e2e_ms": 5158.828
+      },
+      {
+        "request_id": "p04",
+        "input_tokens": 1024,
+        "output_tokens": 256,
+        "ttft_ms": 71.171,
+        "tpot_ms": 20.128,
+        "decode_tok_s": 49.68,
+        "e2e_ms": 5203.765
+      },
+      {
+        "request_id": "p05",
+        "input_tokens": 2048,
+        "output_tokens": 128,
+        "ttft_ms": 131.43,
+        "tpot_ms": 20.268,
+        "decode_tok_s": 49.34,
+        "e2e_ms": 2705.506
+      },
+      {
+        "request_id": "p06",
+        "input_tokens": 4096,
+        "output_tokens": 128,
+        "ttft_ms": 266.405,
+        "tpot_ms": 23.573,
+        "decode_tok_s": 42.42,
+        "e2e_ms": 3260.206
+      }
+    ]
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-30T05:01:47Z",
+  "run_started_at": "2026-12-30T05:01:32Z",
+  "framework": "llamacpp",
+  "framework_version": "llama.cpp b12169 (3ed7284), ROCm 10.1.0",
+  "base_url": "http://127.0.0.1:18002",
+  "model": "qwen3-4b",
+  "server_command": "rocprofv3 --kernel-trace --hip-graph-trace -- llama-server -m /app/gguf/qwen3-4b-f16.gguf --n-gpu-layers 999 --parallel 64 --ctx-size 32768 --flash-attn on --no-cache-prompt --metrics --perf",
+  "note": "rocprofv3 launch mode; not part of main sweep; header rebuilt from the launch command and bench.log, point data as measured",
+  "contract": {
+    "protocol": "OpenAI-compatible /v1/completions streaming SSE",
+    "prompt": "random token ids, same IDs for every framework",
+    "input_tokens": 256,
+    "output_tokens": 128,
+    "num_prompts_per_point": 20,
+    "warmup_per_point": 2,
+    "seed": 42,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "ignore_eos": true,
+    "request_timeout_s": 300.0,
+    "gpu_index_for_vram": 0,
+    "ttft": "first non-empty SSE token minus HTTP send",
+    "tpot": "(E2E - TTFT)/(completion_tokens-1); SSE chunk intervals are auxiliary",
+    "e2e": "last SSE chunk/[DONE] minus HTTP send",
+    "slo": {
+      "ttft_p99_ms": 800.0,
+      "tpot_p99_ms": 100.0,
+      "e2el_p99_ms": 15000.0,
+      "failure_rate_max": 0.01
+    }
+  },
+  "host": {
+    "hostname": "w7900d-container",
+    "python": "3.12.3"
+  },
+  "points": [
+    {
+      "requests": 20,
+      "successful_requests": 20,
+      "failed_requests": 0,
+      "failure_rate": 0.0,
+      "slo_passed_requests": 20,
+      "slo_pass_rate": 1.0,
+      "wall_s": 10.964665,
+      "request_throughput_per_s": 1.824041,
+      "output_tokens_total": 2560,
+      "output_tokens_per_s": 233.477273,
+      "slo_goodput_requests_per_s": 1.824041,
+      "slo_goodput_output_tokens_per_s": 233.477273,
+      "ttft_ms": {
+        "p50": 430.5978410411626,
+        "p95": 565.19823448034,
+        "p99": 565.5545749166049,
+        "max": 565.6436600256711
+      },
+      "tpot_ms": {
+        "p50": 19.820120830022855,
+        "p95": 35.99641486089383,
+        "p99": 36.00011604929739
+      },
+      "e2el_ms": {
+        "p50": 3081.5517343580723,
+        "p95": 4937.29018199956,
+        "p99": 4937.418378076982
+      },
+      "itl_ms_all": {
+        "count": 2539,
+        "p50": 19.733683904632926,
+        "p95": 35.91841785237193,
+        "p99": 36.030848026275635
+      },
+      "completion_tokens_per_request": {
+        "min": 128,
+        "p50": 128.0,
+        "max": 128
+      },
+      "slo": {
+        "ttft_p99_ms": 800.0,
+        "tpot_p99_ms": 100.0,
+        "e2el_p99_ms": 15000.0,
+        "failure_rate_max": 0.01
+      },
+      "slo_verdict": "PASS",
+      "concurrency": 8,
+      "num_prompts": 20,
+      "vram": {
+        "samples": 55,
+        "min_bytes": 13494030336,
+        "max_bytes": 13503234048,
+        "median_bytes": 13502345216
+      },
+      "metrics_delta": {
+        "llamacpp:prompt_seconds_total": 1.004967,
+        "llamacpp:tokens_predicted_total": 2560.0
+      }
+    }
+  ]
+}

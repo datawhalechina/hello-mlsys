@@ -1,0 +1,196 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.14.0+rocm10.1.0",
+    "rocm": "7.16.26385",
+    "gpu": "AMD Radeon Pro W7900D",
+    "gpu_vram_gib": 48.0,
+    "attn_implementation": "sdpa (ROCm fused kernel; GQA→repeat_kv 展开 + MHA fused)",
+    "note": "decode 每步含 launch 开销 T_fixed 与 repeat_kv 展开开销；与 nominal 下界对比的差值归因见 §1.4 上卡锚定"
+  },
+  "protocol": {
+    "decode": {
+      "warmup": 10,
+      "samples": 50,
+      "rounds": 3,
+      "timing": "per-step cuda event + sync"
+    },
+    "prefill": {
+      "warmup": 3,
+      "samples": 10,
+      "rounds": 3,
+      "timing": "per-forward cuda event + sync"
+    }
+  },
+  "models": {
+    "Qwen3-0.6B": {
+      "config": {
+        "layers": 28,
+        "hidden": 1024,
+        "intermediate": 3072,
+        "n_q_heads": 16,
+        "n_kv_heads": 8,
+        "head_dim": 128,
+        "tied_embeddings": true
+      },
+      "load_seconds": 1.2,
+      "decode": [
+        {
+          "config_id": "decode-B1-ctx1024",
+          "batch": 1,
+          "ctx": 1024,
+          "rounds_ms": [
+            20.803258895874023,
+            20.870018005371094,
+            20.817848205566406
+          ],
+          "median_ms": 20.817848205566406,
+          "tok_s_per_request": 48.03570427286591,
+          "tok_s_aggregate": 48.03570427286591
+        },
+        {
+          "config_id": "decode-B4-ctx1024",
+          "batch": 4,
+          "ctx": 1024,
+          "rounds_ms": [
+            20.92095947265625,
+            20.956079483032227,
+            20.942089080810547
+          ],
+          "median_ms": 20.942089080810547,
+          "tok_s_per_request": 47.75072802628418,
+          "tok_s_aggregate": 191.00291210513672
+        },
+        {
+          "config_id": "decode-B16-ctx1024",
+          "batch": 16,
+          "ctx": 1024,
+          "rounds_ms": [
+            25.323055267333984,
+            25.217565536499023,
+            25.347150802612305
+          ],
+          "median_ms": 25.323055267333984,
+          "tok_s_per_request": 39.48970570269107,
+          "tok_s_aggregate": 631.8352912430571
+        }
+      ],
+      "prefill": [
+        {
+          "config_id": "prefill-S128-b1",
+          "seq_len": 128,
+          "rounds_ms": [
+            20.898395538330078,
+            20.976808547973633,
+            20.82337760925293
+          ],
+          "median_ms": 20.898395538330078,
+          "tok_s": 6.124872111126099
+        },
+        {
+          "config_id": "prefill-S512-b1",
+          "seq_len": 512,
+          "rounds_ms": [
+            25.078571319580078,
+            24.952131271362305,
+            24.94710350036621
+          ],
+          "median_ms": 24.952131271362305,
+          "tok_s": 20.51928929163759
+        },
+        {
+          "config_id": "prefill-S2048-b1",
+          "seq_len": 2048,
+          "rounds_ms": [
+            72.3753433227539,
+            72.34447479248047,
+            72.36027526855469
+          ],
+          "median_ms": 72.36027526855469,
+          "tok_s": 28.30282212718435
+        }
+      ]
+    },
+    "Qwen3-1.7B": {
+      "config": {
+        "layers": 28,
+        "hidden": 2048,
+        "intermediate": 6144,
+        "n_q_heads": 16,
+        "n_kv_heads": 8,
+        "head_dim": 128,
+        "tied_embeddings": true
+      },
+      "load_seconds": 1.9,
+      "decode": [
+        {
+          "config_id": "decode-B1-ctx1024",
+          "batch": 1,
+          "ctx": 1024,
+          "rounds_ms": [
+            21.53919219970703,
+            21.67246437072754,
+            21.58320426940918
+          ],
+          "median_ms": 21.58320426940918,
+          "tok_s_per_request": 46.33232338987514,
+          "tok_s_aggregate": 46.33232338987514
+        }
+      ],
+      "prefill": [
+        {
+          "config_id": "prefill-S512-b1",
+          "seq_len": 512,
+          "rounds_ms": [
+            42.23163604736328,
+            42.20252227783203,
+            42.20256805419922
+          ],
+          "median_ms": 42.20256805419922,
+          "tok_s": 12.131963138889015
+        }
+      ]
+    },
+    "Qwen3-4B": {
+      "config": {
+        "layers": 36,
+        "hidden": 2560,
+        "intermediate": 9728,
+        "n_q_heads": 32,
+        "n_kv_heads": 8,
+        "head_dim": 128,
+        "tied_embeddings": true
+      },
+      "load_seconds": 3.9,
+      "decode": [
+        {
+          "config_id": "decode-B1-ctx1024",
+          "batch": 1,
+          "ctx": 1024,
+          "rounds_ms": [
+            27.162824630737305,
+            27.152511596679688,
+            27.606985092163086
+          ],
+          "median_ms": 27.162824630737305,
+          "tok_s_per_request": 36.81502250205619,
+          "tok_s_aggregate": 36.81502250205619
+        }
+      ],
+      "prefill": [
+        {
+          "config_id": "prefill-S512-b1",
+          "seq_len": 512,
+          "rounds_ms": [
+            81.06289672851562,
+            81.07166290283203,
+            81.06486511230469
+          ],
+          "median_ms": 81.06486511230469,
+          "tok_s": 6.31592983335865
+        }
+      ]
+    }
+  },
+  "wall_seconds": 40.1
+}

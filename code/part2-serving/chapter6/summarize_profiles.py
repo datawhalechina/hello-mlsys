@@ -238,10 +238,18 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--llama-trace", type=Path, required=True)
     parser.add_argument("--vllm-trace", type=Path, required=True)
-    parser.add_argument("--llama-requests", type=Path, default=RESULTS / "profiles" / "llama" / "requests.jsonl")
-    parser.add_argument("--vllm-requests", type=Path, default=RESULTS / "profiles" / "vllm" / "requests.jsonl")
-    parser.add_argument("--out", type=Path, default=RESULTS / "profile-summary.json")
+    parser.add_argument("--results-dir", type=Path, default=RESULTS)
+    parser.add_argument("--gpu", default="AMD Radeon RX 7900 XTX 23.98 GiB (gfx1100, GPU0)")
+    parser.add_argument("--llama-tool", default="rocprofv3 1.4.1 attach, --kernel-trace --hip-graph-trace, 40 s window")
+    parser.add_argument("--vllm-tool", default="vLLM /start_profile + /stop_profile, torch profiler, rocprofiler-sdk 1.4.1 backend")
+    parser.add_argument("--llama-requests", type=Path)
+    parser.add_argument("--vllm-requests", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    profiles = args.results_dir / "profiles"
+    args.llama_requests = args.llama_requests or profiles / "llama" / "requests.jsonl"
+    args.vllm_requests = args.vllm_requests or profiles / "vllm" / "requests.jsonl"
+    args.out = args.out or args.results_dir / "profile-summary.json"
 
     llama_events = read_llama(args.llama_trace)
     vllm_events, vllm_phases = read_vllm(args.vllm_trace)
@@ -261,7 +269,7 @@ def main() -> None:
     vllm_summary = aggregate(vllm_events)
     summary = {
         "generated_from_raw_traces": True,
-        "gpu": "AMD Radeon RX 7900 XTX 23.98 GiB (gfx1100, GPU0)",
+        "gpu": args.gpu,
         "model": "Qwen3-4B",
         "workload": {
             "input_tokens": 256,
@@ -273,8 +281,8 @@ def main() -> None:
             "successful_input_tokens": profile_input_tokens,
         },
         "trace_tools": {
-            "llama": "rocprofv3 1.4.1 attach, --kernel-trace --hip-graph-trace, 40 s window",
-            "vllm": "vLLM /start_profile + /stop_profile, torch profiler, rocprofiler-sdk 1.4.1 backend",
+            "llama": args.llama_tool,
+            "vllm": args.vllm_tool,
         },
         "trace_files": {
             "llama": {
@@ -311,7 +319,7 @@ def main() -> None:
     args.out.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for framework in ("llama", "vllm"):
         rows = summary[framework]["top_kernels"]
-        write_top_csv(RESULTS / "profiles" / framework / "top-kernels.csv", rows)
+        write_top_csv(profiles / framework / "top-kernels.csv", rows)
     print(f"wrote {args.out}")
     for framework in ("llama", "vllm"):
         item = summary[framework]

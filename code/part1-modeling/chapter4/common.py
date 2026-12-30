@@ -115,6 +115,10 @@ def env_block(host: bool = True, gpu_index: int = 1) -> dict:
     if os.getenv("MLSYS_DEVICE") == "395":
         gpu, gpu_arch, driver = "AMD Radeon 8060S Graphics", "gfx1151", "unknown"
         vram = int(Path("/sys/class/drm/card0/device/mem_info_vram_total").read_text()) / 2**30
+    elif os.getenv("MLSYS_DEVICE") == "w7900d":
+        gpu, gpu_arch = "AMD Radeon PRO W7900D", {"AMD Radeon PRO W7900D": "gfx1100"}
+        driver = Path("/sys/module/amdgpu/version").read_text().strip()
+        vram = round(int(Path(os.environ["MLSYS_DRM"], "mem_info_vram_total").read_text()) / 2**30, 2)
     elif host:
         gpu_arch, vram = _host_arch_vram(gpu_index)
         driver = _host_driver()

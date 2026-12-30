@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-30T04:56:49Z",
+  "run_started_at": "2026-12-30T04:56:39Z",
+  "framework": "vllm",
+  "framework_version": "vLLM 0.29.1.dev0+rocm10.1.0.g98dff2a81.d20261002, ROCm 10.1.0, torch 2.13.0",
+  "base_url": "http://127.0.0.1:18001",
+  "model": "qwen3-4b",
+  "server_command": "vllm serve /models/Qwen3-4B --gpu-memory-utilization 0.90 --max-model-len 4096 --max-num-seqs 64 --no-enable-prefix-caching --profiler-config.profiler=torch",
+  "note": "torch profiler start/stop; not part of main sweep; header rebuilt from the launch command and bench.log, point data as measured",
+  "contract": {
+    "protocol": "OpenAI-compatible /v1/completions streaming SSE",
+    "prompt": "random token ids, same IDs for every framework",
+    "input_tokens": 256,
+    "output_tokens": 128,
+    "num_prompts_per_point": 20,
+    "warmup_per_point": 2,
+    "seed": 42,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "ignore_eos": true,
+    "request_timeout_s": 300.0,
+    "gpu_index_for_vram": 0,
+    "ttft": "first non-empty SSE token minus HTTP send",
+    "tpot": "(E2E - TTFT)/(completion_tokens-1); SSE chunk intervals are auxiliary",
+    "e2e": "last SSE chunk/[DONE] minus HTTP send",
+    "slo": {
+      "ttft_p99_ms": 800.0,
+      "tpot_p99_ms": 100.0,
+      "e2el_p99_ms": 15000.0,
+      "failure_rate_max": 0.01
+    }
+  },
+  "host": {
+    "hostname": "w7900d-container",
+    "python": "3.14.11"
+  },
+  "points": [
+    {
+      "requests": 20,
+      "successful_requests": 20,
+      "failed_requests": 0,
+      "failure_rate": 0.0,
+      "slo_passed_requests": 20,
+      "slo_pass_rate": 1.0,
+      "wall_s": 6.432944,
+      "request_throughput_per_s": 3.108996,
+      "output_tokens_total": 2560,
+      "output_tokens_per_s": 397.951518,
+      "slo_goodput_requests_per_s": 3.108996,
+      "slo_goodput_output_tokens_per_s": 397.951518,
+      "ttft_ms": {
+        "p50": 266.01696643047035,
+        "p95": 275.1537610311061,
+        "p99": 275.22018500603735,
+        "max": 275.23679099977016
+      },
+      "tpot_ms": {
+        "p50": 15.735083805969147,
+        "p95": 16.805023670849195,
+        "p99": 16.81469364080754
+      },
+      "e2el_ms": {
+        "p50": 2264.425513916649,
+        "p95": 2274.020699551329,
+        "p99": 2274.096721364185
+      },
+      "itl_ms_all": {
+        "count": 2538,
+        "p50": 15.709137544035912,
+        "p95": 15.894995222333819,
+        "p99": 16.313310561235994
+      },
+      "completion_tokens_per_request": {
+        "min": 128,
+        "p50": 128.0,
+        "max": 128
+      },
+      "slo": {
+        "ttft_p99_ms": 800.0,
+        "tpot_p99_ms": 100.0,
+        "e2el_p99_ms": 15000.0,
+        "failure_rate_max": 0.01
+      },
+      "slo_verdict": "PASS",
+      "concurrency": 8,
+      "num_prompts": 20,
+      "vram": {
+        "samples": 33,
+        "min_bytes": 45393330176,
+        "max_bytes": 45571588096,
+        "median_bytes": 45571588096
+      },
+      "metrics_delta": {
+        "vllm:generation_tokens_total": 2560.0,
+        "vllm:num_preemptions_total": 0.0,
+        "vllm:prompt_tokens_total": 5120.0,
+        "vllm:request_success_total": 20.0
+      }
+    }
+  ]
+}
